@@ -1,6 +1,6 @@
 # CalendarApp
 
-Personal Calendar Management System — a school project built with ASP.NET Core 8.0 MVC.
+Personal Calendar Management System — a school project built with ASP.NET Core 10.0 MVC.
 
 ## Features
 
@@ -18,7 +18,7 @@ Personal Calendar Management System — a school project built with ASP.NET Core
 
 | Component | Technology |
 |-----------|-----------|
-| Backend | ASP.NET Core 8.0 MVC |
+| Backend | ASP.NET Core 10.0 MVC |
 | ORM | Entity Framework Core (Code-First) |
 | Database | SQLite |
 | Auth | ASP.NET Core Identity + JWT |
@@ -57,7 +57,7 @@ CalendarApp.Web (Presentation)
 
 ### Prerequisites
 
-- [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ### Run
 
