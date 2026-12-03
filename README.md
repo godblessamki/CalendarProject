@@ -89,4 +89,4 @@ CalendarApp/
 
 ## Documentation
 
-See [plan.md](plan.md) for the full architecture plan, entity definitions, ER diagram, and implementation milestones.
+See [plan.md](plan.md) for the full architecture plan, entity definitions, ER diagram, and implementation milestones, and [CLAUDE.md](CLAUDE.md) for the assignment requirements and their current status.
