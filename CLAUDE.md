@@ -22,6 +22,8 @@ dotnet ef migrations add <Name> --project src/CalendarApp.Infrastructure --start
 dotnet ef database update --project src/CalendarApp.Infrastructure --startup-project src/CalendarApp.Web
 ```
 
+Requires the .NET 10 SDK (`global.json`). On this Mac the Homebrew `dotnet@8` at `/opt/homebrew/bin/dotnet` shadows the official install in `/usr/local/share/dotnet` (SDK 10.x); if `dotnet --version` shows 8.x, put `/usr/local/share/dotnet` first in `PATH`.
+
 CI (`.github/workflows/build.yml`) runs restore → Release build → `dotnet test` on pushes/PRs to `main` (it installs the SDK version set there; keep it in sync with the target framework).
 
 ## Assignment requirements
@@ -56,7 +58,7 @@ Optional bonus points:
 | # | Requirement | Status |
 |---|-------------|--------|
 | 1 | Design doc | ⚠️ Design lives in this file; the assignment expects a document (e.g. Word) to hand in. |
-| 2 | ASP.NET Core 10.x | ❌ All projects target `net8.0` with 8.0.x packages; CI uses `8.0.x`; only the .NET 8 SDK is installed locally. Retarget to `net10.0` + 10.x packages + CI. |
+| 2 | ASP.NET Core 10.x | ✅ All projects target `net10.0` with 10.0.x packages; `global.json` pins SDK 10.0.x; CI uses `10.0.x`. |
 | 3 | No SQL | ✅ |
 | 4 | 4 layers | ✅ |
 | 5 | Everything via services | ❌ No services exist yet (`Application/Services` is empty). |
