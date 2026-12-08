@@ -53,7 +53,7 @@ Optional bonus points:
 - B3 Logging: a NuGet logging package (e.g. Serilog), registered, and used in controller methods.
 - B4 Unit of Work, ideally supporting multiple DbContexts.
 
-## Compliance status (as of 2026-12-08)
+## Compliance status (as of 2026-12-08, after #17/#36)
 
 | # | Requirement | Status |
 |---|-------------|--------|
@@ -66,13 +66,13 @@ Optional bonus points:
 | 8 | Code-First + migrations | ✅ `InitialCreate` (SQL Server). |
 | 9 | Repository pattern | ✅ Interfaces in Domain, implementations in Infrastructure. |
 | 10 | ≥5 entities/VMs, FK | ✅ 6 entities + 4 lookup entities, 17 ViewModels + 2 DTOs, multiple FKs. |
-| 11 | Admin Area with edit | ❌ `Areas/Admin` is empty. |
+| 11 | Admin Area with edit | ⚠️ Area skeleton (`AdminControllerBase`, dashboard) and full category CRUD; users, calendars, events, shares, invitations, notifications follow in #14. |
 | 12 | Validation + custom attribute | ✅ Data annotations on all ViewModels; custom `DateAfterAttribute` (server + client adapter `wwwroot/js/validation/dateafter.js`); services repeat business rules. |
-| 13 | Identity, roles | ⚠️ Register/login work and assign role `User`; `DbInitializer.SeedRolesAsync` creates Admin/Manager/User at startup. No seeded users (#17), no `[Authorize(Roles=…)]` anywhere (#36). |
+| 13 | Identity, roles | ✅ Register/login via Identity; roles Admin/Manager/User and demo accounts seeded at startup; fallback policy requires sign-in everywhere except `[AllowAnonymous]`; Admin Area requires Admin or Manager (users management will be Admin-only); users see only their own and shared data (service checks). |
 | 14 | Responsive UI | ⚠️ Only the default Bootstrap template. Target design specified in `design/DESIGN.md`, not implemented. |
 | 15 | Topic coverage | ❌ No calendar/event/share/invitation/notification UI yet. |
 | B1 | Upload | ❌ `ProfileImagePath` column exists, no upload. |
-| B2 | Controller unit tests | ❌ Domain, repository, Unit of Work, validation and service tests exist (real services over SQLite); no controller tests yet. |
+| B2 | Controller unit tests | ⚠️ `CategoriesControllerTests` test an Admin controller through the real `CategoryService` and Unit of Work over SQLite. The assignment wants a sufficiently complex controller: add `EventsController` tests with #10. |
 | B3 | Logging package | ✅ Serilog (`Serilog.AspNetCore`, console + daily rolling file `logs/`), request logging; `AccountController` logs sign-ins, failures, registrations. New controllers must log too. |
 | B4 | Unit of Work | ✅ `IUnitOfWork` (Domain), generic `UnitOfWork<TContext>` + `ApplicationUnitOfWork` (Infrastructure); repositories no longer save. |
 
@@ -93,17 +93,20 @@ Patterns that span files:
 - **Services**: take the current `userId` as a parameter (controllers read it from `ClaimTypes.NameIdentifier`), return ViewModels and `ServiceResult`/`ServiceResult<T>` (`Success`, `NotFound`, `Forbidden`, `Invalid` with field-level `ServiceError`s for `ModelState`), never entities. Calendar access is resolved by `CalendarAccessResolver` into `CalendarAccess` (None < Read < Write < Manage < Owner) from ownership and accepted shares (`ReadOnly`→Read, `ReadWrite`→Write, `Manage`→Manage). Granting or changing the `Manage` level is owner-only. Invitees may read an event's detail. Mapping is hand-written in `Application/Mapping/EntityMappings.cs`. Time comes from the injected `TimeProvider`: `CreatedAt`/`SentAt`/`ReadAt` are UTC, event dates are wall-clock (local) times.
 - **Recurrence**: `IEventService.GetOccurrencesAsync` expands recurring events (`RecurrenceExpander`, offsets always from the original start) into `EventOccurrenceViewModel`s; `RecurrenceEndDate` is inclusive by day.
 - **Database**: SQL Server LocalDB (`DefaultConnection` in `src/CalendarApp.Web/appsettings.json`). LocalDB is Windows-only; on macOS point the connection string at a Docker SQL Server. `ApplicationDbContextFactory` is the design-time factory for `dotnet ef` and searches several paths for `appsettings.json`, so migrations work from the repo root or the project folders.
-- **Auth**: Identity cookie auth. The password policy is set in `AddInfrastructure`, the cookie paths in `Program.cs`. Role names are constants in `Application/Common/Roles.cs`; roles are created at startup by `DbInitializer.SeedRolesAsync` (a failure, e.g. no database, is logged and the app still starts).
+- **Auth**: Identity cookie auth. The password policy is set in `AddInfrastructure`, the cookie paths in `Program.cs`. Role names are constants in `Application/Common/Roles.cs` (`Roles.AdminOrManager` for attributes). `Program.cs` sets a **fallback policy requiring an authenticated user**, so every new controller is protected by default; public endpoints say `[AllowAnonymous]` (`HomeController`, Login, Register, AccessDenied). Role rules live in attributes, ownership/share rules in services.
+- **Admin Area**: every controller in `Areas/Admin/Controllers` inherits `AdminControllerBase` (`[Area("Admin")]`, `[Authorize(Roles = Roles.AdminOrManager)]`, `SetSuccessMessage` → `TempData["Success"]` shown by `_StatusMessage`). Controllers for critical settings (users, roles) add `[Authorize(Roles = Roles.Admin)]`. `Web/AuthorizationTests` fails when an Admin controller does not inherit the base or allows anonymous access. Admin views reuse the main `_Layout`.
+- **Controller helpers** (`Web/Extensions`): `User.GetUserId()`, `result.AddToModelState(ModelState)` (field errors from `ServiceError.Field`), `result.ToFailureResult(this)` (NotFound → 404, Forbidden → `Forbid()`, Invalid → 400). Controllers log create/edit/delete and failures with `ILogger<T>`.
+- **Startup database initialization**: `DbInitializer.InitializeAsync` applies migrations, creates roles and seeds demo data, controlled by the `Database` section of `appsettings.json` (`ApplyMigrations`, `SeedDemoData`). Every step is idempotent: categories only into an empty table, demo users only when their e-mail is missing, demo content (`Data/Seeding/DemoData.cs`) only when no calendar exists. A failure (e.g. no database) is logged and the app still starts.
+- **Demo accounts**: `admin@calendar.app`/`Admin123!` (Admin), `manager@calendar.app`/`Manager123!` (Manager), `user@calendar.app`/`User123!` (User). The user has calendars Osobný and Práca, the manager Tím (shared with the user, ReadWrite, accepted) and Firemné akcie (ReadOnly, pending), plus a pending invitation and notifications. Event dates are relative to the seeding day. Default categories (Slovak names): Stretnutie, Prednáška, Šport, Narodeniny, Dovolenka, Iné.
+- **All-day events**: `StartDate` is midnight of the first day, `EndDate` midnight after the last day (exclusive end).
 
 ## Planned design (not yet implemented)
 
-- **Services still missing**: `FileUploadService` (with #20). Admin-wide queries (all users' data, pagination) for the Admin Area are not in the services yet (#14).
+- **Services still missing**: `FileUploadService` (with #20). Admin-wide queries (all users' data, pagination) for the rest of the Admin Area are not in the services yet (#14).
 - **DTOs still missing**: `EventApiDto`, `CalendarApiDto` (with the Web API, #16).
-- **Authorization**: `[Authorize(Roles = "Admin")]` on the Admin Area; `[Authorize(Roles = "Admin,Manager")]` on management features; `[Authorize]` elsewhere.
-- **Admin Area** (`Areas/Admin`): `DashboardController` (statistics) plus CRUD controllers and views for Users (password hash excluded from the edit form), Calendars, Events, Categories, Notifications, CalendarShares, Invitations. All list views have server-side pagination and search/filter.
+- **Admin Area** (`Areas/Admin`, rest of #14): statistics on `DashboardController`, plus CRUD controllers and views for Users (Admin only; password hash excluded from the edit form), Calendars, Events, Notifications, CalendarShares, Invitations. All list views have server-side pagination and search/filter.
 - **Notifications**: a bell in the navbar with an unread-count badge (`ViewComponent` or `_NotificationBell.cshtml` partial), a dropdown of recent items, and a full page with mark-as-read. They are created by the services that trigger them: invitation sent, invitation answered, calendar shared, and event reminder via `Notification.RemindAt`.
 - **Profile image upload** (B1): stored as `wwwroot/uploads/profiles/{userId}.{ext}`; `.jpg/.jpeg/.png/.gif`; max 2 MB; path in `ApplicationUser.ProfileImagePath`; default avatar placeholder.
-- **Seeding** (`DbInitializer`, on an empty DB; roles are already seeded by `SeedRolesAsync`): `admin@calendar.app`/`Admin123!`, `manager@calendar.app`/`Manager123!`, `user@calendar.app`/`User123!` (with Personal and Work calendars and sample events); default categories Meeting, Lecture, Sport, Birthday, Holiday, Other (`Category.Icon` holds a Bootstrap icon class).
 - **Web API** (optional extension, `Controllers/Api`, JWT bearer next to cookies): `/api/auth` (login, register, refresh), `/api/calendars`, `/api/events`, `/api/categories`, `/api/notifications` (`POST /{id}/read`, `/read-all`), `/api/calendars/{id}/shares`, `/api/invitations` (`PUT /{id}/respond`).
 - **Validation UI**: jQuery Unobtrusive Validation with Bootstrap validation styles (`DateAfter` client rule already wired through `_ValidationScriptsPartial`).
 
@@ -125,4 +128,4 @@ The full spec is in `design/DESIGN.md`; read it before building or restyling any
 
 ## Tests
 
-`tests/CalendarApp.Tests` (xUnit) is organized by layer (`Domain`, `Application`, `Infrastructure`, `Services`, plus a placeholder for `Controllers`). Tests use **SQLite in-memory** (`SqliteConnection("DataSource=:memory:")` + `EnsureCreated()`), not SQL Server, so model changes must stay SQLite-compatible. `TestHelpers/` has `TestDatabase` (in-memory DB with users Alice/Bob/Carol), `ServiceTestBase` (real services over the real `ApplicationUnitOfWork`, each act/assert in a fresh context), `FakeUserService` and `FixedTimeProvider`. For B2, add a Web project reference and test controller actions backed by these real services (or Moq, which is not yet referenced).
+`tests/CalendarApp.Tests` (xUnit, references all four projects) is organized by layer (`Domain`, `Application`, `Infrastructure`, `Services`, `Controllers`, `Web`). Tests use **SQLite in-memory** (`SqliteConnection("DataSource=:memory:")` + `EnsureCreated()`), not SQL Server, so model changes must stay SQLite-compatible. `TestHelpers/` has `TestDatabase` (in-memory DB with users Alice/Bob/Carol), `ServiceTestBase` (real services over the real `ApplicationUnitOfWork`, each act/assert in a fresh context), `FakeUserService` and `FixedTimeProvider`. Controller tests (B2) build the controller with real services over `ServiceTestBase`, set `ControllerContext` with a `ClaimsPrincipal` and `TempData`, and assert on the `IActionResult` and the database (see `Controllers/Admin/CategoriesControllerTests`). `DbInitializerTests` run the seeding with `AddIdentityCore` over SQLite (`ApplyMigrations = false`).
