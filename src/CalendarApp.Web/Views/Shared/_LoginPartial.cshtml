@@ -11,10 +11,20 @@
     var displayName = userId is not null && users!.TryGetValue(userId, out var currentUser) ? currentUser.FullName : User.Identity?.Name;
 
     <li class="nav-item">
-      <span class="nav-link text-dark">Ahoj, <strong>@displayName</strong>!</span>
+      <span class="nav-link text-dark">
+        Ahoj, <strong>@displayName</strong>!
+        @if (User.IsInRole(Roles.Admin))
+        {
+          <span class="badge text-bg-danger">Admin</span>
+        }
+        else if (User.IsInRole(Roles.Manager))
+        {
+          <span class="badge text-bg-info">Manažér</span>
+        }
+      </span>
     </li>
     <li class="nav-item">
-      <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post">
+      <form class="form-inline" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
         <button type="submit" class="nav-link btn btn-link text-dark border-0">Odhlásiť sa</button>
       </form>
     </li>
@@ -22,10 +32,10 @@
   else
   {
     <li class="nav-item">
-      <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Registrácia</a>
+      <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Registrácia</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Prihlásiť sa</a>
+      <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Prihlásiť sa</a>
     </li>
   }
 </ul>

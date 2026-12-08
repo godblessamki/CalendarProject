@@ -115,6 +115,7 @@ public class AccountController : Controller
 
   // GET: /Account/AccessDenied
   [HttpGet]
+  [AllowAnonymous]
   public IActionResult AccessDenied()
   {
     _logger.LogWarning("Access denied for {UserName} on {Path}", User.Identity?.Name, Request.Query["ReturnUrl"].ToString());
