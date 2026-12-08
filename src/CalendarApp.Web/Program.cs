@@ -2,6 +2,7 @@ using CalendarApp.Application;
 using CalendarApp.Infrastructure;
 using CalendarApp.Infrastructure.Data;
 using CalendarApp.Web.Validation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.DataAnnotations;
 using Serilog;
 
@@ -34,6 +35,15 @@ try
         options.SlidingExpiration = true;
     });
 
+    // Every endpoint requires a signed-in user unless it says [AllowAnonymous] (Home, Login, Register, AccessDenied).
+    // Roles are required with [Authorize(Roles = ...)], e.g. on AdminControllerBase.
+    builder.Services.AddAuthorization(options =>
+    {
+        options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
+    });
+
     // Client-side validation for our own attributes (DateAfterAttribute).
     builder.Services.AddSingleton<IValidationAttributeAdapterProvider, CustomValidationAttributeAdapterProvider>();
 
@@ -41,13 +51,16 @@ try
 
     var app = builder.Build();
 
+    // Migrations, roles and demo data (configured in the "Database" section of appsettings.json).
+    var databaseOptions = builder.Configuration.GetSection(DatabaseInitializationOptions.SectionName).Get<DatabaseInitializationOptions>()
+        ?? new DatabaseInitializationOptions();
     try
     {
-        await DbInitializer.SeedRolesAsync(app.Services);
+        await DbInitializer.InitializeAsync(app.Services, databaseOptions);
     }
     catch (Exception ex)
     {
-        Log.Error(ex, "Seeding roles failed; check that the database is reachable and migrated");
+        Log.Error(ex, "Database initialization failed; check that the database server is reachable");
     }
 
     // Configure the HTTP request pipeline.
