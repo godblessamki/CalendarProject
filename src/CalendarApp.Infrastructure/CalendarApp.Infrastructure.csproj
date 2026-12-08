@@ -2,13 +2,19 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CalendarApp.Domain\CalendarApp.Domain.csproj" />
+    <!-- Allowed direction: Infrastructure implements Application interfaces that need Identity (IAccountService, IUserService). -->
+    <ProjectReference Include="..\CalendarApp.Application\CalendarApp.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SignInManager and the Identity DI extensions live in the ASP.NET Core shared framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

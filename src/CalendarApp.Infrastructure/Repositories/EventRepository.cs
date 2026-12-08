@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
+using CalendarApp.Domain.Enums;
 using CalendarApp.Domain.Interfaces;
 using CalendarApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -67,5 +68,23 @@ public class EventRepository : Repository<Event>, IEventRepository
             .Include(e => e.Notifications)
             .Include(e => e.Invitations)
             .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Event>> GetEventsForCalendarsInRangeAsync(IReadOnlyCollection<int> calendarIds, DateTime from, DateTime to, CancellationToken cancellationToken = default)
+    {
+        if (calendarIds.Count == 0)
+        {
+            return Array.Empty<Event>();
+        }
+
+        return await _dbSet
+            .Include(e => e.Calendar)
+            .Include(e => e.Category)
+            .Where(e => calendarIds.Contains(e.CalendarId) && e.StartDate <= to)
+            .Where(e => e.EndDate >= from
+                || (e.Recurrence != RecurrenceType.None
+                    && (e.RecurrenceEndDate == null || e.RecurrenceEndDate >= from)))
+            .OrderBy(e => e.StartDate)
+            .ToListAsync(cancellationToken);
     }
 }
