@@ -1,0 +1,9 @@
+@model CategoryViewModel
+
+<span class="badge" style="background-color: @Model.Color">
+    @if (!string.IsNullOrEmpty(Model.Icon))
+    {
+        <i class="bi @Model.Icon" aria-hidden="true"></i>
+    }
+    @Model.Name
+</span>
