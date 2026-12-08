@@ -53,7 +53,7 @@ Optional bonus points:
 - B3 Logging: a NuGet logging package (e.g. Serilog), registered, and used in controller methods.
 - B4 Unit of Work, ideally supporting multiple DbContexts.
 
-## Compliance status (as of 2026-12-03)
+## Compliance status (as of 2026-12-08)
 
 | # | Requirement | Status |
 |---|-------------|--------|
@@ -61,26 +61,26 @@ Optional bonus points:
 | 2 | ASP.NET Core 10.x | ✅ All projects target `net10.0` with 10.0.x packages; `global.json` pins SDK 10.0.x; CI uses `10.0.x`. |
 | 3 | No SQL | ✅ |
 | 4 | 4 layers | ✅ |
-| 5 | Everything via services | ❌ No services exist yet (`Application/Services` is empty). |
-| 6/7 | No Infrastructure in Presentation/controllers | ❌ `AccountController` uses `ApplicationUser`, `UserManager`, `SignInManager`, `RoleManager` directly and creates roles. Move into an Application `IAccountService` implemented in Infrastructure. |
+| 5 | Everything via services | ✅ Services for calendars, events, categories, shares, invitations, notifications, dashboard, users and accounts (`Application/Services`). Controllers for them follow in #9–#14. |
+| 6/7 | No Infrastructure in Presentation/controllers | ✅ `AccountController` and `_LoginPartial` use only `IAccountService`/`IUserService`; `Program.cs` is the only Web file referencing Infrastructure. |
 | 8 | Code-First + migrations | ✅ `InitialCreate` (SQL Server). |
 | 9 | Repository pattern | ✅ Interfaces in Domain, implementations in Infrastructure. |
-| 10 | ≥5 entities/VMs, FK | ✅ 6 entities + 4 lookup entities, 2 ViewModels, multiple FKs. |
+| 10 | ≥5 entities/VMs, FK | ✅ 6 entities + 4 lookup entities, 17 ViewModels + 2 DTOs, multiple FKs. |
 | 11 | Admin Area with edit | ❌ `Areas/Admin` is empty. |
-| 12 | Validation + custom attribute | ⚠️ Data annotations on Login/Register VMs and client-side scripts exist; `DateAfterAttribute` not implemented. |
-| 13 | Identity, roles | ⚠️ Register/login work and assign role `User`; roles `Admin`/`Manager` are never created, no seeding, no `[Authorize(Roles=…)]` anywhere. |
+| 12 | Validation + custom attribute | ✅ Data annotations on all ViewModels; custom `DateAfterAttribute` (server + client adapter `wwwroot/js/validation/dateafter.js`); services repeat business rules. |
+| 13 | Identity, roles | ⚠️ Register/login work and assign role `User`; `DbInitializer.SeedRolesAsync` creates Admin/Manager/User at startup. No seeded users (#17), no `[Authorize(Roles=…)]` anywhere (#36). |
 | 14 | Responsive UI | ⚠️ Only the default Bootstrap template. Target design specified in `design/DESIGN.md`, not implemented. |
 | 15 | Topic coverage | ❌ No calendar/event/share/invitation/notification UI yet. |
 | B1 | Upload | ❌ `ProfileImagePath` column exists, no upload. |
-| B2 | Controller unit tests | ❌ Only Domain/repository/DbContext tests; no Moq, no controller tests. |
-| B3 | Logging package | ❌ Only built-in `ILogger` injected in `HomeController`, unused. |
-| B4 | Unit of Work | ❌ Each repository calls `SaveChangesAsync` itself. |
+| B2 | Controller unit tests | ❌ Domain, repository, Unit of Work, validation and service tests exist (real services over SQLite); no controller tests yet. |
+| B3 | Logging package | ✅ Serilog (`Serilog.AspNetCore`, console + daily rolling file `logs/`), request logging; `AccountController` logs sign-ins, failures, registrations. New controllers must log too. |
+| B4 | Unit of Work | ✅ `IUnitOfWork` (Domain), generic `UnitOfWork<TContext>` + `ApplicationUnitOfWork` (Infrastructure); repositories no longer save. |
 
 ## Architecture
 
 - **Domain** (no dependencies): POCO entities, enums, repository interfaces (`IRepository<T>` + one per entity). Must not reference Identity or EF.
 - **Application** (→ Domain): service interfaces + implementations, DTOs, ViewModels, validation attributes, entity ↔ VM mapping.
-- **Infrastructure** (→ Domain): `ApplicationDbContext`, Fluent API configurations, repositories, migrations, `ApplicationUser`, (planned) `DbInitializer`. To implement Application-defined interfaces that need Identity or the file system (e.g. `IAccountService`, `IUserService`), Infrastructure must also reference Application. That is allowed; Application must never reference Infrastructure.
+- **Infrastructure** (→ Domain): `ApplicationDbContext`, Fluent API configurations, repositories, migrations, `ApplicationUser`, `DbInitializer`, `UnitOfWork`, Identity-backed services (`AccountService`, `UserService`). To implement Application-defined interfaces that need Identity or the file system (e.g. `IAccountService`, `IUserService`), Infrastructure must also reference Application. That is allowed; Application must never reference Infrastructure.
 - **Web** (→ Application, Infrastructure only for DI in `Program.cs`): MVC controllers, Admin Area, (planned) API controllers, Razor views, `wwwroot`.
 
 Patterns that span files:
@@ -88,22 +88,24 @@ Patterns that span files:
 - **Identity is kept out of Domain.** `ApplicationUser` lives in `Infrastructure/Identity`. Domain entities reference users only through plain `string` FKs (`Calendar.OwnerId`, `CalendarShare.SharedWithUserId`, `Invitation.InvitedUserId`/`InvitedByUserId`, `Notification.UserId`) with no navigation property. Configurations wire them up with `builder.HasOne<ApplicationUser>().WithMany(u => u.X)`.
 - **Enums are backed by lookup tables.** Each enum (`RecurrenceType`, `ShareAccessLevel`, `InvitationStatus`, `NotificationType`) has a `*Lookup` entity whose `Id` is the enum (`ValueGeneratedNever`), seeded in `ApplicationDbContext.OnModelCreating` via `HasData` from `Enum.GetValues<T>()`. Entity configs add a restrict-delete FK from the enum property to the lookup. Adding or renaming an enum value requires a new migration.
 - **Entity configuration**: one `IEntityTypeConfiguration<T>` per entity in `Infrastructure/Data/Configurations`, auto-applied via `ApplyConfigurationsFromAssembly`.
-- **Repositories**: `Repository<T>` exposes `protected _context`/`_dbSet`; specific repositories inherit it and add queries. `SaveChangesAsync` is explicit. Every repository (and every new service) must be registered in `Program.cs`.
+- **Repositories and Unit of Work**: `Repository<T>` takes any `DbContext` and exposes `protected _context`/`_dbSet`; specific repositories inherit it and add queries. Repositories only stage changes; **only `IUnitOfWork.SaveChangesAsync` (or `CommitTransactionAsync`) persists them**, so one service call commits all its changes atomically (e.g. a share plus its notification). `IUnitOfWork` exposes every repository plus `Repository<T>()`. `UnitOfWork<TContext>` is generic: a second database gets its own DbContext, a subclass `UnitOfWork<OtherContext>` and its own interface.
+- **Dependency injection**: `AddInfrastructure(configuration)` (DbContext, Identity incl. password policy, `AddPersistence()` = UoW + repositories, `IUserService`, `IAccountService`) and `AddApplicationServices()` (all Application services, `TimeProvider`). `Program.cs` only calls these, sets the cookie paths, Serilog and the validation adapter provider. Register every new repository/service in the matching extension method.
+- **Services**: take the current `userId` as a parameter (controllers read it from `ClaimTypes.NameIdentifier`), return ViewModels and `ServiceResult`/`ServiceResult<T>` (`Success`, `NotFound`, `Forbidden`, `Invalid` with field-level `ServiceError`s for `ModelState`), never entities. Calendar access is resolved by `CalendarAccessResolver` into `CalendarAccess` (None < Read < Write < Manage < Owner) from ownership and accepted shares (`ReadOnly`→Read, `ReadWrite`→Write, `Manage`→Manage). Granting or changing the `Manage` level is owner-only. Invitees may read an event's detail. Mapping is hand-written in `Application/Mapping/EntityMappings.cs`. Time comes from the injected `TimeProvider`: `CreatedAt`/`SentAt`/`ReadAt` are UTC, event dates are wall-clock (local) times.
+- **Recurrence**: `IEventService.GetOccurrencesAsync` expands recurring events (`RecurrenceExpander`, offsets always from the original start) into `EventOccurrenceViewModel`s; `RecurrenceEndDate` is inclusive by day.
 - **Database**: SQL Server LocalDB (`DefaultConnection` in `src/CalendarApp.Web/appsettings.json`). LocalDB is Windows-only; on macOS point the connection string at a Docker SQL Server. `ApplicationDbContextFactory` is the design-time factory for `dotnet ef` and searches several paths for `appsettings.json`, so migrations work from the repo root or the project folders.
-- **Auth**: Identity cookie auth. The password policy and cookie paths are set in `Program.cs`.
+- **Auth**: Identity cookie auth. The password policy is set in `AddInfrastructure`, the cookie paths in `Program.cs`. Role names are constants in `Application/Common/Roles.cs`; roles are created at startup by `DbInitializer.SeedRolesAsync` (a failure, e.g. no database, is logged and the app still starts).
 
 ## Planned design (not yet implemented)
 
-- **Services** (`Application/Services/{Interfaces,Implementations}`): `EventService`, `CalendarService`, `CategoryService`, `NotificationService`, `CalendarShareService`, `InvitationService`, `FileUploadService`, plus an account/user service for Identity. Ownership and share-based access checks belong in services (resource-based authorization).
-- **ViewModels/DTOs**: `EventCreateViewModel`, `EventEditViewModel`, `CalendarDetailViewModel`, `DashboardViewModel`, `NotificationViewModel`, `UserProfileViewModel`, `ShareCalendarViewModel`, `InvitationViewModel`, `EventApiDto`, `CalendarApiDto`.
-- **Custom validation**: `Application/Validation/DateAfterAttribute`, a `ValidationAttribute` taking the name of another `DateTime` property, failing when value ≤ that property. Usage: `[DateAfter(nameof(StartDate))]` on `EndDate` (and on `RecurrenceEndDate`).
+- **Services still missing**: `FileUploadService` (with #20). Admin-wide queries (all users' data, pagination) for the Admin Area are not in the services yet (#14).
+- **DTOs still missing**: `EventApiDto`, `CalendarApiDto` (with the Web API, #16).
 - **Authorization**: `[Authorize(Roles = "Admin")]` on the Admin Area; `[Authorize(Roles = "Admin,Manager")]` on management features; `[Authorize]` elsewhere.
 - **Admin Area** (`Areas/Admin`): `DashboardController` (statistics) plus CRUD controllers and views for Users (password hash excluded from the edit form), Calendars, Events, Categories, Notifications, CalendarShares, Invitations. All list views have server-side pagination and search/filter.
 - **Notifications**: a bell in the navbar with an unread-count badge (`ViewComponent` or `_NotificationBell.cshtml` partial), a dropdown of recent items, and a full page with mark-as-read. They are created by the services that trigger them: invitation sent, invitation answered, calendar shared, and event reminder via `Notification.RemindAt`.
 - **Profile image upload** (B1): stored as `wwwroot/uploads/profiles/{userId}.{ext}`; `.jpg/.jpeg/.png/.gif`; max 2 MB; path in `ApplicationUser.ProfileImagePath`; default avatar placeholder.
-- **Seeding** (`DbInitializer`, on an empty DB): roles Admin/Manager/User; `admin@calendar.app`/`Admin123!`, `manager@calendar.app`/`Manager123!`, `user@calendar.app`/`User123!` (with Personal and Work calendars and sample events); default categories Meeting, Lecture, Sport, Birthday, Holiday, Other (`Category.Icon` holds a Bootstrap icon class).
+- **Seeding** (`DbInitializer`, on an empty DB; roles are already seeded by `SeedRolesAsync`): `admin@calendar.app`/`Admin123!`, `manager@calendar.app`/`Manager123!`, `user@calendar.app`/`User123!` (with Personal and Work calendars and sample events); default categories Meeting, Lecture, Sport, Birthday, Holiday, Other (`Category.Icon` holds a Bootstrap icon class).
 - **Web API** (optional extension, `Controllers/Api`, JWT bearer next to cookies): `/api/auth` (login, register, refresh), `/api/calendars`, `/api/events`, `/api/categories`, `/api/notifications` (`POST /{id}/read`, `/read-all`), `/api/calendars/{id}/shares`, `/api/invitations` (`PUT /{id}/respond`).
-- **Validation UI**: jQuery Unobtrusive Validation with Bootstrap validation styles.
+- **Validation UI**: jQuery Unobtrusive Validation with Bootstrap validation styles (`DateAfter` client rule already wired through `_ValidationScriptsPartial`).
 
 ## Frontend design
 
@@ -123,4 +125,4 @@ The full spec is in `design/DESIGN.md`; read it before building or restyling any
 
 ## Tests
 
-`tests/CalendarApp.Tests` (xUnit) is organized by layer (`Domain`, `Infrastructure`, plus placeholders for `Services` and `Controllers`). Repository/DbContext tests use **SQLite in-memory** (`SqliteConnection("DataSource=:memory:")` + `EnsureCreated()`), not SQL Server, so model changes must stay SQLite-compatible. For B2, add a Web project reference and test controller actions backed by real services over SQLite in-memory repositories (or Moq, which is not yet referenced).
+`tests/CalendarApp.Tests` (xUnit) is organized by layer (`Domain`, `Application`, `Infrastructure`, `Services`, plus a placeholder for `Controllers`). Tests use **SQLite in-memory** (`SqliteConnection("DataSource=:memory:")` + `EnsureCreated()`), not SQL Server, so model changes must stay SQLite-compatible. `TestHelpers/` has `TestDatabase` (in-memory DB with users Alice/Bob/Carol), `ServiceTestBase` (real services over the real `ApplicationUnitOfWork`, each act/assert in a fresh context), `FakeUserService` and `FixedTimeProvider`. For B2, add a Web project reference and test controller actions backed by these real services (or Moq, which is not yet referenced).
