@@ -58,7 +58,5 @@ public class NotificationRepository : Repository<Notification>, INotificationRep
             notification.IsRead = true;
             notification.ReadAt = now;
         }
-
-        await _context.SaveChangesAsync(cancellationToken);
     }
 }
