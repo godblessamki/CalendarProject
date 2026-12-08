@@ -1,26 +1,21 @@
 namespace CalendarApp.Web.Controllers;
 
-using Microsoft.AspNetCore.Mvc;
-using CalendarApp.Infrastructure.Identity;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+using CalendarApp.Application.Common;
+using CalendarApp.Application.Services.Interfaces;
 using CalendarApp.Application.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 public class AccountController : Controller
 {
-  private readonly UserManager<ApplicationUser> _userManager;
-  private readonly SignInManager<ApplicationUser> _signInManager;
-  private readonly RoleManager<IdentityRole> _roleManager;
+  private readonly IAccountService _accountService;
+  private readonly ILogger<AccountController> _logger;
 
   // DI
-  public AccountController(
-      UserManager<ApplicationUser> userManager,
-      SignInManager<ApplicationUser> signInManager,
-      RoleManager<IdentityRole> roleManager)
+  public AccountController(IAccountService accountService, ILogger<AccountController> logger)
   {
-    _userManager = userManager;
-    _signInManager = signInManager;
-    _roleManager = roleManager;
+    _accountService = accountService;
+    _logger = logger;
   }
 
   // GET: /Account/Register
@@ -48,38 +43,19 @@ public class AccountController : Controller
       return View(model);
     }
 
-    var user = new ApplicationUser
-    {
-      UserName = model.Email,
-      Email = model.Email,
-      FirstName = model.FirstName,
-      LastName = model.LastName,
-      CreatedAt = DateTime.UtcNow
-    };
-
-    var result = await _userManager.CreateAsync(user, model.Password);
+    var result = await _accountService.RegisterAsync(model, HttpContext.RequestAborted);
 
     if (result.Succeeded)
     {
-      if (!await _roleManager.RoleExistsAsync("User"))
-      {
-        await _roleManager.CreateAsync(new IdentityRole("User"));
-      }
-
-      await _userManager.AddToRoleAsync(user, "User");
-
-      await _signInManager.SignInAsync(user, isPersistent: false);
-
+      _logger.LogInformation("New user {Email} registered", model.Email);
       return RedirectToAction("Index", "Home");
     }
 
-    foreach (var error in result.Errors)
-    {
-      ModelState.AddModelError(string.Empty, error.Description);
-    }
-
+    _logger.LogWarning("Registration of {Email} failed: {Errors}", model.Email, result.Errors.Select(e => e.Message));
+    AddErrors(result);
     return View(model);
   }
+
   // GET: /Account/Login
   [HttpGet]
   [AllowAnonymous]
@@ -108,14 +84,12 @@ public class AccountController : Controller
       return View(model);
     }
 
-    var result = await _signInManager.PasswordSignInAsync(
-        model.Email,
-        model.Password,
-        model.RememberMe,
-        lockoutOnFailure: false);
+    var result = await _accountService.LoginAsync(model, HttpContext.RequestAborted);
 
     if (result.Succeeded)
     {
+      _logger.LogInformation("User {Email} signed in", model.Email);
+
       if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
       {
         return Redirect(returnUrl);
@@ -124,7 +98,8 @@ public class AccountController : Controller
       return RedirectToAction("Index", "Home");
     }
 
-    ModelState.AddModelError(string.Empty, "Neplatný e-mail alebo heslo.");
+    _logger.LogWarning("Failed sign-in attempt for {Email}", model.Email);
+    AddErrors(result);
     return View(model);
   }
 
@@ -133,7 +108,8 @@ public class AccountController : Controller
   [ValidateAntiForgeryToken]
   public async Task<IActionResult> Logout()
   {
-    await _signInManager.SignOutAsync();
+    await _accountService.LogoutAsync();
+    _logger.LogInformation("User {UserName} signed out", User.Identity?.Name);
     return RedirectToAction("Index", "Home");
   }
 
@@ -141,6 +117,15 @@ public class AccountController : Controller
   [HttpGet]
   public IActionResult AccessDenied()
   {
+    _logger.LogWarning("Access denied for {UserName} on {Path}", User.Identity?.Name, Request.Query["ReturnUrl"].ToString());
     return View();
+  }
+
+  private void AddErrors(ServiceResult result)
+  {
+    foreach (var error in result.Errors)
+    {
+      ModelState.AddModelError(error.Field ?? string.Empty, error.Message);
+    }
   }
 }

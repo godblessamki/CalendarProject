@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
 using CalendarApp.Domain.Enums;
 using CalendarApp.Domain.Interfaces;
+using CalendarApp.Infrastructure;
 using CalendarApp.Infrastructure.Data;
 using CalendarApp.Infrastructure.Identity;
 using CalendarApp.Infrastructure.Repositories;
@@ -48,7 +49,7 @@ public class RepositoryTests : IDisposable
             var category = new Category { Id = 1, Name = "Work", Color = "#0000FF" };
 
             var added = await repo.AddAsync(category);
-            await repo.SaveChangesAsync();
+            await context.SaveChangesAsync();
             Assert.Equal("Work", added.Name);
         }
 
@@ -64,7 +65,7 @@ public class RepositoryTests : IDisposable
 
             retrieved.Name = "Work Updated";
             repo.Update(retrieved);
-            await repo.SaveChangesAsync();
+            await context.SaveChangesAsync();
         }
 
         using (var context = CreateContext())
@@ -75,7 +76,7 @@ public class RepositoryTests : IDisposable
             Assert.Equal("Work Updated", updated.Name);
 
             repo.Delete(updated);
-            await repo.SaveChangesAsync();
+            await context.SaveChangesAsync();
         }
 
         using (var context = CreateContext())
@@ -296,6 +297,7 @@ public class RepositoryTests : IDisposable
             Assert.Equal(2, count);
 
             await repo.MarkAllAsReadAsync("u1");
+            await context.SaveChangesAsync();
         }
 
         using (var context = CreateContext())
@@ -408,29 +410,26 @@ public class RepositoryTests : IDisposable
     }
 
     [Fact]
-    public void DependencyInjection_ShouldResolveAllRepositoryInterfaces()
+    public void DependencyInjection_ShouldResolveUnitOfWorkAndAllRepositoryInterfaces()
     {
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlite(_connection));
-
-        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-        services.AddScoped<IEventRepository, EventRepository>();
-        services.AddScoped<ICalendarRepository, CalendarRepository>();
-        services.AddScoped<ICategoryRepository, CategoryRepository>();
-        services.AddScoped<INotificationRepository, NotificationRepository>();
-        services.AddScoped<ICalendarShareRepository, CalendarShareRepository>();
-        services.AddScoped<IInvitationRepository, InvitationRepository>();
+        services.AddPersistence();
 
         using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var sp = scope.ServiceProvider;
 
-        Assert.NotNull(provider.GetService<IRepository<Event>>());
-        Assert.NotNull(provider.GetService<IEventRepository>());
-        Assert.NotNull(provider.GetService<ICalendarRepository>());
-        Assert.NotNull(provider.GetService<ICategoryRepository>());
-        Assert.NotNull(provider.GetService<INotificationRepository>());
-        Assert.NotNull(provider.GetService<ICalendarShareRepository>());
-        Assert.NotNull(provider.GetService<IInvitationRepository>());
+        var unitOfWork = sp.GetService<IUnitOfWork>();
+        Assert.NotNull(unitOfWork);
+        Assert.NotNull(unitOfWork.Repository<Event>());
+        Assert.NotNull(sp.GetService<IEventRepository>());
+        Assert.NotNull(sp.GetService<ICalendarRepository>());
+        Assert.NotNull(sp.GetService<ICategoryRepository>());
+        Assert.NotNull(sp.GetService<INotificationRepository>());
+        Assert.NotNull(sp.GetService<ICalendarShareRepository>());
+        Assert.NotNull(sp.GetService<IInvitationRepository>());
     }
 }

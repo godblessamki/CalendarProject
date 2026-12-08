@@ -5,19 +5,20 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using CalendarApp.Domain.Interfaces;
-using CalendarApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
 /// Generic repository implementation providing standard CRUD operations via EF Core.
+/// Works with any <see cref="DbContext"/>, so it can be reused by every unit of work.
+/// Changes are only staged here; <see cref="IUnitOfWork.SaveChangesAsync"/> persists them.
 /// </summary>
 /// <typeparam name="T">The entity type.</typeparam>
 public class Repository<T> : IRepository<T> where T : class
 {
-    protected readonly ApplicationDbContext _context;
+    protected readonly DbContext _context;
     protected readonly DbSet<T> _dbSet;
 
-    public Repository(ApplicationDbContext context)
+    public Repository(DbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _dbSet = context.Set<T>();
@@ -47,10 +48,5 @@ public class Repository<T> : IRepository<T> where T : class
     public virtual void Delete(T entity)
     {
         _dbSet.Remove(entity);
-    }
-
-    public virtual async Task SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        await _context.SaveChangesAsync(cancellationToken);
     }
 }
