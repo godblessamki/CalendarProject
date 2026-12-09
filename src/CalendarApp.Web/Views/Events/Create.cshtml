@@ -1,0 +1,37 @@
+@model EventCreateViewModel
+@{
+    ViewData["Title"] = "Nová udalosť";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Udalosti</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nová udalosť</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-lg-8">
+        <h1 class="mb-3">Nová udalosť</h1>
+        @if (Model.AvailableCalendars.Count == 0)
+        {
+            <div class="alert alert-info" role="alert">
+                Nemáte kalendár, do ktorého by ste mohli pridávať udalosti.
+                <a asp-controller="Calendars" asp-action="Create">Vytvorte si kalendár</a>.
+            </div>
+        }
+        else
+        {
+            <form asp-action="Create" method="post" novalidate>
+                <partial name="_EventForm" model="Model" />
+                <button type="submit" class="btn btn-primary">Vytvoriť</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/events.js" asp-append-version="true"></script>
+}

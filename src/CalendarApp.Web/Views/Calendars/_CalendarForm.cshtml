@@ -1,0 +1,25 @@
+@model CalendarFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" autocomplete="off" />
+    <span asp-validation-for="Name" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Color" class="form-label"></label>
+    <div class="d-flex gap-2 align-items-center">
+        <input asp-for="Color" type="color" class="form-control form-control-color" />
+        <span class="text-muted small">Farba udalostí v tomto kalendári.</span>
+    </div>
+    <span asp-validation-for="Color" class="invalid-feedback d-block"></span>
+</div>

@@ -1,0 +1,127 @@
+@model CalendarDetailViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="mb-1"><partial name="_CalendarColorDot" model="Model.Color" /> @Model.Name</h1>
+        <p class="mb-1">
+            <partial name="_AccessBadge" model="Model.Access" />
+            <span class="text-muted ms-1">Vlastník: @Model.OwnerName</span>
+        </p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="text-muted mb-0">@Model.Description</p>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.CanEditEvents)
+        {
+            <a class="btn btn-primary" asp-controller="Events" asp-action="Create" asp-route-calendarId="@Model.Id">Nová udalosť</a>
+        }
+        @if (Model.CanEdit)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
+        }
+        @if (Model.CanDelete)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Zmazať</a>
+        }
+    </div>
+</div>
+
+<h2 class="h4">Udalosti</h2>
+@if (Model.Events.Count == 0)
+{
+    <p class="text-muted">Kalendár zatiaľ neobsahuje žiadne udalosti.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Udalosť</th>
+                    <th scope="col">Začiatok</th>
+                    <th scope="col">Koniec</th>
+                    <th scope="col">Kategória</th>
+                    <th scope="col" class="text-end">Akcie</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ev in Model.Events)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">@ev.Title</a>
+                            @if (ev.IsRecurring)
+                            {
+                                <span class="badge text-bg-light border">opakuje sa</span>
+                            }
+                        </td>
+                        <td>@(ev.IsAllDay ? ev.StartDate.ToString("d.M.yyyy") : ev.StartDate.ToString("d.M.yyyy HH:mm"))</td>
+                        <td>@(ev.IsAllDay ? ev.EndDate.AddDays(-1).ToString("d.M.yyyy") : ev.EndDate.ToString("d.M.yyyy HH:mm"))</td>
+                        <td>@(ev.CategoryName ?? "–")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">Detail</a>
+                            @if (ev.CanEdit)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@ev.Id">Upraviť</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.CanManageShares)
+{
+    <h2 class="h4 mt-4">Zdieľanie</h2>
+    @if (Model.Shares.Count == 0)
+    {
+        <p class="text-muted">Kalendár nie je s nikým zdieľaný.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Používateľ</th>
+                        <th scope="col">Prístup</th>
+                        <th scope="col">Stav</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var share in Model.Shares)
+                    {
+                        <tr>
+                            <td>@share.SharedWithName <span class="text-muted small">@share.SharedWithEmail</span></td>
+                            <td>@share.AccessLevel</td>
+                            <td>
+                                @if (share.IsAccepted)
+                                {
+                                    <span class="badge text-bg-success">Prijaté</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Čaká na potvrdenie</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

@@ -1,0 +1,27 @@
+@model CalendarFormViewModel
+@{
+    ViewData["Title"] = "Upraviť kalendár";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Upraviť</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="mb-3">Upraviť kalendár</h1>
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+            <partial name="_CalendarForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Uložiť</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Zrušiť</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

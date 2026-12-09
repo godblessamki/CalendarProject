@@ -53,7 +53,7 @@ Optional bonus points:
 - B3 Logging: a NuGet logging package (e.g. Serilog), registered, and used in controller methods.
 - B4 Unit of Work, ideally supporting multiple DbContexts.
 
-## Compliance status (as of 2026-12-08, after #17/#36)
+## Compliance status (as of 2026-12-09, after #9/#10/#21)
 
 | # | Requirement | Status |
 |---|-------------|--------|
@@ -61,7 +61,7 @@ Optional bonus points:
 | 2 | ASP.NET Core 10.x | ✅ All projects target `net10.0` with 10.0.x packages; `global.json` pins SDK 10.0.x; CI uses `10.0.x`. |
 | 3 | No SQL | ✅ |
 | 4 | 4 layers | ✅ |
-| 5 | Everything via services | ✅ Services for calendars, events, categories, shares, invitations, notifications, dashboard, users and accounts (`Application/Services`). Controllers for them follow in #9–#14. |
+| 5 | Everything via services | ✅ Services for calendars, events, categories, shares, invitations, notifications, dashboard, users and accounts (`Application/Services`). `CalendarsController` and `EventsController` (#9, #10) exist; controllers for shares, invitations and notifications follow in #11–#13, the Admin ones in #14. |
 | 6/7 | No Infrastructure in Presentation/controllers | ✅ `AccountController` and `_LoginPartial` use only `IAccountService`/`IUserService`; `Program.cs` is the only Web file referencing Infrastructure. |
 | 8 | Code-First + migrations | ✅ `InitialCreate` (SQL Server). |
 | 9 | Repository pattern | ✅ Interfaces in Domain, implementations in Infrastructure. |
@@ -70,10 +70,10 @@ Optional bonus points:
 | 12 | Validation + custom attribute | ✅ Data annotations on all ViewModels; custom `DateAfterAttribute` (server + client adapter `wwwroot/js/validation/dateafter.js`); services repeat business rules. |
 | 13 | Identity, roles | ✅ Register/login via Identity; roles Admin/Manager/User and demo accounts seeded at startup; fallback policy requires sign-in everywhere except `[AllowAnonymous]`; Admin Area requires Admin or Manager (users management will be Admin-only); users see only their own and shared data (service checks). |
 | 14 | Responsive UI | ⚠️ Only the default Bootstrap template. Target design specified in `design/DESIGN.md`, not implemented. |
-| 15 | Topic coverage | ❌ No calendar/event/share/invitation/notification UI yet. |
+| 15 | Topic coverage | ⚠️ Calendar and event CRUD with an event list by month (plain Bootstrap); sharing, invitations and notification UI still missing (#11–#13). |
 | B1 | Upload | ❌ `ProfileImagePath` column exists, no upload. |
-| B2 | Controller unit tests | ⚠️ `CategoriesControllerTests` test an Admin controller through the real `CategoryService` and Unit of Work over SQLite. The assignment wants a sufficiently complex controller: add `EventsController` tests with #10. |
-| B3 | Logging package | ✅ Serilog (`Serilog.AspNetCore`, console + daily rolling file `logs/`), request logging; `AccountController` logs sign-ins, failures, registrations. New controllers must log too. |
+| B2 | Controller unit tests | ✅ `EventsControllerTests` (the complex one: recurrence, access levels, validation, forbid/not-found paths) and `CalendarsControllerTests` run through the real services and Unit of Work over SQLite, next to `CategoriesControllerTests`. Shared setup in `TestHelpers/ControllerTestHelper`. |
+| B3 | Logging package | ✅ Serilog (`Serilog.AspNetCore`, console + daily rolling file `logs/`), request logging; `AccountController`, `CalendarsController`, `EventsController` and the Admin controllers log. New controllers must log too. |
 | B4 | Unit of Work | ✅ `IUnitOfWork` (Domain), generic `UnitOfWork<TContext>` + `ApplicationUnitOfWork` (Infrastructure); repositories no longer save. |
 
 ## Architecture
@@ -94,7 +94,8 @@ Patterns that span files:
 - **Recurrence**: `IEventService.GetOccurrencesAsync` expands recurring events (`RecurrenceExpander`, offsets always from the original start) into `EventOccurrenceViewModel`s; `RecurrenceEndDate` is inclusive by day.
 - **Database**: SQL Server LocalDB (`DefaultConnection` in `src/CalendarApp.Web/appsettings.json`). LocalDB is Windows-only; on macOS point the connection string at a Docker SQL Server. `ApplicationDbContextFactory` is the design-time factory for `dotnet ef` and searches several paths for `appsettings.json`, so migrations work from the repo root or the project folders.
 - **Auth**: Identity cookie auth. The password policy is set in `AddInfrastructure`, the cookie paths in `Program.cs`. Role names are constants in `Application/Common/Roles.cs` (`Roles.AdminOrManager` for attributes). `Program.cs` sets a **fallback policy requiring an authenticated user**, so every new controller is protected by default; public endpoints say `[AllowAnonymous]` (`HomeController`, Login, Register, AccessDenied). Role rules live in attributes, ownership/share rules in services.
-- **Admin Area**: every controller in `Areas/Admin/Controllers` inherits `AdminControllerBase` (`[Area("Admin")]`, `[Authorize(Roles = Roles.AdminOrManager)]`, `SetSuccessMessage` → `TempData["Success"]` shown by `_StatusMessage`). Controllers for critical settings (users, roles) add `[Authorize(Roles = Roles.Admin)]`. `Web/AuthorizationTests` fails when an Admin controller does not inherit the base or allows anonymous access. Admin views reuse the main `_Layout`.
+- **Controllers**: user-facing MVC controllers (`Calendars`, `Events`) inherit `AppControllerBase` (`SetSuccessMessage` → `TempData["Success"]`), have no `[Authorize]` of their own (fallback policy) and pass `User.GetUserId()` to the services, which decide access. `EventsController.Index` shows one month as an agenda grouped by day; the month grid comes with the frontend (#43).
+- **Admin Area**: every controller in `Areas/Admin/Controllers` inherits `AdminControllerBase` (an `AppControllerBase`; `[Area("Admin")]`, `[Authorize(Roles = Roles.AdminOrManager)]`, `SetSuccessMessage` → `TempData["Success"]` shown by `_StatusMessage`). Controllers for critical settings (users, roles) add `[Authorize(Roles = Roles.Admin)]`. `Web/AuthorizationTests` fails when an Admin controller does not inherit the base or allows anonymous access. Admin views reuse the main `_Layout`.
 - **Controller helpers** (`Web/Extensions`): `User.GetUserId()`, `result.AddToModelState(ModelState)` (field errors from `ServiceError.Field`), `result.ToFailureResult(this)` (NotFound → 404, Forbidden → `Forbid()`, Invalid → 400). Controllers log create/edit/delete and failures with `ILogger<T>`.
 - **Startup database initialization**: `DbInitializer.InitializeAsync` applies migrations, creates roles and seeds demo data, controlled by the `Database` section of `appsettings.json` (`ApplyMigrations`, `SeedDemoData`). Every step is idempotent: categories only into an empty table, demo users only when their e-mail is missing, demo content (`Data/Seeding/DemoData.cs`) only when no calendar exists. A failure (e.g. no database) is logged and the app still starts.
 - **Demo accounts**: `admin@calendar.app`/`Admin123!` (Admin), `manager@calendar.app`/`Manager123!` (Manager), `user@calendar.app`/`User123!` (User). The user has calendars Osobný and Práca, the manager Tím (shared with the user, ReadWrite, accepted) and Firemné akcie (ReadOnly, pending), plus a pending invitation and notifications. Event dates are relative to the seeding day. Default categories (Slovak names): Stretnutie, Prednáška, Šport, Narodeniny, Dovolenka, Iné.
