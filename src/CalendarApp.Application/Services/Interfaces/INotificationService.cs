@@ -11,6 +11,9 @@ public interface INotificationService
     /// <summary>The newest <paramref name="count"/> notifications (navbar dropdown).</summary>
     Task<IReadOnlyList<NotificationViewModel>> GetRecentAsync(string userId, int count = 5, CancellationToken cancellationToken = default);
 
+    /// <summary>One of the user's own notifications (a reminder that is not due yet counts as not found).</summary>
+    Task<ServiceResult<NotificationViewModel>> GetByIdAsync(int id, string userId, CancellationToken cancellationToken = default);
+
     Task<int> GetUnreadCountAsync(string userId, CancellationToken cancellationToken = default);
 
     Task<ServiceResult> MarkAsReadAsync(int id, string userId, CancellationToken cancellationToken = default);

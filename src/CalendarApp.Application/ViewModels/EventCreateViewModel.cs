@@ -51,6 +51,14 @@ public class EventCreateViewModel
     [Display(Name = "Kategória")]
     public int? CategoryId { get; set; }
 
+    /// <summary>
+    /// Minutes before the start at which the user wants a reminder notification; null = no reminder.
+    /// For a recurring event only the first occurrence is reminded.
+    /// </summary>
+    [Range(0, 10080, ErrorMessage = "Pripomienka môže byť najviac týždeň vopred.")]
+    [Display(Name = "Pripomenúť")]
+    public int? ReminderMinutes { get; set; }
+
     /// <summary>Calendars the user may add events to (dropdown options; not posted back).</summary>
     public IReadOnlyList<LookupItemDto> AvailableCalendars { get; set; } = [];
 

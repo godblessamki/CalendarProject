@@ -19,8 +19,10 @@ public class CalendarsControllerTests : ServiceTestBase
     {
         var context = Database.CreateContext();
         var unitOfWork = new ApplicationUnitOfWork(context);
+        var users = new FakeUserService(context);
         var controller = new CalendarsController(
-            new CalendarService(unitOfWork, new FakeUserService(context), Clock),
+            new CalendarService(unitOfWork, users, Clock),
+            new CalendarShareService(unitOfWork, users, Clock),
             NullLogger<CalendarsController>.Instance);
 
         controller.WithUser(userId, $"{userId}@test.sk");
@@ -46,8 +48,13 @@ public class CalendarsControllerTests : ServiceTestBase
 
         var result = await controller.Index(CancellationToken.None);
 
-        var model = Assert.IsAssignableFrom<IReadOnlyList<CalendarListItemViewModel>>(Assert.IsType<ViewResult>(result).Model);
-        Assert.Equal(["Alice", "Bob"], model.Select(c => c.Name).Order());
+        var model = Assert.IsType<CalendarIndexViewModel>(Assert.IsType<ViewResult>(result).Model);
+        Assert.Equal(["Alice", "Bob"], model.Calendars.Select(c => c.Name).Order());
+        Assert.Equal("Carol", Assert.Single(model.PendingShares).CalendarName);
+
+        // Only a calendar shared with the user carries a share id (used by the "leave" button).
+        Assert.Null(model.Calendars.Single(c => c.Name == "Alice").ShareId);
+        Assert.NotNull(model.Calendars.Single(c => c.Name == "Bob").ShareId);
     }
 
     [Fact]

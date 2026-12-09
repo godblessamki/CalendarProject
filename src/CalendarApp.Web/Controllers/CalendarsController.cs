@@ -10,11 +10,13 @@ using Microsoft.AspNetCore.Mvc;
 public class CalendarsController : AppControllerBase
 {
     private readonly ICalendarService _calendarService;
+    private readonly ICalendarShareService _shareService;
     private readonly ILogger<CalendarsController> _logger;
 
-    public CalendarsController(ICalendarService calendarService, ILogger<CalendarsController> logger)
+    public CalendarsController(ICalendarService calendarService, ICalendarShareService shareService, ILogger<CalendarsController> logger)
     {
         _calendarService = calendarService;
+        _shareService = shareService;
         _logger = logger;
     }
 
@@ -22,7 +24,12 @@ public class CalendarsController : AppControllerBase
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        return View(await _calendarService.GetCalendarsForUserAsync(User.GetUserId(), cancellationToken));
+        var userId = User.GetUserId();
+        return View(new CalendarIndexViewModel
+        {
+            Calendars = await _calendarService.GetCalendarsForUserAsync(userId, cancellationToken),
+            PendingShares = await _shareService.GetPendingSharesAsync(userId, cancellationToken)
+        });
     }
 
     // GET: /Calendars/Details/5

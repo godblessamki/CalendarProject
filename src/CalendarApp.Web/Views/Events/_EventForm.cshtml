@@ -55,7 +55,7 @@
     <div class="col-12 col-md-6 mb-3">
         <label asp-for="Recurrence" class="form-label"></label>
         <select asp-for="Recurrence" class="form-select"
-                asp-items="@RecurrenceTypeExtensions.ToSelectList(Model.Recurrence)"></select>
+                asp-items="@EnumLabelExtensions.ToSelectList(Model.Recurrence, t => t.ToLabel())"></select>
         <span asp-validation-for="Recurrence" class="invalid-feedback d-block"></span>
     </div>
     <div class="col-12 col-md-6 mb-3" id="recurrence-end-group">
@@ -64,6 +64,25 @@
         <div class="form-text">Prázdne = opakuje sa bez konca.</div>
         <span asp-validation-for="RecurrenceEndDate" class="invalid-feedback d-block"></span>
     </div>
+</div>
+
+@{
+    var reminderOptions = new List<(int? Value, string Label)>
+    {
+        (null, "Nepripomínať"), (0, "V čase začiatku"), (15, "15 minút vopred"), (60, "1 hodinu vopred"), (1440, "1 deň vopred")
+    };
+    if (Model.ReminderMinutes is int custom && reminderOptions.All(o => o.Value != custom))
+    {
+        reminderOptions.Add((custom, $"{custom} minút vopred"));
+    }
+}
+<div class="mb-3">
+    <label asp-for="ReminderMinutes" class="form-label"></label>
+    <select asp-for="ReminderMinutes" class="form-select"
+            asp-items="@(new SelectList(reminderOptions.Select(o => new SelectListItem(o.Label, o.Value?.ToString() ?? ""))
+                .ToList(), "Value", "Text", Model.ReminderMinutes?.ToString() ?? ""))"></select>
+    <div class="form-text">Pripomienka sa zobrazí medzi notifikáciami. Pri opakovanej udalosti iba pred prvým výskytom.</div>
+    <span asp-validation-for="ReminderMinutes" class="invalid-feedback d-block"></span>
 </div>
 
 <div class="mb-3">

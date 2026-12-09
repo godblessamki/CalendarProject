@@ -1,6 +1,10 @@
 @using CalendarApp.Web.Extensions
+@using CalendarApp.Domain.Enums
 @model EventViewModel
 @{
+    var currentUserId = User.GetUserId();
+    var myInvitation = Model.Invitations.FirstOrDefault(i => i.InvitedUserId == currentUserId);
+    var returnUrl = Url.Action("Details", "Events", new { id = Model.Id })!;
     ViewData["Title"] = Model.Title;
     var dateFormat = Model.IsAllDay ? "d.M.yyyy" : "d.M.yyyy HH:mm";
     var endShown = Model.IsAllDay ? Model.EndDate.AddDays(-1) : Model.EndDate;
@@ -18,6 +22,7 @@
     @if (Model.CanEdit)
     {
         <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" asp-controller="Invitations" asp-action="Create" asp-route-eventId="@Model.Id">Pozvať</a>
             <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
             <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Zmazať</a>
         </div>
@@ -71,15 +76,38 @@
     }
 </dl>
 
+@if (myInvitation is not null)
+{
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" role="region" aria-label="Vaša pozvánka">
+        <span>
+            Boli ste pozvaní (@myInvitation.InvitedByName). Vaša odpoveď: <strong>@myInvitation.Status.ToLabel()</strong>
+        </span>
+        <partial name="~/Views/Invitations/_RespondButtons.cshtml" model="(myInvitation.Id, myInvitation.Status, returnUrl)" />
+    </div>
+}
+
 @if (Model.Invitations.Count > 0)
 {
     <h2 class="h4 mt-4">Pozvaní</h2>
     <ul class="list-group">
         @foreach (var invitation in Model.Invitations)
         {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>@invitation.InvitedUserName</span>
-                <span class="badge text-bg-secondary">@invitation.Status</span>
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    @invitation.InvitedUserName
+                    <span class="badge @(invitation.IsPending ? "text-bg-warning" : "text-bg-secondary") ms-1">@invitation.Status.ToLabel()</span>
+                    @if (!string.IsNullOrWhiteSpace(invitation.Message))
+                    {
+                        <div class="small text-muted fst-italic">„@invitation.Message“</div>
+                    }
+                </div>
+                @if (Model.CanEdit)
+                {
+                    <form asp-controller="Invitations" asp-action="Cancel" asp-route-id="@invitation.Id" asp-route-eventId="@Model.Id" method="post"
+                          onsubmit="return confirm('Zrušiť pozvánku?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Zrušiť</button>
+                    </form>
+                }
             </li>
         }
     </ul>

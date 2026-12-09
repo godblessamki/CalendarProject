@@ -1,0 +1,41 @@
+@model InviteUserViewModel
+@{
+    ViewData["Title"] = "Pozvať na udalosť";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Events" asp-action="Index">Udalosti</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">@Model.EventTitle</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Pozvať</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="mb-3">Pozvať na udalosť „@Model.EventTitle“</h1>
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="EventId" />
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Message" class="form-label"></label>
+                <textarea asp-for="Message" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Message" class="invalid-feedback d-block"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Odoslať pozvánku</button>
+            <a class="btn btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">Zrušiť</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

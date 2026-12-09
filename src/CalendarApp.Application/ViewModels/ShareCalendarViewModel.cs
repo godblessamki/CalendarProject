@@ -12,6 +12,9 @@ public class ShareCalendarViewModel
     /// <summary>For display only.</summary>
     public string CalendarName { get; set; } = string.Empty;
 
+    /// <summary>For display only: whether the user may grant the Manage level (calendar owner).</summary>
+    public bool CanGrantManage { get; set; }
+
     [Required(ErrorMessage = "E-mail je povinný.")]
     [EmailAddress(ErrorMessage = "Zadajte platnú e-mailovú adresu.")]
     [Display(Name = "E-mail používateľa")]
