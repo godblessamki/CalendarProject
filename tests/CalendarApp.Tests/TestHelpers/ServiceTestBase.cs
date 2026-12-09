@@ -55,6 +55,10 @@ public abstract class ServiceTestBase : IAsyncLifetime, IDisposable
             Shares = new CalendarShareService(unitOfWork, users, clock);
             Invitations = new InvitationService(unitOfWork, users, clock);
             Notifications = new NotificationService(unitOfWork, clock);
+            AdminCalendars = new AdminCalendarService(unitOfWork, users, clock);
+            AdminEvents = new AdminEventService(unitOfWork, users, clock);
+            AdminNotifications = new AdminNotificationService(unitOfWork, users, clock);
+            AdminStatistics = new AdminStatisticsService(unitOfWork, users, clock);
         }
 
         public ApplicationDbContext Context { get; }
@@ -64,6 +68,10 @@ public abstract class ServiceTestBase : IAsyncLifetime, IDisposable
         public CalendarShareService Shares { get; }
         public InvitationService Invitations { get; }
         public NotificationService Notifications { get; }
+        public AdminCalendarService AdminCalendars { get; }
+        public AdminEventService AdminEvents { get; }
+        public AdminNotificationService AdminNotifications { get; }
+        public AdminStatisticsService AdminStatistics { get; }
 
         public void Dispose() => Context.Dispose();
     }

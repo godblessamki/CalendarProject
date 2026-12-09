@@ -13,6 +13,9 @@ public interface IUserService
     /// <summary>The id of the user with this e-mail, or null.</summary>
     Task<string?> FindUserIdByEmailAsync(string email, CancellationToken cancellationToken = default);
 
+    /// <summary>Number of registered users (Admin Area statistics).</summary>
+    Task<int> CountUsersAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Display data of the given users, keyed by id; unknown ids are missing from the result.</summary>
     Task<IReadOnlyDictionary<string, UserSummaryDto>> GetUserSummariesAsync(IEnumerable<string> userIds, CancellationToken cancellationToken = default);
 

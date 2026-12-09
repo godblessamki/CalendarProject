@@ -25,6 +25,19 @@ public class CategoryService : ICategoryService
         return categories.OrderBy(c => c.Name).Select(c => c.ToViewModel()).ToList();
     }
 
+    public async Task<PagedViewModel<CategoryViewModel>> GetPagedAsync(AdminListQuery query, CancellationToken cancellationToken = default)
+    {
+        var term = AdminPaging.Term(query.Search);
+        var page = await _unitOfWork.Categories.GetPagedAsync(
+            c => term == null || c.Name.ToLower().Contains(term),
+            q => q.OrderBy(c => c.Name).ThenBy(c => c.Id),
+            query.Page,
+            AdminPaging.PageSize,
+            cancellationToken: cancellationToken);
+
+        return AdminPaging.ToPage(page, query, page.Items.Select(c => c.ToViewModel()));
+    }
+
     public async Task<IReadOnlyList<LookupItemDto>> GetLookupAsync(CancellationToken cancellationToken = default)
     {
         var categories = await _unitOfWork.Categories.GetAllAsync(cancellationToken);

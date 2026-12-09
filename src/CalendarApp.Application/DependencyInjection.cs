@@ -23,6 +23,11 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IDashboardService, DashboardService>();
 
+        services.AddScoped<IAdminStatisticsService, AdminStatisticsService>();
+        services.AddScoped<IAdminCalendarService, AdminCalendarService>();
+        services.AddScoped<IAdminEventService, AdminEventService>();
+        services.AddScoped<IAdminNotificationService, AdminNotificationService>();
+
         return services;
     }
 }
