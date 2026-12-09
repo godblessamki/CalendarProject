@@ -1,0 +1,72 @@
+@using System.Globalization
+@model EventListViewModel
+@{
+    ViewData["Title"] = "Udalosti";
+    var culture = new CultureInfo("sk-SK");
+    var monthName = Model.MonthStart.ToString("MMMM yyyy", culture);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Udalosti</h1>
+    <a class="btn btn-primary" asp-action="Create" asp-route-calendarId="@Model.CalendarId">Nová udalosť</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group" role="group" aria-label="Mesiac">
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.PreviousMonth.Year" asp-route-month="@Model.PreviousMonth.Month" asp-route-calendarId="@Model.CalendarId" aria-label="Predchádzajúci mesiac">&laquo;</a>
+        <span class="btn btn-outline-secondary disabled text-capitalize">@monthName</span>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.NextMonth.Year" asp-route-month="@Model.NextMonth.Month" asp-route-calendarId="@Model.CalendarId" aria-label="Nasledujúci mesiac">&raquo;</a>
+    </div>
+
+    <form method="get" asp-action="Index" class="d-flex gap-2">
+        <input type="hidden" name="year" value="@Model.Year" />
+        <input type="hidden" name="month" value="@Model.Month" />
+        <label for="calendarId" class="visually-hidden">Kalendár</label>
+        <select id="calendarId" name="calendarId" class="form-select" onchange="this.form.submit()">
+            <option value="">Všetky kalendáre</option>
+            @foreach (var calendar in Model.Calendars)
+            {
+                <option value="@calendar.Id" selected="@(calendar.Id == Model.CalendarId)">@calendar.Name</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-outline-primary">Filtrovať</button></noscript>
+    </form>
+</div>
+
+@if (Model.Occurrences.Count == 0)
+{
+    <p class="text-muted">V tomto mesiaci nie sú žiadne udalosti.</p>
+}
+else
+{
+    foreach (var day in Model.Occurrences.GroupBy(o => o.Start.Date))
+    {
+        <h2 class="h6 text-uppercase text-muted mt-4 mb-2">@day.Key.ToString("dddd d. MMMM", culture)</h2>
+        <ul class="list-group mb-2">
+            @foreach (var occurrence in day)
+            {
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-left: 4px solid @(occurrence.CategoryColor ?? occurrence.CalendarColor)">
+                    <div>
+                        <a asp-action="Details" asp-route-id="@occurrence.EventId" class="fw-semibold text-decoration-none">@occurrence.Title</a>
+                        @if (occurrence.IsRecurring)
+                        {
+                            <span class="badge text-bg-light border">opakuje sa</span>
+                        }
+                        <div class="small text-muted">
+                            @(occurrence.IsAllDay ? "Celý deň" : $"{occurrence.Start:HH:mm} – {occurrence.End:HH:mm}")
+                            · @occurrence.CalendarName
+                            @if (!string.IsNullOrWhiteSpace(occurrence.Location))
+                            {
+                                <span>· @occurrence.Location</span>
+                            }
+                        </div>
+                    </div>
+                    @if (occurrence.CategoryName is not null)
+                    {
+                        <span class="badge" style="background-color: @occurrence.CategoryColor">@occurrence.CategoryName</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+}

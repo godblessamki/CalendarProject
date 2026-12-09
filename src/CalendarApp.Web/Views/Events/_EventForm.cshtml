@@ -1,0 +1,79 @@
+@using CalendarApp.Web.Extensions
+@model EventCreateViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+@if (Model is EventEditViewModel edit)
+{
+    <input type="hidden" name="Id" value="@edit.Id" />
+}
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" autocomplete="off" />
+    <span asp-validation-for="Title" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-6 mb-3">
+        <label asp-for="CalendarId" class="form-label"></label>
+        <select asp-for="CalendarId" class="form-select"
+                asp-items="@(new SelectList(Model.AvailableCalendars, "Id", "Name", Model.CalendarId))">
+            <option value="0">– vyberte –</option>
+        </select>
+        <span asp-validation-for="CalendarId" class="invalid-feedback d-block"></span>
+    </div>
+    <div class="col-12 col-md-6 mb-3">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" class="form-select"
+                asp-items="@(new SelectList(Model.AvailableCategories, "Id", "Name", Model.CategoryId))">
+            <option value="">– bez kategórie –</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="invalid-feedback d-block"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-6 mb-3">
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" type="datetime-local" class="form-control" />
+        <span asp-validation-for="StartDate" class="invalid-feedback d-block"></span>
+    </div>
+    <div class="col-12 col-md-6 mb-3">
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" type="datetime-local" class="form-control" />
+        <span asp-validation-for="EndDate" class="invalid-feedback d-block"></span>
+    </div>
+</div>
+
+<div class="form-check mb-1">
+    <input asp-for="IsAllDay" class="form-check-input" />
+    <label asp-for="IsAllDay" class="form-check-label"></label>
+</div>
+<div class="form-text mb-3">Celodenná udalosť začína o polnoci prvého dňa a končí o polnoci po poslednom dni.</div>
+
+<div class="row">
+    <div class="col-12 col-md-6 mb-3">
+        <label asp-for="Recurrence" class="form-label"></label>
+        <select asp-for="Recurrence" class="form-select"
+                asp-items="@RecurrenceTypeExtensions.ToSelectList(Model.Recurrence)"></select>
+        <span asp-validation-for="Recurrence" class="invalid-feedback d-block"></span>
+    </div>
+    <div class="col-12 col-md-6 mb-3" id="recurrence-end-group">
+        <label asp-for="RecurrenceEndDate" class="form-label"></label>
+        <input asp-for="RecurrenceEndDate" type="date" class="form-control" />
+        <div class="form-text">Prázdne = opakuje sa bez konca.</div>
+        <span asp-validation-for="RecurrenceEndDate" class="invalid-feedback d-block"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Location" class="form-label"></label>
+    <input asp-for="Location" class="form-control" autocomplete="off" />
+    <span asp-validation-for="Location" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
+</div>

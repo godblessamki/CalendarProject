@@ -1,0 +1,86 @@
+@using CalendarApp.Web.Extensions
+@model EventViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var dateFormat = Model.IsAllDay ? "d.M.yyyy" : "d.M.yyyy HH:mm";
+    var endShown = Model.IsAllDay ? Model.EndDate.AddDays(-1) : Model.EndDate;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Udalosti</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <h1 class="mb-0">@Model.Title</h1>
+    @if (Model.CanEdit)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Zmazať</a>
+        </div>
+    }
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Kalendár</dt>
+    <dd class="col-sm-9">
+        <partial name="~/Views/Calendars/_CalendarColorDot.cshtml" model="Model.CalendarColor" />
+        <a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a>
+    </dd>
+
+    <dt class="col-sm-3">Začiatok</dt>
+    <dd class="col-sm-9">@Model.StartDate.ToString(dateFormat)</dd>
+
+    <dt class="col-sm-3">Koniec</dt>
+    <dd class="col-sm-9">@endShown.ToString(dateFormat)@(Model.IsAllDay ? " (celodenná)" : "")</dd>
+
+    <dt class="col-sm-3">Opakovanie</dt>
+    <dd class="col-sm-9">
+        @Model.Recurrence.ToLabel()
+        @if (Model.IsRecurring && Model.RecurrenceEndDate is DateTime recurrenceEnd)
+        {
+            <span class="text-muted">do @recurrenceEnd.ToString("d.M.yyyy")</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Kategória</dt>
+    <dd class="col-sm-9">
+        @if (Model.CategoryName is not null)
+        {
+            <span class="badge" style="background-color: @Model.CategoryColor">@Model.CategoryName</span>
+        }
+        else
+        {
+            <span class="text-muted">–</span>
+        }
+    </dd>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Location))
+    {
+        <dt class="col-sm-3">Miesto</dt>
+        <dd class="col-sm-9">@Model.Location</dd>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <dt class="col-sm-3">Popis</dt>
+        <dd class="col-sm-9">@Model.Description</dd>
+    }
+</dl>
+
+@if (Model.Invitations.Count > 0)
+{
+    <h2 class="h4 mt-4">Pozvaní</h2>
+    <ul class="list-group">
+        @foreach (var invitation in Model.Invitations)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@invitation.InvitedUserName</span>
+                <span class="badge text-bg-secondary">@invitation.Status</span>
+            </li>
+        }
+    </ul>
+}
