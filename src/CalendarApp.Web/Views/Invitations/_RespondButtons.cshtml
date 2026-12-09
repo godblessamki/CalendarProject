@@ -1,0 +1,10 @@
+@using CalendarApp.Domain.Enums
+@* Model: (invitation id, current status, local URL to return to) *@
+@model (int Id, InvitationStatus Status, string ReturnUrl)
+
+<form asp-controller="Invitations" asp-action="Respond" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <button type="submit" name="response" value="@InvitationStatus.Accepted" class="btn btn-sm @(Model.Status == InvitationStatus.Accepted ? "btn-success" : "btn-outline-success")" disabled="@(Model.Status == InvitationStatus.Accepted)">Prijať</button>
+    <button type="submit" name="response" value="@InvitationStatus.Tentative" class="btn btn-sm @(Model.Status == InvitationStatus.Tentative ? "btn-warning" : "btn-outline-warning")" disabled="@(Model.Status == InvitationStatus.Tentative)">Možno</button>
+    <button type="submit" name="response" value="@InvitationStatus.Declined" class="btn btn-sm @(Model.Status == InvitationStatus.Declined ? "btn-danger" : "btn-outline-danger")" disabled="@(Model.Status == InvitationStatus.Declined)">Odmietnuť</button>
+</form>

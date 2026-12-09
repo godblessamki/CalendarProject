@@ -1,0 +1,43 @@
+@using CalendarApp.Domain.Enums
+@using CalendarApp.Web.Extensions
+@model IReadOnlyList<InvitationViewModel>
+@{
+    ViewData["Title"] = "Pozvánky";
+    var returnUrl = Url.Action("Index", "Invitations")!;
+}
+
+<h1 class="mb-3">Pozvánky</h1>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Zatiaľ ste nedostali žiadnu pozvánku.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var invitation in Model.OrderBy(i => i.Status != InvitationStatus.Pending).ThenByDescending(i => i.SentAt))
+        {
+            <li class="list-group-item">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div>
+                        <a asp-controller="Events" asp-action="Details" asp-route-id="@invitation.EventId" class="fw-semibold text-decoration-none">@invitation.EventTitle</a>
+                        <span class="badge @(invitation.IsPending ? "text-bg-warning" : "text-bg-secondary") ms-1">@invitation.Status.ToLabel()</span>
+                        <div class="small text-muted">
+                            @invitation.EventStart.ToString("d.M.yyyy HH:mm")
+                            @if (!string.IsNullOrWhiteSpace(invitation.EventLocation))
+                            {
+                                <span>· @invitation.EventLocation</span>
+                            }
+                            · pozval(a) @invitation.InvitedByName
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(invitation.Message))
+                        {
+                            <div class="mt-1 fst-italic">„@invitation.Message“</div>
+                        }
+                    </div>
+                    <partial name="_RespondButtons" model="(invitation.Id, invitation.Status, returnUrl)" />
+                </div>
+            </li>
+        }
+    </ul>
+}
