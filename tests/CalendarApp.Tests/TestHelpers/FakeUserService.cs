@@ -25,6 +25,9 @@ public sealed class FakeUserService : IUserService
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public Task<int> CountUsersAsync(CancellationToken cancellationToken = default)
+        => _context.Users.CountAsync(cancellationToken);
+
     public async Task<IReadOnlyDictionary<string, UserSummaryDto>> GetUserSummariesAsync(IEnumerable<string> userIds, CancellationToken cancellationToken = default)
     {
         var ids = userIds.ToList();

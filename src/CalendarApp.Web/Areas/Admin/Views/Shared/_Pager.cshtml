@@ -1,0 +1,39 @@
+@* Pager of an Admin list. Model: the page state; links keep the other query string values (search, filters). *@
+@model (int Page, int TotalPages, int TotalCount)
+@{
+    string PageUrl(int page)
+    {
+        var values = new RouteValueDictionary();
+        foreach (var (key, value) in Context.Request.Query)
+        {
+            if (!string.Equals(key, "page", StringComparison.OrdinalIgnoreCase))
+            {
+                values[key] = value.ToString();
+            }
+        }
+
+        values["page"] = page;
+        return Url.Action(null, values)!;
+    }
+}
+
+<nav aria-label="Stránkovanie" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="text-muted small">Spolu: @Model.TotalCount</span>
+    @if (Model.TotalPages > 1)
+    {
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Predchádzajúca strana">&laquo;</a>
+            </li>
+            @foreach (var number in Enumerable.Range(1, Model.TotalPages).Where(n => n == 1 || n == Model.TotalPages || Math.Abs(n - Model.Page) <= 2))
+            {
+                <li class="page-item @(number == Model.Page ? "active" : "")" aria-current="@(number == Model.Page ? "page" : null)">
+                    <a class="page-link" href="@PageUrl(number)">@number</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Nasledujúca strana">&raquo;</a>
+            </li>
+        </ul>
+    }
+</nav>

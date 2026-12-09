@@ -432,4 +432,75 @@ public class RepositoryTests : IDisposable
         Assert.NotNull(sp.GetService<ICalendarShareRepository>());
         Assert.NotNull(sp.GetService<IInvitationRepository>());
     }
+
+    [Fact]
+    public async Task GetPagedAsync_ReturnsRequestedPageOrderedAndFiltered_WithTotalCount()
+    {
+        using (var context = CreateContext())
+        {
+            context.Categories.AddRange(Enumerable.Range(1, 7).Select(i => new Category { Id = i, Name = $"Kategória {i}", Color = "#000000" }));
+            context.Categories.Add(new Category { Id = 8, Name = "Iná", Color = "#000000" });
+            await context.SaveChangesAsync();
+        }
+
+        using var context2 = CreateContext();
+        var repo = new Repository<Category>(context2);
+
+        var all = await repo.GetPagedAsync(null, q => q.OrderBy(c => c.Id), page: 2, pageSize: 3);
+        Assert.Equal([4, 5, 6], all.Items.Select(c => c.Id));
+        Assert.Equal(8, all.TotalCount);
+
+        var filtered = await repo.GetPagedAsync(c => c.Name.ToLower().Contains("kategória"), q => q.OrderByDescending(c => c.Id), page: 3, pageSize: 3);
+        Assert.Equal([1], filtered.Items.Select(c => c.Id));
+        Assert.Equal(7, filtered.TotalCount);
+
+        var beyond = await repo.GetPagedAsync(null, q => q.OrderBy(c => c.Id), page: 9, pageSize: 3);
+        Assert.Empty(beyond.Items);
+        Assert.Equal(8, beyond.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetPagedAsync_LoadsRequestedNavigationProperties()
+    {
+        using (var context = CreateContext())
+        {
+            var owner = new ApplicationUser { Id = "u1", UserName = "u1@test.sk", Email = "u1@test.sk" };
+            context.Users.Add(owner);
+            context.Categories.Add(new Category { Id = 1, Name = "Work", Color = "#000000" });
+            context.Calendars.Add(new Calendar { Id = 1, Name = "Cal", Color = "#111111", OwnerId = "u1" });
+            context.Events.Add(new Event { Id = 1, Title = "E", CalendarId = 1, CategoryId = 1, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddHours(1) });
+            context.Events.Add(new Event { Id = 2, Title = "F", CalendarId = 1, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddHours(1) });
+            await context.SaveChangesAsync();
+        }
+
+        using var context2 = CreateContext();
+        var events = await new Repository<Event>(context2).GetPagedAsync(
+            null, q => q.OrderBy(e => e.Id), 1, 10, [e => e.Calendar, e => e.Category!]);
+        var calendars = await new Repository<Calendar>(context2).GetPagedAsync(
+            null, q => q.OrderBy(c => c.Id), 1, 10, [c => c.Events]);
+
+        Assert.Equal("Cal", events.Items[0].Calendar.Name);
+        Assert.Equal("Work", events.Items[0].Category?.Name);
+        Assert.Null(events.Items[1].Category);
+        Assert.Equal(2, calendars.Items[0].Events.Count);
+    }
+
+    [Fact]
+    public async Task CountAsync_CountsAllOrMatchingRows()
+    {
+        using (var context = CreateContext())
+        {
+            context.Categories.AddRange(
+                new Category { Id = 1, Name = "A", Color = "#000000" },
+                new Category { Id = 2, Name = "B", Color = "#000000" });
+            await context.SaveChangesAsync();
+        }
+
+        using var context2 = CreateContext();
+        var repo = new Repository<Category>(context2);
+
+        Assert.Equal(2, await repo.CountAsync());
+        Assert.Equal(1, await repo.CountAsync(c => c.Name == "B"));
+        Assert.Equal(0, await repo.CountAsync(c => c.Name == "Z"));
+    }
 }

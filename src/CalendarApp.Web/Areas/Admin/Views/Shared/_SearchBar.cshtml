@@ -1,0 +1,11 @@
+@* Search box of an Admin list; other filters are rendered by the list view inside the same form via the "filters" slot. *@
+@model string?
+
+<div class="col-12 col-md-6 col-lg-4">
+    <label for="search" class="visually-hidden">Hľadať</label>
+    <input id="search" name="search" value="@Model" class="form-control" placeholder="Hľadať…" autocomplete="off" />
+</div>
+<div class="col-auto">
+    <button type="submit" class="btn btn-outline-primary">Hľadať</button>
+    <a class="btn btn-outline-secondary" href="@Url.Action(null)">Zrušiť filter</a>
+</div>

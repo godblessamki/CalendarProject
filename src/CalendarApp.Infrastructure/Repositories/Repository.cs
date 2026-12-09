@@ -2,6 +2,8 @@ namespace CalendarApp.Infrastructure.Repositories;
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using CalendarApp.Domain.Interfaces;
@@ -32,6 +34,45 @@ public class Repository<T> : IRepository<T> where T : class
     public virtual async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _dbSet.ToListAsync(cancellationToken);
+    }
+
+    public virtual async Task<PagedResult<T>> GetPagedAsync(
+        Expression<Func<T, bool>>? filter,
+        Func<IQueryable<T>, IOrderedQueryable<T>> orderBy,
+        int page,
+        int pageSize,
+        IReadOnlyList<Expression<Func<T, object>>>? includes = null,
+        CancellationToken cancellationToken = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Max(1, pageSize);
+
+        IQueryable<T> query = _dbSet.AsNoTracking();
+        if (filter is not null)
+        {
+            query = query.Where(filter);
+        }
+
+        var total = await query.CountAsync(cancellationToken);
+
+        foreach (var include in includes ?? [])
+        {
+            query = query.Include(include);
+        }
+
+        var items = await orderBy(query)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<T>(items, total);
+    }
+
+    public virtual async Task<int> CountAsync(Expression<Func<T, bool>>? filter = null, CancellationToken cancellationToken = default)
+    {
+        return filter is null
+            ? await _dbSet.CountAsync(cancellationToken)
+            : await _dbSet.CountAsync(filter, cancellationToken);
     }
 
     public virtual async Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)

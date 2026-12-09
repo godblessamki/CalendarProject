@@ -265,29 +265,7 @@ public class EventService : IEventService
     /// <summary>Business rules shared by create and edit (repeats the ViewModel validation for non-MVC callers).</summary>
     private async Task<ServiceResult?> ValidateAsync(EventCreateViewModel model, string userId, CancellationToken cancellationToken)
     {
-        var errors = new List<ServiceError>();
-
-        if (model.EndDate <= model.StartDate)
-        {
-            errors.Add(new ServiceError("Koniec musí byť neskôr ako Začiatok.", nameof(EventCreateViewModel.EndDate)));
-        }
-
-        if (model.Recurrence != RecurrenceType.None && model.RecurrenceEndDate is DateTime recurrenceEnd && recurrenceEnd <= model.StartDate)
-        {
-            errors.Add(new ServiceError("Koniec opakovania musí byť neskôr ako začiatok udalosti.", nameof(EventCreateViewModel.RecurrenceEndDate)));
-        }
-
-        if (model.CategoryId is int categoryId && await _unitOfWork.Categories.GetByIdAsync(categoryId, cancellationToken) is null)
-        {
-            errors.Add(new ServiceError("Vybraná kategória neexistuje.", nameof(EventCreateViewModel.CategoryId)));
-        }
-
-        var calendar = await _unitOfWork.Calendars.GetByIdAsync(model.CalendarId, cancellationToken);
-        if (calendar is null)
-        {
-            errors.Add(new ServiceError("Vybraný kalendár neexistuje.", nameof(EventCreateViewModel.CalendarId)));
-        }
-
+        var (errors, calendar) = await EventRules.ValidateAsync(_unitOfWork, model, cancellationToken);
         if (errors.Count > 0)
         {
             return ServiceResult.Invalid(errors);

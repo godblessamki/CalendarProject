@@ -23,6 +23,11 @@ public class UserService : IUserService
         return user?.Id;
     }
 
+    public async Task<int> CountUsersAsync(CancellationToken cancellationToken = default)
+    {
+        return await _userManager.Users.CountAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyDictionary<string, UserSummaryDto>> GetUserSummariesAsync(IEnumerable<string> userIds, CancellationToken cancellationToken = default)
     {
         var ids = userIds.Distinct().ToList();

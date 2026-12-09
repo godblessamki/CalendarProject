@@ -1,0 +1,40 @@
+namespace CalendarApp.Application.Services.Implementations;
+
+using CalendarApp.Application.Common;
+using CalendarApp.Application.ViewModels;
+using CalendarApp.Domain.Entities;
+using CalendarApp.Domain.Enums;
+using CalendarApp.Domain.Interfaces;
+
+/// <summary>Business rules of an event form shared by the user-facing and the Admin Area event services.</summary>
+internal static class EventRules
+{
+    /// <summary>Checks dates, category and calendar; also returns the calendar (null when it does not exist).</summary>
+    public static async Task<(List<ServiceError> Errors, Calendar? Calendar)> ValidateAsync(IUnitOfWork unitOfWork, EventCreateViewModel model, CancellationToken cancellationToken)
+    {
+        var errors = new List<ServiceError>();
+
+        if (model.EndDate <= model.StartDate)
+        {
+            errors.Add(new ServiceError("Koniec musí byť neskôr ako Začiatok.", nameof(EventCreateViewModel.EndDate)));
+        }
+
+        if (model.Recurrence != RecurrenceType.None && model.RecurrenceEndDate is DateTime recurrenceEnd && recurrenceEnd <= model.StartDate)
+        {
+            errors.Add(new ServiceError("Koniec opakovania musí byť neskôr ako začiatok udalosti.", nameof(EventCreateViewModel.RecurrenceEndDate)));
+        }
+
+        if (model.CategoryId is int categoryId && await unitOfWork.Categories.GetByIdAsync(categoryId, cancellationToken) is null)
+        {
+            errors.Add(new ServiceError("Vybraná kategória neexistuje.", nameof(EventCreateViewModel.CategoryId)));
+        }
+
+        var calendar = await unitOfWork.Calendars.GetByIdAsync(model.CalendarId, cancellationToken);
+        if (calendar is null)
+        {
+            errors.Add(new ServiceError("Vybraný kalendár neexistuje.", nameof(EventCreateViewModel.CalendarId)));
+        }
+
+        return (errors, calendar);
+    }
+}

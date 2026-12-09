@@ -1,0 +1,31 @@
+@model AdminNotificationFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="UserEmail" class="form-label"></label>
+    <input asp-for="UserEmail" type="email" class="form-control" autocomplete="off" readonly="@(Model.Id != 0)" />
+    @if (Model.Id != 0)
+    {
+        <div class="form-text">Príjemcu už nie je možné zmeniť.</div>
+    }
+    <span asp-validation-for="UserEmail" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Type" class="form-label"></label>
+    <select asp-for="Type" class="form-select" asp-items="@EnumLabelExtensions.ToSelectList(Model.Type, t => t.ToLabel())"></select>
+    <span asp-validation-for="Type" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Message" class="form-label"></label>
+    <textarea asp-for="Message" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Message" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsRead" class="form-check-input" />
+    <label asp-for="IsRead" class="form-check-label"></label>
+</div>

@@ -9,6 +9,9 @@ public interface ICategoryService
 {
     Task<IReadOnlyList<CategoryViewModel>> GetAllAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>A page of categories for the Admin Area; search in the name.</summary>
+    Task<PagedViewModel<CategoryViewModel>> GetPagedAsync(AdminListQuery query, CancellationToken cancellationToken = default);
+
     /// <summary>Categories for dropdowns.</summary>
     Task<IReadOnlyList<LookupItemDto>> GetLookupAsync(CancellationToken cancellationToken = default);
 

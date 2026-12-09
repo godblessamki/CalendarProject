@@ -179,4 +179,56 @@ internal static class EntityMappings
         RemindAt = notification.RemindAt,
         EventId = notification.EventId
     };
+
+    // Admin Area
+
+    /// <summary>Needs <c>Events</c> and <c>Shares</c> loaded for the counts.</summary>
+    public static AdminCalendarListItemViewModel ToAdminListItem(this Calendar calendar, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = calendar.Id,
+        Name = calendar.Name,
+        Description = calendar.Description,
+        Color = calendar.Color,
+        OwnerId = calendar.OwnerId,
+        OwnerName = NameOf(users, calendar.OwnerId),
+        OwnerEmail = EmailOf(users, calendar.OwnerId),
+        EventCount = calendar.Events.Count,
+        ShareCount = calendar.Shares.Count,
+        CreatedAt = calendar.CreatedAt
+    };
+
+    public static AdminCalendarFormViewModel ToAdminFormViewModel(this Calendar calendar, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = calendar.Id,
+        Name = calendar.Name,
+        Description = calendar.Description,
+        Color = calendar.Color,
+        OwnerEmail = EmailOf(users, calendar.OwnerId)
+    };
+
+    /// <summary>Needs <c>Event</c> loaded for the event title.</summary>
+    public static AdminNotificationViewModel ToAdminViewModel(this Notification notification, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = notification.Id,
+        Message = notification.Message,
+        Type = notification.Type,
+        CreatedAt = notification.CreatedAt,
+        IsRead = notification.IsRead,
+        ReadAt = notification.ReadAt,
+        RemindAt = notification.RemindAt,
+        EventId = notification.EventId,
+        EventTitle = notification.Event?.Title,
+        UserId = notification.UserId,
+        UserName = NameOf(users, notification.UserId),
+        UserEmail = EmailOf(users, notification.UserId)
+    };
+
+    public static AdminNotificationFormViewModel ToAdminFormViewModel(this Notification notification, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = notification.Id,
+        UserEmail = EmailOf(users, notification.UserId),
+        Message = notification.Message,
+        Type = notification.Type,
+        IsRead = notification.IsRead
+    };
 }
