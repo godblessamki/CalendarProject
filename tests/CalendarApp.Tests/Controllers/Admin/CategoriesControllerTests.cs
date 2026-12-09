@@ -1,6 +1,5 @@
 namespace CalendarApp.Tests.Controllers.Admin;
 
-using System.Security.Claims;
 using CalendarApp.Application.Common;
 using CalendarApp.Application.Services.Implementations;
 using CalendarApp.Application.ViewModels;
@@ -8,9 +7,7 @@ using CalendarApp.Domain.Entities;
 using CalendarApp.Infrastructure.UnitOfWork;
 using CalendarApp.Tests.TestHelpers;
 using CalendarApp.Web.Areas.Admin.Controllers;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -22,14 +19,7 @@ public class CategoriesControllerTests : ServiceTestBase
         var context = Database.CreateContext();
         var controller = new CategoriesController(new CategoryService(new ApplicationUnitOfWork(context)), NullLogger<CategoriesController>.Instance);
 
-        var httpContext = new DefaultHttpContext
-        {
-            User = new ClaimsPrincipal(new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, TestDatabase.BobId), new Claim(ClaimTypes.Name, "bob@test.sk"), new Claim(ClaimTypes.Role, Roles.Manager)],
-                authenticationType: "Test"))
-        };
-        controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
-        controller.TempData = new TempDataDictionary(httpContext, new InMemoryTempDataProvider());
+        controller.WithUser(TestDatabase.BobId, "bob@test.sk", Roles.Manager);
         return (controller, context);
     }
 
@@ -146,14 +136,5 @@ public class CategoriesControllerTests : ServiceTestBase
 
         Assert.False(await QueryAsync(db => db.Categories.AnyAsync(c => c.Id == 1)));
         Assert.Null(await QueryAsync(db => db.Events.Where(e => e.Id == 1).Select(e => e.CategoryId).SingleAsync()));
-    }
-
-    private sealed class InMemoryTempDataProvider : ITempDataProvider
-    {
-        private IDictionary<string, object> _data = new Dictionary<string, object>();
-
-        public IDictionary<string, object> LoadTempData(HttpContext context) => _data;
-
-        public void SaveTempData(HttpContext context, IDictionary<string, object> values) => _data = values;
     }
 }
