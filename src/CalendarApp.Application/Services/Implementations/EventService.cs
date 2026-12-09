@@ -1,5 +1,6 @@
 namespace CalendarApp.Application.Services.Implementations;
 
+using System.Globalization;
 using CalendarApp.Application.Common;
 using CalendarApp.Application.Mapping;
 using CalendarApp.Application.Services.Interfaces;
@@ -10,6 +11,8 @@ using CalendarApp.Domain.Interfaces;
 
 public class EventService : IEventService
 {
+    private static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
+
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
     private readonly TimeProvider _timeProvider;
@@ -78,6 +81,12 @@ public class EventService : IEventService
         }
 
         var model = ev.ToEditViewModel();
+        var reminder = await _unitOfWork.Notifications.GetReminderAsync(ev.Id, userId, cancellationToken);
+        if (reminder?.RemindAt is DateTime remindAt)
+        {
+            model.ReminderMinutes = Math.Max(0, (int)Math.Round((ToUtc(ev.StartDate) - remindAt).TotalMinutes));
+        }
+
         await PopulateLookupsAsync(model, userId, cancellationToken);
         return ServiceResult<EventEditViewModel>.Success(model);
     }
@@ -110,6 +119,12 @@ public class EventService : IEventService
         model.ApplyTo(ev);
 
         await _unitOfWork.Events.AddAsync(ev, cancellationToken);
+        if (BuildReminder(ev, model.ReminderMinutes, userId, now) is Notification reminder)
+        {
+            // Linked through the navigation property: the event has no id before the save.
+            await _unitOfWork.Notifications.AddAsync(reminder, cancellationToken);
+        }
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<int>.Success(ev.Id);
@@ -129,9 +144,11 @@ public class EventService : IEventService
             return failure;
         }
 
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         model.ApplyTo(ev);
-        ev.UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime;
+        ev.UpdatedAt = now;
         _unitOfWork.Events.Update(ev);
+        await SyncReminderAsync(ev, model.ReminderMinutes, userId, now, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ServiceResult.Success();
@@ -174,6 +191,76 @@ public class EventService : IEventService
         var occurrences = await GetOccurrencesAsync(userId, now, now.AddDays(days), cancellationToken: cancellationToken);
         return occurrences.Take(max).ToList();
     }
+
+    /// <summary>Brings the user's reminder of the event in line with the form: adds, changes or removes it.</summary>
+    private async Task SyncReminderAsync(Event ev, int? minutes, string userId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var existing = await _unitOfWork.Notifications.GetReminderAsync(ev.Id, userId, cancellationToken);
+        var wanted = BuildReminder(ev, minutes, userId, nowUtc);
+
+        if (wanted is null)
+        {
+            if (existing is not null)
+            {
+                _unitOfWork.Notifications.Delete(existing);
+            }
+
+            return;
+        }
+
+        if (existing is null)
+        {
+            await _unitOfWork.Notifications.AddAsync(wanted, cancellationToken);
+            return;
+        }
+
+        // Keep a reminder the user has already read as it is, unless its time or text changed.
+        if (existing.RemindAt != wanted.RemindAt || existing.Message != wanted.Message)
+        {
+            existing.RemindAt = wanted.RemindAt;
+            existing.Message = wanted.Message;
+            existing.CreatedAt = nowUtc;
+            existing.IsRead = false;
+            existing.ReadAt = null;
+            _unitOfWork.Notifications.Update(existing);
+        }
+    }
+
+    /// <summary>
+    /// A reminder for the event's first occurrence, hidden until its time (<see cref="Notification.RemindAt"/>).
+    /// Null when no reminder was asked for or the event has already started.
+    /// </summary>
+    private Notification? BuildReminder(Event ev, int? minutes, string userId, DateTime nowUtc)
+    {
+        if (minutes is null)
+        {
+            return null;
+        }
+
+        var startUtc = ToUtc(ev.StartDate);
+        if (startUtc <= nowUtc)
+        {
+            return null;
+        }
+
+        var reminder = NotificationFactory.Create(
+            userId,
+            NotificationType.EventReminder,
+            $"Pripomienka: {ev.Title} začína {ev.StartDate.ToString("d. M. yyyy H:mm", Slovak)}.",
+            nowUtc);
+        reminder.RemindAt = Max(startUtc - TimeSpan.FromMinutes(minutes.Value), nowUtc);
+        reminder.Event = ev;
+        return reminder;
+    }
+
+    /// <summary>Event dates are wall-clock times of the local time zone; reminders are compared in UTC.</summary>
+    private DateTime ToUtc(DateTime local)
+    {
+        var unspecified = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        return unspecified - _timeProvider.LocalTimeZone.GetUtcOffset(unspecified);
+    }
+
+    private static DateTime Max(DateTime a, DateTime b) => a >= b ? a : b;
 
     /// <summary>Business rules shared by create and edit (repeats the ViewModel validation for non-MVC callers).</summary>
     private async Task<ServiceResult?> ValidateAsync(EventCreateViewModel model, string userId, CancellationToken cancellationToken)

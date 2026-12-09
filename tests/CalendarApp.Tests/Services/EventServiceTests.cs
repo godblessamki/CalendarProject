@@ -181,4 +181,154 @@ public class EventServiceTests : ServiceTestBase
 
         Assert.Equal("Môj", Assert.Single(occurrences).Title);
     }
+
+    // --- Reminders (the clock stands at 2026-12-08 12:00, local time = UTC) ---
+
+    private static readonly DateTime FutureStart = new(2026, 12, 20, 18, 0, 0);
+
+    private static EventCreateViewModel NewFutureEvent(int? reminderMinutes, DateTime? start = null) => new()
+    {
+        Title = "Večera",
+        StartDate = start ?? FutureStart,
+        EndDate = (start ?? FutureStart).AddHours(2),
+        CalendarId = 1,
+        ReminderMinutes = reminderMinutes
+    };
+
+    private async Task<int> CreateWithReminderAsync(int? reminderMinutes, DateTime? start = null)
+    {
+        await ArrangeCalendarsAsync();
+        using var services = CreateServices();
+        var result = await services.Events.CreateAsync(NewFutureEvent(reminderMinutes, start), AliceId);
+        Assert.True(result.Succeeded);
+        return result.Value;
+    }
+
+    private Task<List<Notification>> RemindersAsync() =>
+        QueryAsync(db => db.Notifications.Where(n => n.Type == NotificationType.EventReminder).ToListAsync());
+
+    [Fact]
+    public async Task CreateAsync_WithReminder_StoresReminderHiddenUntilItsTime()
+    {
+        var eventId = await CreateWithReminderAsync(60);
+
+        var reminder = Assert.Single(await RemindersAsync());
+        Assert.Equal((AliceId, eventId), (reminder.UserId, reminder.EventId));
+        Assert.Equal(new DateTime(2026, 12, 20, 17, 0, 0), reminder.RemindAt);
+        Assert.Contains("Večera", reminder.Message);
+
+        using var services = CreateServices();
+        Assert.Empty(await services.Notifications.GetForUserAsync(AliceId));
+        Assert.Equal(0, await services.Notifications.GetUnreadCountAsync(AliceId));
+    }
+
+    [Fact]
+    public async Task CreateAsync_ReminderAlreadyDue_IsShownAtOnce()
+    {
+        // Starts in 30 minutes, reminder asked 1 hour before: due right now.
+        await CreateWithReminderAsync(60, start: Now.AddMinutes(30));
+
+        Assert.Equal(Now, Assert.Single(await RemindersAsync()).RemindAt);
+        using var services = CreateServices();
+        Assert.Single(await services.Notifications.GetForUserAsync(AliceId));
+    }
+
+    [Fact]
+    public async Task CreateAsync_WithoutReminderOrForStartedEvent_StoresNoReminder()
+    {
+        await CreateWithReminderAsync(null);
+        Assert.Empty(await RemindersAsync());
+
+        using var services = CreateServices();
+        Assert.True((await services.Events.CreateAsync(NewFutureEvent(15, start: Now.AddHours(-3)), AliceId)).Succeeded);
+        Assert.Empty(await RemindersAsync());
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ChangesAndRemovesReminder()
+    {
+        var eventId = await CreateWithReminderAsync(60);
+
+        EventEditViewModel Edit(int? minutes) => new()
+        {
+            Id = eventId, Title = "Večera", StartDate = FutureStart, EndDate = FutureStart.AddHours(2), CalendarId = 1, ReminderMinutes = minutes
+        };
+
+        using (var services = CreateServices())
+        {
+            Assert.True((await services.Events.UpdateAsync(Edit(15), AliceId)).Succeeded);
+        }
+
+        Assert.Equal(new DateTime(2026, 12, 20, 17, 45, 0), Assert.Single(await RemindersAsync()).RemindAt);
+
+        using (var services = CreateServices())
+        {
+            Assert.True((await services.Events.UpdateAsync(Edit(null), AliceId)).Succeeded);
+        }
+
+        Assert.Empty(await RemindersAsync());
+    }
+
+    [Fact]
+    public async Task UpdateAsync_UnchangedReminder_KeepsItsReadState()
+    {
+        var eventId = await CreateWithReminderAsync(60);
+        await ArrangeAsync(db => db.Notifications.Single(n => n.Type == NotificationType.EventReminder).IsRead = true);
+
+        using (var services = CreateServices())
+        {
+            var model = new EventEditViewModel
+            {
+                Id = eventId, Title = "Večera", Description = "Nový popis", StartDate = FutureStart, EndDate = FutureStart.AddHours(2), CalendarId = 1, ReminderMinutes = 60
+            };
+            Assert.True((await services.Events.UpdateAsync(model, AliceId)).Succeeded);
+        }
+
+        Assert.True(Assert.Single(await RemindersAsync()).IsRead);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_MovedStart_ResetsReminderToUnreadAndNewTime()
+    {
+        var eventId = await CreateWithReminderAsync(60);
+        await ArrangeAsync(db => db.Notifications.Single(n => n.Type == NotificationType.EventReminder).IsRead = true);
+
+        using (var services = CreateServices())
+        {
+            var newStart = FutureStart.AddDays(1);
+            var model = new EventEditViewModel
+            {
+                Id = eventId, Title = "Večera", StartDate = newStart, EndDate = newStart.AddHours(2), CalendarId = 1, ReminderMinutes = 60
+            };
+            Assert.True((await services.Events.UpdateAsync(model, AliceId)).Succeeded);
+        }
+
+        var reminder = Assert.Single(await RemindersAsync());
+        Assert.False(reminder.IsRead);
+        Assert.Equal(new DateTime(2026, 12, 21, 17, 0, 0), reminder.RemindAt);
+    }
+
+    [Fact]
+    public async Task GetForEditAsync_ReturnsTheUsersReminderMinutes_OthersSeeNone()
+    {
+        var eventId = await CreateWithReminderAsync(1440);
+        await ArrangeAsync(db => db.CalendarShares.Add(new CalendarShare { CalendarId = 1, SharedWithUserId = BobId, AccessLevel = ShareAccessLevel.ReadWrite, IsAccepted = true }));
+
+        using var services = CreateServices();
+        Assert.Equal(1440, (await services.Events.GetForEditAsync(eventId, AliceId)).Value!.ReminderMinutes);
+        Assert.Null((await services.Events.GetForEditAsync(eventId, BobId)).Value!.ReminderMinutes);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_RemovesTheEventsReminder()
+    {
+        var eventId = await CreateWithReminderAsync(60);
+
+        using (var services = CreateServices())
+        {
+            Assert.True((await services.Events.DeleteAsync(eventId, AliceId)).Succeeded);
+        }
+
+        Assert.Empty(await RemindersAsync());
+    }
 }

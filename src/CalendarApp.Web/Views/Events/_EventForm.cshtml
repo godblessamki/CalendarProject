@@ -66,6 +66,25 @@
     </div>
 </div>
 
+@{
+    var reminderOptions = new List<(int? Value, string Label)>
+    {
+        (null, "Nepripomínať"), (0, "V čase začiatku"), (15, "15 minút vopred"), (60, "1 hodinu vopred"), (1440, "1 deň vopred")
+    };
+    if (Model.ReminderMinutes is int custom && reminderOptions.All(o => o.Value != custom))
+    {
+        reminderOptions.Add((custom, $"{custom} minút vopred"));
+    }
+}
+<div class="mb-3">
+    <label asp-for="ReminderMinutes" class="form-label"></label>
+    <select asp-for="ReminderMinutes" class="form-select"
+            asp-items="@(new SelectList(reminderOptions.Select(o => new SelectListItem(o.Label, o.Value?.ToString() ?? ""))
+                .ToList(), "Value", "Text", Model.ReminderMinutes?.ToString() ?? ""))"></select>
+    <div class="form-text">Pripomienka sa zobrazí medzi notifikáciami. Pri opakovanej udalosti iba pred prvým výskytom.</div>
+    <span asp-validation-for="ReminderMinutes" class="invalid-feedback d-block"></span>
+</div>
+
 <div class="mb-3">
     <label asp-for="Location" class="form-label"></label>
     <input asp-for="Location" class="form-control" autocomplete="off" />

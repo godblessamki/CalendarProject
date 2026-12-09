@@ -44,6 +44,10 @@
                             </li>
                         }
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @await Component.InvokeAsync("NotificationBell")
+                    }
                     <partial name="_LoginPartial" />
                 </div>
             </div>

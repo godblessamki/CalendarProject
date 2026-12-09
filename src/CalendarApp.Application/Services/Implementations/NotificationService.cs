@@ -34,6 +34,19 @@ public class NotificationService : INotificationService
         return Visible(notifications).Take(count).Select(n => n.ToViewModel()).ToList();
     }
 
+    public async Task<ServiceResult<NotificationViewModel>> GetByIdAsync(int id, string userId, CancellationToken cancellationToken = default)
+    {
+        var (notification, failure) = await GetOwnAsync(id, userId, cancellationToken);
+        if (notification is null)
+        {
+            return ServiceResult<NotificationViewModel>.From(failure!);
+        }
+
+        return Visible([notification]).Any()
+            ? ServiceResult<NotificationViewModel>.Success(notification.ToViewModel())
+            : ServiceResult<NotificationViewModel>.NotFound("Notifikácia sa nenašla.");
+    }
+
     public async Task<int> GetUnreadCountAsync(string userId, CancellationToken cancellationToken = default)
     {
         var unread = await _unitOfWork.Notifications.GetUnreadByUserIdAsync(userId, cancellationToken);

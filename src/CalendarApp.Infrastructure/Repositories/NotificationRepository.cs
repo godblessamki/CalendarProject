@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
+using CalendarApp.Domain.Enums;
 using CalendarApp.Domain.Interfaces;
 using CalendarApp.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,13 @@ public class NotificationRepository : Repository<Notification>, INotificationRep
     {
         return await _dbSet
             .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
+    }
+
+    public async Task<Notification?> GetReminderAsync(int eventId, string userId, CancellationToken cancellationToken = default)
+    {
+        return await _dbSet.FirstOrDefaultAsync(
+            n => n.EventId == eventId && n.UserId == userId && n.Type == NotificationType.EventReminder,
+            cancellationToken);
     }
 
     public async Task MarkAllAsReadAsync(string userId, CancellationToken cancellationToken = default)
