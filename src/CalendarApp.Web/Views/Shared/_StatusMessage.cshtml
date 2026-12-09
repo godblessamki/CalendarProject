@@ -1,0 +1,8 @@
+@* Success message stored in TempData["Success"] by a redirecting action (Post/Redirect/Get). *@
+@if (TempData["Success"] is string message && !string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zavrieť"></button>
+    </div>
+}

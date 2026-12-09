@@ -1,0 +1,24 @@
+@model CategoryViewModel
+@{
+    ViewData["Title"] = "Zmazať kategóriu";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Kategórie</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Zmazať</li>
+    </ol>
+</nav>
+
+<h1 class="mb-3">Zmazať kategóriu</h1>
+
+<div class="alert alert-warning" role="alert">
+    Naozaj chcete zmazať kategóriu <partial name="_CategoryBadge" model="Model" />?
+    Udalosti v tejto kategórii zostanú zachované, len už nebudú mať kategóriu.
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Zmazať</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+</form>

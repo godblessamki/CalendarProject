@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\src\CalendarApp.Domain\CalendarApp.Domain.csproj" />
     <ProjectReference Include="..\..\src\CalendarApp.Application\CalendarApp.Application.csproj" />
     <ProjectReference Include="..\..\src\CalendarApp.Infrastructure\CalendarApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\CalendarApp.Web\CalendarApp.Web.csproj" />
   </ItemGroup>
 
 </Project>

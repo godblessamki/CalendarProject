@@ -1,0 +1,46 @@
+@{
+    ViewData["Title"] = "Administrácia";
+}
+
+<h1 class="mb-1">Administrácia</h1>
+<p class="text-muted mb-4">
+    Prihlásený ako <strong>@User.Identity?.Name</strong>
+    (@(User.IsInRole(Roles.Admin) ? "Administrátor" : "Manažér")).
+</p>
+
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Kategórie</h2>
+                <p class="card-text">Farby a ikony kategórií udalostí.</p>
+                <a class="btn btn-primary" asp-controller="Categories" asp-action="Index">Spravovať</a>
+            </div>
+        </div>
+    </div>
+
+    @foreach (var (title, text, adminOnly) in new[]
+    {
+        ("Kalendáre", "Všetky kalendáre používateľov.", false),
+        ("Udalosti", "Všetky udalosti vrátane opakovaných.", false),
+        ("Zdieľania a pozvánky", "Zdieľania kalendárov a pozvánky na udalosti.", false),
+        ("Notifikácie", "Notifikácie všetkých používateľov.", false),
+        ("Používatelia", "Účty a role používateľov.", true)
+    })
+    {
+        if (adminOnly && !User.IsInRole(Roles.Admin))
+        {
+            continue;
+        }
+
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">@title</h2>
+                    <p class="card-text">@text</p>
+                    <span class="badge text-bg-secondary">Pripravuje sa</span>
+                </div>
+            </div>
+        </div>
+    }
+</div>
