@@ -1,0 +1,44 @@
+@using CalendarApp.Web.Extensions
+@model ShareCalendarViewModel
+@{
+    ViewData["Title"] = "Zdieľať kalendár";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Calendars" asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Zdieľať</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h1 class="mb-3">Zdieľať kalendár „@Model.CalendarName“</h1>
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <input type="hidden" asp-for="CalendarId" />
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AccessLevel" class="form-label"></label>
+                <select asp-for="AccessLevel" class="form-select"
+                        asp-items="@EnumLabelExtensions.ToSelectList(Model.AccessLevel, l => l.ToLabel()).Where(i => Model.CanGrantManage || i.Value != ((int)CalendarApp.Domain.Enums.ShareAccessLevel.Manage).ToString())"></select>
+                <div class="form-text">Používateľ musí zdieľanie najprv prijať. Úroveň Správa môže udeliť iba vlastník.</div>
+                <span asp-validation-for="AccessLevel" class="invalid-feedback d-block"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Zdieľať</button>
+            <a class="btn btn-outline-secondary" asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">Zrušiť</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

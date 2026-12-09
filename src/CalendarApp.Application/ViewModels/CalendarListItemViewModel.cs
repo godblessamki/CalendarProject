@@ -13,6 +13,9 @@ public class CalendarListItemViewModel
     public string OwnerName { get; set; } = string.Empty;
     public CalendarAccess Access { get; set; }
 
+    /// <summary>Id of the user's share of this calendar; null for calendars they own.</summary>
+    public int? ShareId { get; set; }
+
     public bool IsOwner => Access == CalendarAccess.Owner;
     public bool CanEditEvents => Access >= CalendarAccess.Write;
 }

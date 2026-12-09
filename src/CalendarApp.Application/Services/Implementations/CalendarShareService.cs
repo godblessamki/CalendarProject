@@ -58,10 +58,15 @@ public class CalendarShareService : ICalendarShareService
 
     public async Task<ServiceResult<ShareCalendarViewModel>> GetShareFormAsync(int calendarId, string userId, CancellationToken cancellationToken = default)
     {
-        var (calendar, _, failure) = await GetCalendarWithAccessAsync(calendarId, userId, CalendarAccess.Manage, cancellationToken);
+        var (calendar, access, failure) = await GetCalendarWithAccessAsync(calendarId, userId, CalendarAccess.Manage, cancellationToken);
         return calendar is null
             ? ServiceResult<ShareCalendarViewModel>.From(failure!)
-            : ServiceResult<ShareCalendarViewModel>.Success(new ShareCalendarViewModel { CalendarId = calendar.Id, CalendarName = calendar.Name });
+            : ServiceResult<ShareCalendarViewModel>.Success(new ShareCalendarViewModel
+            {
+                CalendarId = calendar.Id,
+                CalendarName = calendar.Name,
+                CanGrantManage = access == CalendarAccess.Owner
+            });
     }
 
     public async Task<ServiceResult<int>> ShareAsync(ShareCalendarViewModel model, string userId, CancellationToken cancellationToken = default)

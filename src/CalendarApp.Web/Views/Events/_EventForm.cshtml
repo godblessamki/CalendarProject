@@ -55,7 +55,7 @@
     <div class="col-12 col-md-6 mb-3">
         <label asp-for="Recurrence" class="form-label"></label>
         <select asp-for="Recurrence" class="form-select"
-                asp-items="@RecurrenceTypeExtensions.ToSelectList(Model.Recurrence)"></select>
+                asp-items="@EnumLabelExtensions.ToSelectList(Model.Recurrence, t => t.ToLabel())"></select>
         <span asp-validation-for="Recurrence" class="invalid-feedback d-block"></span>
     </div>
     <div class="col-12 col-md-6 mb-3" id="recurrence-end-group">

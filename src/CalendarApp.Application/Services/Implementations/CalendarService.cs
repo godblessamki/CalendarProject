@@ -26,7 +26,17 @@ public class CalendarService : ICalendarService
         var calendars = await CalendarAccessResolver.GetAccessibleCalendarsAsync(_unitOfWork, userId, cancellationToken);
         var owners = await _userService.GetUserSummariesAsync(calendars.Select(c => c.Calendar.OwnerId).Distinct(), cancellationToken);
 
-        return calendars.Select(c => c.Calendar.ToListItem(c.Access, owners)).ToList();
+        var shareIds = (await _unitOfWork.CalendarShares.GetSharesByUserIdAsync(userId, cancellationToken))
+            .ToDictionary(s => s.CalendarId, s => s.Id);
+
+        return calendars
+            .Select(c =>
+            {
+                var item = c.Calendar.ToListItem(c.Access, owners);
+                item.ShareId = c.Access == CalendarAccess.Owner ? null : shareIds.GetValueOrDefault(c.Calendar.Id);
+                return item;
+            })
+            .ToList();
     }
 
     public async Task<IReadOnlyList<LookupItemDto>> GetWritableCalendarsAsync(string userId, CancellationToken cancellationToken = default)

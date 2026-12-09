@@ -1,3 +1,5 @@
+@using CalendarApp.Domain.Enums
+@using CalendarApp.Web.Extensions
 @model CalendarDetailViewModel
 @{
     ViewData["Title"] = Model.Name;
@@ -86,7 +88,10 @@ else
 
 @if (Model.CanManageShares)
 {
-    <h2 class="h4 mt-4">Zdieľanie</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-2">
+        <h2 class="h4 mb-0">Zdieľanie</h2>
+        <a class="btn btn-sm btn-primary" asp-controller="Shares" asp-action="Create" asp-route-calendarId="@Model.Id">Zdieľať</a>
+    </div>
     @if (Model.Shares.Count == 0)
     {
         <p class="text-muted">Kalendár nie je s nikým zdieľaný.</p>
@@ -100,14 +105,31 @@ else
                         <th scope="col">Používateľ</th>
                         <th scope="col">Prístup</th>
                         <th scope="col">Stav</th>
+                        <th scope="col" class="text-end">Akcie</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var share in Model.Shares)
                     {
+                        // Only the owner may grant, change or remove the Manage level.
+                        var canChange = Model.CanDelete || share.AccessLevel != ShareAccessLevel.Manage;
                         <tr>
                             <td>@share.SharedWithName <span class="text-muted small">@share.SharedWithEmail</span></td>
-                            <td>@share.AccessLevel</td>
+                            <td>
+                                @if (canChange)
+                                {
+                                    <form asp-controller="Shares" asp-action="UpdateAccessLevel" asp-route-id="@share.Id" asp-route-calendarId="@Model.Id" method="post" class="d-flex gap-2">
+                                        <label for="level-@share.Id" class="visually-hidden">Úroveň prístupu</label>
+                                        <select id="level-@share.Id" name="accessLevel" class="form-select form-select-sm" onchange="this.form.submit()"
+                                                asp-items="@EnumLabelExtensions.ToSelectList(share.AccessLevel, l => l.ToLabel()).Where(i => Model.CanDelete || i.Value != ((int)ShareAccessLevel.Manage).ToString())"></select>
+                                        <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Uložiť</button></noscript>
+                                    </form>
+                                }
+                                else
+                                {
+                                    @share.AccessLevel.ToLabel()
+                                }
+                            </td>
                             <td>
                                 @if (share.IsAccepted)
                                 {
@@ -116,6 +138,15 @@ else
                                 else
                                 {
                                     <span class="badge text-bg-warning">Čaká na potvrdenie</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (canChange)
+                                {
+                                    <form asp-controller="Shares" asp-action="Revoke" asp-route-id="@share.Id" asp-route-calendarId="@Model.Id" method="post"
+                                          onsubmit="return confirm('Zrušiť zdieľanie s týmto používateľom?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Zrušiť</button>
+                                    </form>
                                 }
                             </td>
                         </tr>
