@@ -1,0 +1,24 @@
+@model CalendarDetailViewModel
+@{
+    ViewData["Title"] = "Zmazať kalendár";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Zmazať</li>
+    </ol>
+</nav>
+
+<h1 class="mb-3">Zmazať kalendár</h1>
+
+<div class="alert alert-warning" role="alert">
+    Naozaj chcete zmazať kalendár <strong>@Model.Name</strong> používateľa @Model.OwnerName?
+    Zmažú sa aj všetky jeho udalosti (@Model.Events.Count) a zdieľania (@Model.Shares.Count). Túto akciu nie je možné vrátiť.
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Zmazať</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Zrušiť</a>
+</form>

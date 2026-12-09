@@ -1,0 +1,76 @@
+@model PagedViewModel<AdminNotificationViewModel>
+@{
+    ViewData["Title"] = "Notifikácie";
+    var query = (AdminListQuery)ViewBag.Query;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Notifikácie</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Notifikácie</h1>
+    <a class="btn btn-primary" asp-action="Create">Nová notifikácia</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="userId" value="@query.UserId" />
+    <div class="col-12 col-md-4 col-lg-3">
+        <label for="type" class="visually-hidden">Typ</label>
+        <select id="type" name="type" class="form-select"
+                asp-items="@EnumLabelExtensions.ToSelectList(query.Type ?? NotificationType.EventReminder, t => t.ToLabel()).Select(i => new SelectListItem(i.Text, i.Value, query.Type is not null && i.Selected))">
+            <option value="">Všetky typy</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-4 col-lg-3">
+        <label for="isRead" class="visually-hidden">Stav</label>
+        <select id="isRead" name="isRead" class="form-select">
+            <option value="">Prečítané aj neprečítané</option>
+            <option value="false" selected="@(query.IsRead == false)">Neprečítané</option>
+            <option value="true" selected="@(query.IsRead == true)">Prečítané</option>
+        </select>
+    </div>
+    <partial name="_SearchBar" model="Model.Search" />
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">Nenašla sa žiadna notifikácia.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Správa</th>
+                    <th scope="col">Príjemca</th>
+                    <th scope="col">Typ</th>
+                    <th scope="col">Vytvorená</th>
+                    <th scope="col" class="text-end">Akcie</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var notification in Model.Items)
+                {
+                    <tr>
+                        <td class="@(notification.IsRead ? "text-muted" : "fw-semibold")">@notification.Message</td>
+                        <td>@notification.UserName <span class="text-muted small">@notification.UserEmail</span></td>
+                        <td><span class="badge text-bg-secondary">@notification.Type.ToLabel()</span></td>
+                        <td>@notification.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@notification.Id">Detail</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@notification.Id">Upraviť</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@notification.Id">Zmazať</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />

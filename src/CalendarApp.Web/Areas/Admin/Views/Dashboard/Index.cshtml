@@ -1,3 +1,4 @@
+@model AdminDashboardViewModel
 @{
     ViewData["Title"] = "Administrácia";
 }
@@ -8,39 +9,66 @@
     (@(User.IsInRole(Roles.Admin) ? "Administrátor" : "Manažér")).
 </p>
 
-<div class="row g-3">
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-            <div class="card-body">
-                <h2 class="h5 card-title">Kategórie</h2>
-                <p class="card-text">Farby a ikony kategórií udalostí.</p>
-                <a class="btn btn-primary" asp-controller="Categories" asp-action="Index">Spravovať</a>
-            </div>
-        </div>
-    </div>
-
-    @foreach (var (title, text, adminOnly) in new[]
+<div class="row g-3 mb-4">
+    @foreach (var (label, value) in new[]
     {
-        ("Kalendáre", "Všetky kalendáre používateľov.", false),
-        ("Udalosti", "Všetky udalosti vrátane opakovaných.", false),
-        ("Zdieľania a pozvánky", "Zdieľania kalendárov a pozvánky na udalosti.", false),
-        ("Notifikácie", "Notifikácie všetkých používateľov.", false),
-        ("Používatelia", "Účty a role používateľov.", true)
+        ("Používatelia", Model.UserCount),
+        ("Kalendáre", Model.CalendarCount),
+        ("Udalosti", Model.EventCount),
+        ("Udalosti v nasledujúcich 7 dňoch", Model.EventsNext7Days),
+        ("Kategórie", Model.CategoryCount),
+        ("Zdieľania", Model.ShareCount),
+        ("Čakajúce pozvánky", Model.PendingInvitationCount),
+        ("Neprečítané notifikácie", Model.UnreadNotificationCount)
     })
     {
-        if (adminOnly && !User.IsInRole(Roles.Admin))
-        {
-            continue;
-        }
-
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100">
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card h-100 text-center">
                 <div class="card-body">
-                    <h2 class="h5 card-title">@title</h2>
-                    <p class="card-text">@text</p>
-                    <span class="badge text-bg-secondary">Pripravuje sa</span>
+                    <div class="display-6">@value</div>
+                    <div class="text-muted small">@label</div>
                 </div>
             </div>
         </div>
     }
 </div>
+
+<h2 class="h4">Správa</h2>
+<div class="row g-3 mb-4">
+    @foreach (var (title, text, controller) in new[]
+    {
+        ("Kalendáre", "Všetky kalendáre používateľov.", "Calendars"),
+        ("Udalosti", "Všetky udalosti vrátane opakovaných.", "Events"),
+        ("Kategórie", "Farby a ikony kategórií udalostí.", "Categories"),
+        ("Notifikácie", "Notifikácie všetkých používateľov.", "Notifications")
+    })
+    {
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="h5 card-title">@title</h3>
+                    <p class="card-text">@text</p>
+                    <a class="btn btn-primary" asp-controller="@controller" asp-action="Index">Spravovať</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h4">Naposledy pridané udalosti</h2>
+@if (Model.LatestEvents.Count == 0)
+{
+    <p class="text-muted">Zatiaľ nie sú žiadne udalosti.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var ev in Model.LatestEvents)
+        {
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">@ev.Title</a>
+                <span class="text-muted small">@ev.CalendarName · @ev.StartDate.ToString("d.M.yyyy HH:mm")</span>
+            </li>
+        }
+    </ul>
+}

@@ -1,4 +1,4 @@
-@model IReadOnlyList<CategoryViewModel>
+@model PagedViewModel<CategoryViewModel>
 @{
     ViewData["Title"] = "Kategórie";
 }
@@ -15,9 +15,13 @@
     <a class="btn btn-primary" asp-action="Create">Nová kategória</a>
 </div>
 
-@if (Model.Count == 0)
+<form method="get" class="row g-2 mb-3">
+    <partial name="_SearchBar" model="Model.Search" />
+</form>
+
+@if (Model.Items.Count == 0)
 {
-    <p class="text-muted">Zatiaľ neexistuje žiadna kategória.</p>
+    <p class="text-muted">Nenašla sa žiadna kategória.</p>
 }
 else
 {
@@ -32,7 +36,7 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var category in Model)
+                @foreach (var category in Model.Items)
                 {
                     <tr>
                         <td><partial name="_CategoryBadge" model="category" /></td>
@@ -49,3 +53,5 @@ else
         </table>
     </div>
 }
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />

@@ -34,10 +34,25 @@ public class CategoriesControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using var _ = context;
 
-        var result = await controller.Index(CancellationToken.None);
+        var result = await controller.Index(new AdminListQuery(), CancellationToken.None);
 
-        var model = Assert.IsAssignableFrom<IReadOnlyList<CategoryViewModel>>(Assert.IsType<ViewResult>(result).Model);
-        Assert.Equal(["Iné", "Šport"], model.Select(c => c.Name));
+        var model = Assert.IsType<PagedViewModel<CategoryViewModel>>(Assert.IsType<ViewResult>(result).Model);
+        Assert.Equal(["Iné", "Šport"], model.Items.Select(c => c.Name));
+        Assert.Equal(2, model.TotalCount);
+    }
+
+    [Fact]
+    public async Task Index_SearchFiltersByNameCaseInsensitively()
+    {
+        await ArrangeCategoriesAsync();
+        var (controller, context) = CreateController();
+        using var _ = context;
+
+        var result = await controller.Index(new AdminListQuery { Search = "IN" }, CancellationToken.None);
+
+        var model = Assert.IsType<PagedViewModel<CategoryViewModel>>(Assert.IsType<ViewResult>(result).Model);
+        Assert.Equal("Iné", Assert.Single(model.Items).Name);
+        Assert.Equal("IN", model.Search);
     }
 
     [Fact]

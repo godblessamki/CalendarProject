@@ -20,9 +20,9 @@ public class CategoriesController : AdminControllerBase
 
     // GET: /Admin/Categories
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index([FromQuery] AdminListQuery query, CancellationToken cancellationToken)
     {
-        return View(await _categoryService.GetAllAsync(cancellationToken));
+        return View(await _categoryService.GetPagedAsync(query, cancellationToken));
     }
 
     // GET: /Admin/Categories/Details/5

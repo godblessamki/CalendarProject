@@ -1,0 +1,49 @@
+@model AdminNotificationViewModel
+@{
+    ViewData["Title"] = "Notifikácia";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Notifikácie</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detail</li>
+    </ol>
+</nav>
+
+<h1 class="mb-3">Notifikácia</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Správa</dt>
+    <dd class="col-sm-9">@Model.Message</dd>
+    <dt class="col-sm-3">Príjemca</dt>
+    <dd class="col-sm-9">@Model.UserName <span class="text-muted small">@Model.UserEmail</span></dd>
+    <dt class="col-sm-3">Typ</dt>
+    <dd class="col-sm-9">@Model.Type.ToLabel()</dd>
+    <dt class="col-sm-3">Vytvorená</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Stav</dt>
+    <dd class="col-sm-9">
+        @if (Model.IsRead)
+        {
+            <span>Prečítaná @Model.ReadAt?.ToLocalTime().ToString("d.M.yyyy HH:mm")</span>
+        }
+        else
+        {
+            <span>Neprečítaná</span>
+        }
+    </dd>
+    @if (Model.RemindAt is DateTime remindAt)
+    {
+        <dt class="col-sm-3">Pripomienka v</dt>
+        <dd class="col-sm-9">@remindAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</dd>
+    }
+    @if (Model.EventId is int eventId)
+    {
+        <dt class="col-sm-3">Udalosť</dt>
+        <dd class="col-sm-9"><a asp-controller="Events" asp-action="Details" asp-route-id="@eventId">@Model.EventTitle</a></dd>
+    }
+</dl>
+
+<a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
+<a class="btn btn-outline-secondary" asp-action="Index">Späť na zoznam</a>
