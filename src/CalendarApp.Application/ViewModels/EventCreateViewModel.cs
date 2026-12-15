@@ -8,55 +8,55 @@ using CalendarApp.Domain.Enums;
 /// <summary>Form for creating an event; base of <see cref="EventEditViewModel"/>.</summary>
 public class EventCreateViewModel
 {
-    [Required(ErrorMessage = "Názov je povinný.")]
-    [StringLength(200, ErrorMessage = "Názov môže mať maximálne {1} znakov.")]
-    [Display(Name = "Názov")]
+    [Required(ErrorMessage = "The name is required.")]
+    [StringLength(200, ErrorMessage = "The name can have at most {1} characters.")]
+    [Display(Name = "Name")]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Popis môže mať maximálne {1} znakov.")]
-    [Display(Name = "Popis")]
+    [StringLength(2000, ErrorMessage = "The description can have at most {1} characters.")]
+    [Display(Name = "Description")]
     public string? Description { get; set; }
 
-    [StringLength(255, ErrorMessage = "Miesto môže mať maximálne {1} znakov.")]
-    [Display(Name = "Miesto")]
+    [StringLength(255, ErrorMessage = "The location can have at most {1} characters.")]
+    [Display(Name = "Location")]
     public string? Location { get; set; }
 
-    [Required(ErrorMessage = "Začiatok je povinný.")]
+    [Required(ErrorMessage = "The start is required.")]
     [DataType(DataType.DateTime)]
-    [Display(Name = "Začiatok")]
+    [Display(Name = "Start")]
     public DateTime StartDate { get; set; }
 
-    [Required(ErrorMessage = "Koniec je povinný.")]
+    [Required(ErrorMessage = "The end is required.")]
     [DataType(DataType.DateTime)]
     [DateAfter(nameof(StartDate))]
-    [Display(Name = "Koniec")]
+    [Display(Name = "End")]
     public DateTime EndDate { get; set; }
 
-    [Display(Name = "Celodenná udalosť")]
+    [Display(Name = "All-day event")]
     public bool IsAllDay { get; set; }
 
-    [EnumDataType(typeof(RecurrenceType), ErrorMessage = "Neplatný typ opakovania.")]
-    [Display(Name = "Opakovanie")]
+    [EnumDataType(typeof(RecurrenceType), ErrorMessage = "Invalid recurrence type.")]
+    [Display(Name = "Repeat")]
     public RecurrenceType Recurrence { get; set; } = RecurrenceType.None;
 
     [DataType(DataType.Date)]
-    [DateAfter(nameof(StartDate), ErrorMessage = "Koniec opakovania musí byť neskôr ako začiatok udalosti.")]
-    [Display(Name = "Koniec opakovania")]
+    [DateAfter(nameof(StartDate), ErrorMessage = "The recurrence end must be after the start of the event.")]
+    [Display(Name = "End opakovania")]
     public DateTime? RecurrenceEndDate { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Vyberte kalendár.")]
-    [Display(Name = "Kalendár")]
+    [Range(1, int.MaxValue, ErrorMessage = "Select a calendar.")]
+    [Display(Name = "Calendar")]
     public int CalendarId { get; set; }
 
-    [Display(Name = "Kategória")]
+    [Display(Name = "Category")]
     public int? CategoryId { get; set; }
 
     /// <summary>
     /// Minutes before the start at which the user wants a reminder notification; null = no reminder.
     /// For a recurring event only the first occurrence is reminded.
     /// </summary>
-    [Range(0, 10080, ErrorMessage = "Pripomienka môže byť najviac týždeň vopred.")]
-    [Display(Name = "Pripomenúť")]
+    [Range(0, 10080, ErrorMessage = "The reminder can be set at most a week ahead.")]
+    [Display(Name = "Remind me")]
     public int? ReminderMinutes { get; set; }
 
     /// <summary>Calendars the user may add events to (dropdown options; not posted back).</summary>

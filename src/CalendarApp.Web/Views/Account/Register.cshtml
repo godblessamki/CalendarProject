@@ -1,15 +1,15 @@
 @model RegisterViewModel
 @{
-    ViewData["Title"] = "Registrácia";
+    ViewData["Title"] = "Sign up";
   ViewData["Bare"] = true;
 }
 
-<p class="vc-hero-brand text-center" aria-hidden="true">CalendarApp</p>
+<p class="vc-hero-brand text-center" aria-hidden="true">Vice City Calendar</p>
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
         <div class="card vc-auth-card">
             <div class="card-body p-4">
-                <h2 class="card-title text-center mb-4">Vytvoriť nový účet</h2>
+                <h2 class="card-title text-center mb-4">Create a new account</h2>
 
                 <form asp-action="Register" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
@@ -22,7 +22,7 @@
                         </div>
                         <div class="col">
                             <label asp-for="LastName" class="form-label"></label>
-                            <input asp-for="LastName" class="form-control" placeholder="Hraško" />
+                            <input asp-for="LastName" class="form-control" placeholder="Smith" />
                             <span asp-validation-for="LastName" class="text-danger small"></span>
                         </div>
                     </div>
@@ -45,11 +45,11 @@
                         <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 py-2">Zaregistrovať sa</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2">Sign up</button>
 
                     <div class="text-center mt-3">
-                        <span class="text-muted">Už máte účet?</span>
-                        <a asp-action="Login" class="text-decoration-none">Prihláste sa</a>
+                        <span class="text-muted">Already have an account?</span>
+                        <a asp-action="Login" class="text-decoration-none">Log in</a>
                     </div>
                 </form>
             </div>

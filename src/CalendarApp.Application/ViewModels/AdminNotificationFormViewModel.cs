@@ -8,20 +8,20 @@ public class AdminNotificationFormViewModel
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "E-mail príjemcu je povinný.")]
-    [EmailAddress(ErrorMessage = "Zadajte platnú e-mailovú adresu.")]
-    [Display(Name = "E-mail príjemcu")]
+    [Required(ErrorMessage = "The recipient's e-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter a valid e-mail address.")]
+    [Display(Name = "Recipient's e-mail")]
     public string UserEmail { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Správa je povinná.")]
-    [StringLength(500, ErrorMessage = "Správa môže mať maximálne {1} znakov.")]
-    [Display(Name = "Správa")]
+    [Required(ErrorMessage = "The message is required.")]
+    [StringLength(500, ErrorMessage = "The message can have at most {1} characters.")]
+    [Display(Name = "Message")]
     public string Message { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(NotificationType), ErrorMessage = "Neplatný typ notifikácie.")]
+    [EnumDataType(typeof(NotificationType), ErrorMessage = "Invalid notification type.")]
     [Display(Name = "Typ")]
     public NotificationType Type { get; set; } = NotificationType.System;
 
-    [Display(Name = "Prečítaná")]
+    [Display(Name = "Read")]
     public bool IsRead { get; set; }
 }

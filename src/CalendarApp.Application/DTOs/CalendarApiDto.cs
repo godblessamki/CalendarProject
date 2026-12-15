@@ -7,15 +7,15 @@ public class CalendarApiDto
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Názov je povinný.")]
-    [StringLength(100, ErrorMessage = "Názov môže mať maximálne {1} znakov.")]
+    [Required(ErrorMessage = "The name is required.")]
+    [StringLength(100, ErrorMessage = "The name can have at most {1} characters.")]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(500, ErrorMessage = "Popis môže mať maximálne {1} znakov.")]
+    [StringLength(500, ErrorMessage = "The description can have at most {1} characters.")]
     public string? Description { get; set; }
 
-    [Required(ErrorMessage = "Farba je povinná.")]
-    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Farba musí byť v tvare #RRGGBB.")]
+    [Required(ErrorMessage = "The color is required.")]
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "The color must be in the #RRGGBB format.")]
     public string Color { get; set; } = "#3a86ff";
 
     /// <summary>Read-only: the owner's user id and name.</summary>

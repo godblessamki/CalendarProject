@@ -55,7 +55,7 @@ public class ProfileController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated their profile", User.Identity?.Name);
-        SetSuccessMessage("Profil bol uložený.");
+        SetSuccessMessage("The profile was saved.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -68,7 +68,7 @@ public class ProfileController : AppControllerBase
         var userId = User.GetUserId();
         if (image is null || image.Length == 0)
         {
-            ModelState.AddModelError("Image", "Vyberte súbor s obrázkom.");
+            ModelState.AddModelError("Image", "Select an image file.");
             return await ViewWithProfileAsync(null, userId, cancellationToken);
         }
 
@@ -87,7 +87,7 @@ public class ProfileController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} uploaded a profile image", User.Identity?.Name);
-        SetSuccessMessage("Profilový obrázok bol nahraný.");
+        SetSuccessMessage("The profile picture was uploaded.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -103,7 +103,7 @@ public class ProfileController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} removed their profile image", User.Identity?.Name);
-        SetSuccessMessage("Profilový obrázok bol odstránený.");
+        SetSuccessMessage("The profile picture was removed.");
         return RedirectToAction(nameof(Index));
     }
 

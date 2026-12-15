@@ -16,23 +16,23 @@ internal static class EventRules
 
         if (model.EndDate <= model.StartDate)
         {
-            errors.Add(new ServiceError("Koniec musí byť neskôr ako Začiatok.", nameof(EventCreateViewModel.EndDate)));
+            errors.Add(new ServiceError("The end must be after the start.", nameof(EventCreateViewModel.EndDate)));
         }
 
         if (model.Recurrence != RecurrenceType.None && model.RecurrenceEndDate is DateTime recurrenceEnd && recurrenceEnd <= model.StartDate)
         {
-            errors.Add(new ServiceError("Koniec opakovania musí byť neskôr ako začiatok udalosti.", nameof(EventCreateViewModel.RecurrenceEndDate)));
+            errors.Add(new ServiceError("The recurrence end must be after the start of the event.", nameof(EventCreateViewModel.RecurrenceEndDate)));
         }
 
         if (model.CategoryId is int categoryId && await unitOfWork.Categories.GetByIdAsync(categoryId, cancellationToken) is null)
         {
-            errors.Add(new ServiceError("Vybraná kategória neexistuje.", nameof(EventCreateViewModel.CategoryId)));
+            errors.Add(new ServiceError("The selected category does not exist.", nameof(EventCreateViewModel.CategoryId)));
         }
 
         var calendar = await unitOfWork.Calendars.GetByIdAsync(model.CalendarId, cancellationToken);
         if (calendar is null)
         {
-            errors.Add(new ServiceError("Vybraný kalendár neexistuje.", nameof(EventCreateViewModel.CalendarId)));
+            errors.Add(new ServiceError("The selected calendar does not exist.", nameof(EventCreateViewModel.CalendarId)));
         }
 
         return (errors, calendar);

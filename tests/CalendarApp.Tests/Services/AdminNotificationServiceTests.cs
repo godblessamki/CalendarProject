@@ -13,10 +13,10 @@ public class AdminNotificationServiceTests : ServiceTestBase
     private Task ArrangeDataAsync() => ArrangeAsync(db =>
     {
         db.Calendars.Add(new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId });
-        db.Events.Add(new Event { Id = 1, Title = "Večera", CalendarId = 1, StartDate = Now.AddDays(3), EndDate = Now.AddDays(3).AddHours(2) });
+        db.Events.Add(new Event { Id = 1, Title = "Dinner", CalendarId = 1, StartDate = Now.AddDays(3), EndDate = Now.AddDays(3).AddHours(2) });
         db.Notifications.AddRange(
             new Notification { Id = 1, UserId = AliceId, Type = NotificationType.System, Message = "Vitajte", CreatedAt = Now.AddHours(-3) },
-            new Notification { Id = 2, UserId = BobId, Type = NotificationType.EventInvitation, Message = "Pozvánka na večeru", CreatedAt = Now.AddHours(-2), EventId = 1, IsRead = true, ReadAt = Now },
+            new Notification { Id = 2, UserId = BobId, Type = NotificationType.EventInvitation, Message = "Invitation to dinner", CreatedAt = Now.AddHours(-2), EventId = 1, IsRead = true, ReadAt = Now },
             // A reminder that is not due yet is hidden from its user but the admin sees it.
             new Notification { Id = 3, UserId = AliceId, Type = NotificationType.EventReminder, Message = "Pripomienka", CreatedAt = Now.AddHours(-1), EventId = 1, RemindAt = Now.AddDays(2) });
     });
@@ -31,7 +31,7 @@ public class AdminNotificationServiceTests : ServiceTestBase
 
         Assert.Equal([3, 2, 1], page.Items.Select(n => n.Id));
         var invitation = page.Items.Single(n => n.Id == 2);
-        Assert.Equal(("Bob Kováč", "bob@test.sk", "Večera"), (invitation.UserName, invitation.UserEmail, invitation.EventTitle));
+        Assert.Equal(("Bob Kovac", "bob@test.com", "Dinner"), (invitation.UserName, invitation.UserEmail, invitation.EventTitle));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class AdminNotificationServiceTests : ServiceTestBase
         await ArrangeDataAsync();
         using var services = CreateServices();
 
-        Assert.Equal(2, Assert.Single((await services.AdminNotifications.GetPagedAsync(new AdminListQuery { Search = "VEČER" })).Items).Id);
+        Assert.Equal(2, Assert.Single((await services.AdminNotifications.GetPagedAsync(new AdminListQuery { Search = "DINNER" })).Items).Id);
         Assert.Equal([3, 1], (await services.AdminNotifications.GetPagedAsync(new AdminListQuery { UserId = AliceId })).Items.Select(n => n.Id));
         Assert.Equal(3, Assert.Single((await services.AdminNotifications.GetPagedAsync(new AdminListQuery { Type = NotificationType.EventReminder })).Items).Id);
         Assert.Equal(2, Assert.Single((await services.AdminNotifications.GetPagedAsync(new AdminListQuery { IsRead = true })).Items).Id);
@@ -52,15 +52,15 @@ public class AdminNotificationServiceTests : ServiceTestBase
     {
         using (var services = CreateServices())
         {
-            var created = await services.AdminNotifications.CreateAsync(new AdminNotificationFormViewModel { UserEmail = "carol@test.sk", Message = "  Údržba  ", Type = NotificationType.System });
+            var created = await services.AdminNotifications.CreateAsync(new AdminNotificationFormViewModel { UserEmail = "carol@test.com", Message = "  Maintenance  ", Type = NotificationType.System });
             Assert.True(created.Succeeded);
 
-            var unknown = await services.AdminNotifications.CreateAsync(new AdminNotificationFormViewModel { UserEmail = "nobody@test.sk", Message = "X" });
+            var unknown = await services.AdminNotifications.CreateAsync(new AdminNotificationFormViewModel { UserEmail = "nobody@test.com", Message = "X" });
             Assert.Equal(nameof(AdminNotificationFormViewModel.UserEmail), Assert.Single(unknown.Errors).Field);
         }
 
         var notification = await QueryAsync(db => db.Notifications.SingleAsync());
-        Assert.Equal((CarolId, "Údržba", NotificationType.System, false, Now), (notification.UserId, notification.Message, notification.Type, notification.IsRead, notification.CreatedAt));
+        Assert.Equal((CarolId, "Maintenance", NotificationType.System, false, Now), (notification.UserId, notification.Message, notification.Type, notification.IsRead, notification.CreatedAt));
 
         // The user sees it at once.
         using var check = CreateServices();
@@ -74,17 +74,17 @@ public class AdminNotificationServiceTests : ServiceTestBase
         using (var services = CreateServices())
         {
             var form = (await services.AdminNotifications.GetForEditAsync(1)).Value!;
-            Assert.Equal("alice@test.sk", form.UserEmail);
+            Assert.Equal("alice@test.com", form.UserEmail);
 
-            form.Message = "Nová správa";
+            form.Message = "New message";
             form.Type = NotificationType.CalendarShared;
             form.IsRead = true;
-            form.UserEmail = "carol@test.sk"; // ignored
+            form.UserEmail = "carol@test.com"; // ignored
             Assert.True((await services.AdminNotifications.UpdateAsync(form)).Succeeded);
         }
 
         var notification = await QueryAsync(db => db.Notifications.SingleAsync(n => n.Id == 1));
-        Assert.Equal(("Nová správa", NotificationType.CalendarShared, true, AliceId, Now), (notification.Message, notification.Type, notification.IsRead, notification.UserId, notification.ReadAt));
+        Assert.Equal(("New message", NotificationType.CalendarShared, true, AliceId, Now), (notification.Message, notification.Type, notification.IsRead, notification.UserId, notification.ReadAt));
     }
 
     [Fact]

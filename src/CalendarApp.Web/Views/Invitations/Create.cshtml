@@ -1,19 +1,19 @@
 @model InviteUserViewModel
 @{
-    ViewData["Title"] = "Pozvať na udalosť";
+    ViewData["Title"] = "Invite to event";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Events" asp-action="Index">Udalosti</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Events" asp-action="Index">Events</a></li>
         <li class="breadcrumb-item"><a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">@Model.EventTitle</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Pozvať</li>
+        <li class="breadcrumb-item active" aria-current="page">Invite</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Pozvať na udalosť „@Model.EventTitle“</h1>
+        <h1 class="mb-3">Invite to event “@Model.EventTitle”</h1>
         <form asp-action="Create" method="post" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <input type="hidden" asp-for="EventId" />
@@ -30,8 +30,8 @@
                 <span asp-validation-for="Message" class="invalid-feedback d-block"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Odoslať pozvánku</button>
-            <a class="btn btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Send invitation</button>
+            <a class="btn btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">Cancel</a>
         </form>
     </div>
 </div>

@@ -1,23 +1,23 @@
 @model AdminUserFormViewModel
 @{
-    ViewData["Title"] = "Upraviť používateľa";
+    ViewData["Title"] = "Edit user";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Používatelia</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Upraviť používateľa</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Users</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit user</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Upraviť používateľa</h1>
+        <h1 class="mb-3">Edit user</h1>
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
             <partial name="_UserForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Uložiť</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
         </form>
     </div>
 </div>

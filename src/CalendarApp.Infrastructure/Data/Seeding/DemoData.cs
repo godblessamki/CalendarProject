@@ -25,16 +25,16 @@ public static class DemoData
     /// <summary>Ids of the seeded demo accounts.</summary>
     public sealed record DemoUsers(string AdminId, string ManagerId, string UserId);
 
-    private static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     private static readonly (string Name, string Color, string Icon)[] DefaultCategories =
     [
-        ("Stretnutie", "#2de2e6", "bi-people"),
-        ("Prednáška", "#9d4edd", "bi-mortarboard"),
-        ("Šport", "#ff8c42", "bi-bicycle"),
-        ("Narodeniny", "#ff2e88", "bi-gift"),
-        ("Dovolenka", "#ffd166", "bi-sun"),
-        ("Iné", "#8d99ae", "bi-tag")
+        ("Meeting", "#2de2e6", "bi-people"),
+        ("Heist", "#9d4edd", "bi-cash-stack"),
+        ("Street Race", "#ff8c42", "bi-speedometer2"),
+        ("Party", "#ff2e88", "bi-balloon"),
+        ("Lay Low", "#ffd166", "bi-sun"),
+        ("Other", "#8d99ae", "bi-tag")
     ];
 
     /// <summary>Adds the default categories when the table is empty.</summary>
@@ -53,9 +53,9 @@ public static class DemoData
     public static async Task<DemoUsers> SeedUsersAsync(UserManager<ApplicationUser> userManager, TimeProvider timeProvider)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        var admin = await EnsureUserAsync(userManager, AdminEmail, AdminPassword, "Adam", "Administrátor", Roles.Admin, now);
-        var manager = await EnsureUserAsync(userManager, ManagerEmail, ManagerPassword, "Mária", "Manažérová", Roles.Manager, now);
-        var user = await EnsureUserAsync(userManager, UserEmail, UserPassword, "Jana", "Používateľová", Roles.User, now);
+        var admin = await EnsureUserAsync(userManager, AdminEmail, AdminPassword, "Tony", "Marlin", Roles.Admin, now);
+        var manager = await EnsureUserAsync(userManager, ManagerEmail, ManagerPassword, "Rico", "Salazar", Roles.Manager, now);
+        var user = await EnsureUserAsync(userManager, UserEmail, UserPassword, "Johnny", "Palm", Roles.User, now);
         return new DemoUsers(admin.Id, manager.Id, user.Id);
     }
 
@@ -112,33 +112,33 @@ public static class DemoData
             RecurrenceType recurrence = RecurrenceType.None) =>
             NewEvent(calendar, title, firstDay.Date, firstDay.Date.AddDays(days), category, recurrence: recurrence, allDay: true);
 
-        // Demo user: work and personal calendars
-        var work = NewCalendar("Práca", "Pracovné a študijné povinnosti", "#2de2e6", users.UserId);
-        var personal = NewCalendar("Osobný", "Súkromné akcie a voľný čas", "#ff2e88", users.UserId);
+        // Demo user: the heists and the hideout
+        var work = NewCalendar("Heists", "Jobs, planning sessions and getaways", "#2de2e6", users.UserId);
+        var personal = NewCalendar("Hideout", "Private business and free time", "#ff2e88", users.UserId);
 
-        var standUp = FirstInMonth(DayOfWeek.Monday, 9);
-        NewEvent(work, "Tímová porada", standUp, standUp.AddHours(1), "Stretnutie", "Zasadačka 2.14",
+        var briefing = FirstInMonth(DayOfWeek.Monday, 9);
+        NewEvent(work, "Crew Briefing", briefing, briefing.AddHours(1), "Meeting", "Safehouse, Ocean Beach",
             RecurrenceType.Weekly, monthStart.AddMonths(3).AddDays(-1));
-        var lecture = FirstInMonth(DayOfWeek.Wednesday, 10);
-        NewEvent(work, "Prednáška: Webové aplikácie", lecture, lecture.AddMinutes(90), "Prednáška", "Aula A",
+        var planning = FirstInMonth(DayOfWeek.Wednesday, 10);
+        NewEvent(work, "Heist Planning with Raul", planning, planning.AddMinutes(90), "Heist", "Garage on Washington Street",
             RecurrenceType.Weekly, monthStart.AddMonths(2).AddDays(-1));
-        var consultation = NewEvent(work, "Konzultácia s vedúcim práce", At(3, 14), At(3, 15), "Stretnutie", "Kancelária U5/210");
-        NewAllDayEvent(work, "Odovzdanie semestrálneho projektu", today.AddDays(10), 1, "Iné");
+        var showroom = NewEvent(work, "Grand Theft Auto: Showroom Job", At(3, 14), At(3, 15), "Heist", "Sunshine Autos");
+        NewAllDayEvent(work, "Bank Robbery: Ocean View Bank", today.AddDays(10), 1, "Heist");
 
-        var run = FirstInMonth(DayOfWeek.Saturday, 8);
-        NewEvent(personal, "Beh v parku", run, run.AddHours(1), "Šport", "Mestský park", RecurrenceType.Weekly);
-        NewAllDayEvent(personal, "Narodeniny mamy", today.AddDays(12), 1, "Narodeniny", RecurrenceType.Yearly);
-        NewEvent(personal, "Kino s priateľmi", At(5, 19, 30), At(5, 22), "Iné", "Cinema City");
-        NewEvent(personal, "Zubár", At(-4, 8), At(-4, 8, 30), "Iné", "Poliklinika");
-        NewAllDayEvent(personal, "Dovolenka v Chorvátsku", monthStart.AddMonths(1).AddDays(9), 7, "Dovolenka");
+        var race = FirstInMonth(DayOfWeek.Saturday, 8);
+        NewEvent(personal, "Street Race on Ocean Drive", race, race.AddHours(1), "Street Race", "Ocean Drive", RecurrenceType.Weekly);
+        NewAllDayEvent(personal, "Rico's Birthday Party", today.AddDays(12), 1, "Party", RecurrenceType.Yearly);
+        NewEvent(personal, "Drinks with Raul at the Malibu Club", At(5, 19, 30), At(5, 22), "Meeting", "Malibu Club");
+        NewEvent(personal, "Money Laundering at the Car Wash", At(-4, 8), At(-4, 8, 30), "Other", "Washington Beach Car Wash");
+        NewAllDayEvent(personal, "Laying Low in Key West", monthStart.AddMonths(1).AddDays(9), 7, "Lay Low");
 
-        // Manager: team calendar (shared and accepted) and company events (shared, pending)
-        var team = NewCalendar("Tím", "Spoločný kalendár tímu", "#ffd166", users.ManagerId);
-        NewEvent(team, "Plánovanie šprintu", At(2, 10), At(2, 11), "Stretnutie", "Online (Teams)");
-        var teambuilding = NewAllDayEvent(team, "Teambuilding", today.AddDays(14), 1, "Šport");
+        // Manager: the crew calendar (shared and accepted) and the mansion parties (shared, pending)
+        var team = NewCalendar("Crew", "The crew's shared plans", "#ffd166", users.ManagerId);
+        NewEvent(team, "Getaway Route Planning", At(2, 10), At(2, 11), "Meeting", "Back room of the Pole Position Club");
+        var heist = NewAllDayEvent(team, "Heist with Raul", today.AddDays(14), 1, "Heist");
 
-        var company = NewCalendar("Firemné akcie", "Akcie pre celú firmu", "#ff8c42", users.ManagerId);
-        NewEvent(company, "Vianočný večierok", At(20, 18), At(20, 23), "Iné", "Hotel Centrum");
+        var company = NewCalendar("Mansion Parties", "Parties for the whole organization", "#ff8c42", users.ManagerId);
+        NewEvent(company, "Pool Party on Starfish Island", At(20, 18), At(20, 23), "Party", "The Mansion, Starfish Island");
 
         team.Shares.Add(new CalendarShare { SharedWithUserId = users.UserId, AccessLevel = ShareAccessLevel.ReadWrite, IsAccepted = true, SharedAt = utcNow.AddDays(-7) });
         company.Shares.Add(new CalendarShare { SharedWithUserId = users.UserId, AccessLevel = ShareAccessLevel.ReadOnly, IsAccepted = false, SharedAt = utcNow.AddHours(-3) });
@@ -147,21 +147,21 @@ public static class DemoData
 
         context.Invitations.Add(new Invitation
         {
-            Event = teambuilding,
+            Event = heist,
             InvitedUserId = users.UserId,
             InvitedByUserId = users.ManagerId,
             Status = InvitationStatus.Pending,
-            Message = "Pridáš sa? Bude aj grilovačka.",
+            Message = "Raul has the vans. Bring the masks and keep your phone off.",
             SentAt = utcNow.AddHours(-2)
         });
 
-        const string managerName = "Mária Manažérová";
+        const string managerName = "Rico Salazar";
         context.Notifications.AddRange(
             new Notification
             {
                 UserId = users.UserId,
                 Type = NotificationType.CalendarShared,
-                Message = $"{managerName} s vami zdieľal kalendár „{team.Name}“.",
+                Message = $"{managerName} shared the calendar “{team.Name}” with you.",
                 CreatedAt = utcNow.AddDays(-7),
                 IsRead = true,
                 ReadAt = utcNow.AddDays(-6)
@@ -170,23 +170,23 @@ public static class DemoData
             {
                 UserId = users.UserId,
                 Type = NotificationType.CalendarShared,
-                Message = $"{managerName} s vami zdieľal kalendár „{company.Name}“.",
+                Message = $"{managerName} shared the calendar “{company.Name}” with you.",
                 CreatedAt = utcNow.AddHours(-3)
             },
             new Notification
             {
                 UserId = users.UserId,
                 Type = NotificationType.EventInvitation,
-                Event = teambuilding,
-                Message = $"{managerName} vás pozval na udalosť „{teambuilding.Title}“ ({teambuilding.StartDate.ToString("d. M. yyyy", Slovak)}).",
+                Event = heist,
+                Message = $"{managerName} invited you to the event “{heist.Title}” ({heist.StartDate.ToString("MMM d, yyyy", English)}).",
                 CreatedAt = utcNow.AddHours(-2)
             },
             new Notification
             {
                 UserId = users.UserId,
                 Type = NotificationType.EventReminder,
-                Event = consultation,
-                Message = $"Pripomienka: {consultation.Title} {consultation.StartDate.ToString("d. M. yyyy 'o' H:mm", Slovak)}.",
+                Event = showroom,
+                Message = $"Reminder: {showroom.Title} on {showroom.StartDate.ToString("MMM d, yyyy 'at' HH:mm", English)}.",
                 CreatedAt = utcNow.AddHours(-1),
                 RemindAt = utcNow.AddHours(-1),
                 IsRead = true,

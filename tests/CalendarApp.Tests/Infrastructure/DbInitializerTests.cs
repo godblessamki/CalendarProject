@@ -95,7 +95,7 @@ public class DbInitializerTests : IDisposable
             Assert.Equal(6, categories.Count);
             Assert.All(categories, c => Assert.StartsWith("bi-", c.Icon));
 
-            Assert.Equal(["Osobný", "Práca"], await db.Calendars.Where(c => c.OwnerId == userId).Select(c => c.Name).OrderBy(n => n).ToListAsync());
+            Assert.Equal(["Heists", "Hideout"], await db.Calendars.Where(c => c.OwnerId == userId).Select(c => c.Name).OrderBy(n => n).ToListAsync());
             Assert.Equal(2, await db.Calendars.CountAsync(c => c.OwnerId == managerId));
             Assert.Equal(12, await db.Events.CountAsync());
             Assert.True(await db.Events.AnyAsync(e => e.Recurrence == RecurrenceType.Weekly));
@@ -108,16 +108,16 @@ public class DbInitializerTests : IDisposable
 
             var shares = await db.CalendarShares.Include(s => s.Calendar).OrderBy(s => s.Calendar.Name).ToListAsync();
             Assert.Collection(shares,
-                company => Assert.False(company.IsAccepted),
                 team =>
                 {
                     Assert.True(team.IsAccepted);
                     Assert.Equal(ShareAccessLevel.ReadWrite, team.AccessLevel);
-                });
+                },
+                company => Assert.False(company.IsAccepted));
 
             var invitation = await db.Invitations.Include(i => i.Event).SingleAsync();
             Assert.Equal((userId, managerId, InvitationStatus.Pending), (invitation.InvitedUserId, invitation.InvitedByUserId, invitation.Status));
-            Assert.Equal("Teambuilding", invitation.Event.Title);
+            Assert.Equal("Heist with Raul", invitation.Event.Title);
 
             Assert.Equal(4, await db.Notifications.CountAsync(n => n.UserId == userId));
             Assert.Equal(2, await db.Notifications.CountAsync(n => n.UserId == userId && !n.IsRead));
@@ -140,10 +140,10 @@ public class DbInitializerTests : IDisposable
         });
 
         var titles = occurrences.Select(o => o.Title).ToHashSet();
-        Assert.Contains("Tímová porada", titles);      // own weekly event
-        Assert.Contains("Plánovanie šprintu", titles); // accepted share
-        Assert.DoesNotContain("Vianočný večierok", titles); // share not accepted yet
-        Assert.True(occurrences.Count(o => o.Title == "Tímová porada") >= 4);
+        Assert.Contains("Crew Briefing", titles);      // own weekly event
+        Assert.Contains("Getaway Route Planning", titles); // accepted share
+        Assert.DoesNotContain("Pool Party on Starfish Island", titles); // share not accepted yet
+        Assert.True(occurrences.Count(o => o.Title == "Crew Briefing") >= 4);
     }
 
     [Fact]

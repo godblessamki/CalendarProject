@@ -58,7 +58,7 @@ public class AuthApiControllerTests : IAsyncLifetime, IDisposable
         }
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var user = new ApplicationUser { Id = "u1", UserName = "jan@test.sk", Email = "jan@test.sk", FirstName = "Ján", LastName = "Novák" };
+        var user = new ApplicationUser { Id = "u1", UserName = "jan@test.com", Email = "jan@test.com", FirstName = "John", LastName = "Novak" };
         Assert.True((await userManager.CreateAsync(user, "Passw0rd!")).Succeeded);
         Assert.True((await userManager.AddToRolesAsync(user, [Roles.User, Roles.Manager])).Succeeded);
     }
@@ -79,7 +79,7 @@ public class AuthApiControllerTests : IAsyncLifetime, IDisposable
         return await action(new AuthApiController(service, NullLogger<AuthApiController>.Instance));
     }
 
-    private Task<IActionResult> LoginAsync(string email = "jan@test.sk", string password = "Passw0rd!")
+    private Task<IActionResult> LoginAsync(string email = "jan@test.com", string password = "Passw0rd!")
         => WithControllerAsync(c => c.Login(new LoginViewModel { Email = email, Password = password }, CancellationToken.None));
 
     private static AuthTokensDto Tokens(IActionResult result) => Assert.IsType<AuthTokensDto>(Assert.IsType<OkObjectResult>(result).Value);
@@ -94,7 +94,7 @@ public class AuthApiControllerTests : IAsyncLifetime, IDisposable
     {
         var tokens = Tokens(await LoginAsync());
 
-        Assert.Equal(("u1", "jan@test.sk", "Ján Novák"), (tokens.UserId, tokens.Email, tokens.FullName));
+        Assert.Equal(("u1", "jan@test.com", "John Novak"), (tokens.UserId, tokens.Email, tokens.FullName));
         Assert.Equal([Roles.Manager, Roles.User], tokens.Roles.Order());
 
         var validated = await new JsonWebTokenHandler().ValidateTokenAsync(tokens.AccessToken, Jwt.ToValidationParameters());
@@ -123,8 +123,8 @@ public class AuthApiControllerTests : IAsyncLifetime, IDisposable
     }
 
     [Theory]
-    [InlineData("jan@test.sk", "wrong-password")]
-    [InlineData("nobody@test.sk", "Passw0rd!")]
+    [InlineData("jan@test.com", "wrong-password")]
+    [InlineData("nobody@test.com", "Passw0rd!")]
     public async Task Login_WithBadCredentialsIsUnauthorizedWithProblemDetails(string email, string password)
     {
         var result = await LoginAsync(email, password);
@@ -138,14 +138,14 @@ public class AuthApiControllerTests : IAsyncLifetime, IDisposable
     public async Task Register_CreatesAUserWithTheUserRoleAndTokens_DuplicateAndWeakPasswordAreValidationProblems()
     {
         var created = await WithControllerAsync(c => c.Register(
-            new RegisterViewModel { FirstName = "Eva", LastName = "Nová", Email = "eva@test.sk", Password = "Passw0rd!", ConfirmPassword = "Passw0rd!" }, CancellationToken.None));
+            new RegisterViewModel { FirstName = "Eva", LastName = "New", Email = "eva@test.com", Password = "Passw0rd!", ConfirmPassword = "Passw0rd!" }, CancellationToken.None));
 
         var tokens = Assert.IsType<AuthTokensDto>(Assert.IsType<ObjectResult>(created).Value);
         Assert.Equal(201, ((ObjectResult)created).StatusCode);
         Assert.Equal([Roles.User], tokens.Roles);
-        Tokens(await LoginAsync("eva@test.sk"));
+        Tokens(await LoginAsync("eva@test.com"));
 
-        foreach (var (email, password, field) in new[] { ("eva@test.sk", "Passw0rd!", "Email"), ("new@test.sk", "short", "Password") })
+        foreach (var (email, password, field) in new[] { ("eva@test.com", "Passw0rd!", "Email"), ("new@test.com", "short", "Password") })
         {
             var failed = await WithControllerAsync(c => c.Register(
                 new RegisterViewModel { FirstName = "A", LastName = "B", Email = email, Password = password, ConfirmPassword = password }, CancellationToken.None));

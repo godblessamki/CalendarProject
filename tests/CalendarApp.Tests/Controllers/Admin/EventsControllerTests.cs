@@ -24,7 +24,7 @@ public class EventsControllerTests : ServiceTestBase
             new AdminEventService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<EventsController>.Instance);
 
-        controller.WithUser(BobId, "bob@test.sk", Roles.Manager);
+        controller.WithUser(BobId, "bob@test.com", Roles.Manager);
         return (controller, context);
     }
 
@@ -33,15 +33,15 @@ public class EventsControllerTests : ServiceTestBase
         db.Calendars.AddRange(
             new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId },
             new Calendar { Id = 2, Name = "Carol", Color = "#222222", OwnerId = CarolId });
-        db.Categories.Add(new Category { Id = 1, Name = "Šport", Color = "#ff8800" });
+        db.Categories.Add(new Category { Id = 1, Name = "Sport", Color = "#ff8800" });
         db.Events.AddRange(
-            new Event { Id = 1, Title = "Futbal", CalendarId = 1, CategoryId = 1, StartDate = Start, EndDate = Start.AddHours(2) },
+            new Event { Id = 1, Title = "Football", CalendarId = 1, CategoryId = 1, StartDate = Start, EndDate = Start.AddHours(2) },
             new Event { Id = 2, Title = "Obed", CalendarId = 2, StartDate = Start.AddDays(1), EndDate = Start.AddDays(1).AddHours(1) });
     });
 
     private static EventCreateViewModel NewEvent(int calendarId = 2) => new()
     {
-        Title = "Nová", StartDate = Start, EndDate = Start.AddHours(1), CalendarId = calendarId
+        Title = "New", StartDate = Start, EndDate = Start.AddHours(1), CalendarId = calendarId
     };
 
     [Fact]
@@ -68,7 +68,7 @@ public class EventsControllerTests : ServiceTestBase
         using var _ = context;
 
         // Bob has no access to Alice's calendar, yet the admin area shows it.
-        Assert.Equal("Futbal", Assert.IsType<EventViewModel>(Assert.IsType<ViewResult>(await controller.Details(1, CancellationToken.None)).Model).Title);
+        Assert.Equal("Football", Assert.IsType<EventViewModel>(Assert.IsType<ViewResult>(await controller.Details(1, CancellationToken.None)).Model).Title);
         Assert.IsType<NotFoundResult>(await controller.Details(99, CancellationToken.None));
     }
 
@@ -98,7 +98,7 @@ public class EventsControllerTests : ServiceTestBase
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal(nameof(EventsController.Details), redirect.ActionName);
             id = Assert.IsType<int>(redirect.RouteValues!["id"]);
-            Assert.Equal("Udalosť „Nová“ bola vytvorená.", controller.TempData[AdminControllerBase.SuccessMessageKey]);
+            Assert.Equal("Event “New” was created.", controller.TempData[AdminControllerBase.SuccessMessageKey]);
         }
 
         Assert.Equal(1, await QueryAsync(db => db.Events.Where(e => e.Id == id).Select(e => e.CalendarId).SingleAsync()));
@@ -127,7 +127,7 @@ public class EventsControllerTests : ServiceTestBase
         await ArrangeDataAsync();
         var (controller, context) = CreateController();
         using var _ = context;
-        controller.ModelState.AddModelError(nameof(EventCreateViewModel.Title), "Názov je povinný.");
+        controller.ModelState.AddModelError(nameof(EventCreateViewModel.Title), "The name is required.");
         var model = NewEvent();
 
         Assert.IsType<ViewResult>(await controller.Create(model, CancellationToken.None));
@@ -146,11 +146,11 @@ public class EventsControllerTests : ServiceTestBase
 
             Assert.IsType<BadRequestResult>(await controller.Edit(1, Edit(2, "X"), CancellationToken.None));
             Assert.IsType<NotFoundResult>(await controller.Edit(99, Edit(99, "X"), CancellationToken.None));
-            Assert.IsType<RedirectToActionResult>(await controller.Edit(2, Edit(2, "Večera"), CancellationToken.None));
+            Assert.IsType<RedirectToActionResult>(await controller.Edit(2, Edit(2, "Dinner"), CancellationToken.None));
         }
 
         var ev = await QueryAsync(db => db.Events.SingleAsync(e => e.Id == 2));
-        Assert.Equal(("Večera", 1), (ev.Title, ev.CalendarId));
+        Assert.Equal(("Dinner", 1), (ev.Title, ev.CalendarId));
     }
 
     [Fact]

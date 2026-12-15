@@ -55,7 +55,7 @@ public class AdminEventService : IAdminEventService
         var ev = await _unitOfWork.Events.GetEventWithDetailsAsync(id, cancellationToken);
         if (ev is null)
         {
-            return ServiceResult<EventViewModel>.NotFound("Udalosť sa nenašla.");
+            return ServiceResult<EventViewModel>.NotFound("The event was not found.");
         }
 
         var users = await _userService.GetUserSummariesAsync(
@@ -87,7 +87,7 @@ public class AdminEventService : IAdminEventService
         var ev = await _unitOfWork.Events.GetByIdAsync(id, cancellationToken);
         if (ev is null)
         {
-            return ServiceResult<EventEditViewModel>.NotFound("Udalosť sa nenašla.");
+            return ServiceResult<EventEditViewModel>.NotFound("The event was not found.");
         }
 
         var model = ev.ToEditViewModel();
@@ -130,7 +130,7 @@ public class AdminEventService : IAdminEventService
         var ev = await _unitOfWork.Events.GetByIdAsync(model.Id, cancellationToken);
         if (ev is null)
         {
-            return ServiceResult.NotFound("Udalosť sa nenašla.");
+            return ServiceResult.NotFound("The event was not found.");
         }
 
         var (errors, _) = await EventRules.ValidateAsync(_unitOfWork, model, cancellationToken);
@@ -152,7 +152,7 @@ public class AdminEventService : IAdminEventService
         var ev = await _unitOfWork.Events.GetByIdAsync(id, cancellationToken);
         if (ev is null)
         {
-            return ServiceResult.NotFound("Udalosť sa nenašla.");
+            return ServiceResult.NotFound("The event was not found.");
         }
 
         _unitOfWork.Events.Delete(ev);

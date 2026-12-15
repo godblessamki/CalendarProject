@@ -1,4 +1,4 @@
-# CalendarApp — Design Document
+# Vice City Calendar — Design Document
 
 > **Project**: Personal calendar management system (school project)
 > **Technology**: ASP.NET Core 10 MVC, Entity Framework Core (Code-First, SQL Server), ASP.NET Core Identity, Razor views + Bootstrap 5, JWT-secured Web API
@@ -33,7 +33,7 @@ A registered user can:
 | F1 | Register, sign in and out, edit their profile (name) and upload a profile image. |
 | F2 | Own any number of **calendars** (name, description, colour) and create, edit and delete them. |
 | F3 | Create **events** in a calendar: title, description, location, start and end, all-day flag, a category, and a **recurrence** (none, daily, weekly, monthly, yearly, optionally until a date). Recurring events are expanded into occurrences for a requested period. |
-| F4 | Classify events with colour-coded **categories** (Stretnutie, Prednáška, Šport, Narodeniny, Dovolenka, Iné). |
+| F4 | Classify events with colour-coded **categories** (Meeting, Heist, Street Race, Party, Lay Low, Other). |
 | F5 | **Share** a calendar with another user by e-mail with an access level (read-only, read-write, manage). The recipient accepts or declines; the owner or a manager can change or revoke the share. |
 | F6 | **Invite** other users to an event; the invitee answers (accept, decline, maybe) and the inviter is notified. |
 | F7 | Receive **in-app notifications** (calendar shared, invitation received or answered, event reminder) in a navbar bell and a notification page; mark them as read or delete them. |
@@ -43,7 +43,7 @@ A registered user can:
 
 Administrators and managers additionally have an **Admin Area** (section 7) with statistics and create, read, update and delete for every kind of data. Only administrators manage users and roles.
 
-Non-functional requirements: server-side validation of every input (client-side where possible), responsive Bootstrap UI in Slovak, no SQL in the code base (EF Core only), logging of important actions, automated tests.
+Non-functional requirements: server-side validation of every input (client-side where possible), responsive Bootstrap UI in English, no SQL in the code base (EF Core only), logging of important actions, automated tests.
 
 ## 2. Solution architecture
 
@@ -262,7 +262,7 @@ Created by the services that cause them: calendar shared, invitation sent, invit
 | `manager@calendar.app` | `Manager123!` | Manager |
 | `user@calendar.app` | `User123!` | User |
 
-Demo content: calendars of the user (Osobný, Práca), the manager's calendars (Tím shared with the user, Firemné akcie pending), events with dates relative to the seeding day, a pending invitation and notifications; default categories.
+Demo content: GTA-flavoured calendars of the user (Heists, Hideout) and the manager's calendars (Crew shared with the user, Mansion Parties pending), events with dates relative to the seeding day, a pending invitation and notifications; default categories.
 
 ## 13. Testing and logging
 

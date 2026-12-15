@@ -39,7 +39,7 @@ public class InvitationsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} answered invitation {InvitationId} with {Response}", User.Identity?.Name, id, response);
-        SetSuccessMessage("Vaša odpoveď bola odoslaná.");
+        SetSuccessMessage("Your reply was sent.");
 
         // Only local URLs: an open redirect would let a crafted form send the user elsewhere.
         return !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
@@ -80,7 +80,7 @@ public class InvitationsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} invited {Email} to event {EventId}", User.Identity?.Name, model.Email, model.EventId);
-        SetSuccessMessage($"Pozvánka pre {model.Email} bola odoslaná.");
+        SetSuccessMessage($"The invitation for {model.Email} was sent.");
         return RedirectToAction(nameof(EventsController.Details), "Events", new { id = model.EventId });
     }
 
@@ -97,7 +97,7 @@ public class InvitationsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} cancelled invitation {InvitationId}", User.Identity?.Name, id);
-        SetSuccessMessage("Pozvánka bola zrušená.");
+        SetSuccessMessage("The invitation was cancelled.");
         return RedirectToAction(nameof(EventsController.Details), "Events", new { id = eventId });
     }
 

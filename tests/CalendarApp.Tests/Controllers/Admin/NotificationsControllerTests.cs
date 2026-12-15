@@ -23,13 +23,13 @@ public class NotificationsControllerTests : ServiceTestBase
             new AdminNotificationService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<NotificationsController>.Instance);
 
-        controller.WithUser(BobId, "bob@test.sk", Roles.Manager);
+        controller.WithUser(BobId, "bob@test.com", Roles.Manager);
         return (controller, context);
     }
 
     private Task ArrangeDataAsync() => ArrangeAsync(db => db.Notifications.AddRange(
         new Notification { Id = 1, UserId = AliceId, Type = NotificationType.System, Message = "Vitajte", CreatedAt = Now.AddHours(-2) },
-        new Notification { Id = 2, UserId = CarolId, Type = NotificationType.System, Message = "Údržba", CreatedAt = Now.AddHours(-1), IsRead = true }));
+        new Notification { Id = 2, UserId = CarolId, Type = NotificationType.System, Message = "Maintenance", CreatedAt = Now.AddHours(-1), IsRead = true }));
 
     [Fact]
     public async Task Index_ListsAllUsersNotificationsAndKeepsTheQueryForTheFilters()
@@ -52,17 +52,17 @@ public class NotificationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var unknown = await controller.Create(new AdminNotificationFormViewModel { UserEmail = "nobody@test.sk", Message = "X" }, CancellationToken.None);
+            var unknown = await controller.Create(new AdminNotificationFormViewModel { UserEmail = "nobody@test.com", Message = "X" }, CancellationToken.None);
             Assert.IsType<ViewResult>(unknown);
             Assert.NotEmpty(controller.ModelState[nameof(AdminNotificationFormViewModel.UserEmail)]!.Errors);
             controller.ModelState.Clear();
 
-            var result = await controller.Create(new AdminNotificationFormViewModel { UserEmail = "alice@test.sk", Message = "Ahoj" }, CancellationToken.None);
+            var result = await controller.Create(new AdminNotificationFormViewModel { UserEmail = "alice@test.com", Message = "Hey" }, CancellationToken.None);
             Assert.Equal(nameof(NotificationsController.Details), Assert.IsType<RedirectToActionResult>(result).ActionName);
         }
 
         var notification = await QueryAsync(db => db.Notifications.SingleAsync());
-        Assert.Equal((AliceId, "Ahoj"), (notification.UserId, notification.Message));
+        Assert.Equal((AliceId, "Hey"), (notification.UserId, notification.Message));
     }
 
     [Fact]
@@ -72,14 +72,14 @@ public class NotificationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var form = new AdminNotificationFormViewModel { Id = 1, UserEmail = "alice@test.sk", Message = "Zmenená", Type = NotificationType.System, IsRead = true };
+            var form = new AdminNotificationFormViewModel { Id = 1, UserEmail = "alice@test.com", Message = "Changed", Type = NotificationType.System, IsRead = true };
 
             Assert.IsType<BadRequestResult>(await controller.Edit(2, form, CancellationToken.None));
             Assert.IsType<RedirectToActionResult>(await controller.Edit(1, form, CancellationToken.None));
         }
 
         var notification = await QueryAsync(db => db.Notifications.SingleAsync(n => n.Id == 1));
-        Assert.Equal(("Zmenená", true), (notification.Message, notification.IsRead));
+        Assert.Equal(("Changed", true), (notification.Message, notification.IsRead));
     }
 
     [Fact]

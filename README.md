@@ -1,4 +1,4 @@
-# CalendarApp
+# Vice City Calendar
 
 Personal Calendar Management System — a school project built with ASP.NET Core 10.0 MVC.
 

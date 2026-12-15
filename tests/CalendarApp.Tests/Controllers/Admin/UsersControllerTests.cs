@@ -55,9 +55,9 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         foreach (var (id, email, first, role) in new[]
         {
-            (AdminId, "admin@test.sk", "Adam", Roles.Admin),
-            (ManagerId, "manager@test.sk", "Mia", Roles.Manager),
-            (UserId, "user@test.sk", "Uma", Roles.User)
+            (AdminId, "admin@test.com", "Adam", Roles.Admin),
+            (ManagerId, "manager@test.com", "Mia", Roles.Manager),
+            (UserId, "user@test.com", "Uma", Roles.User)
         })
         {
             var user = new ApplicationUser { Id = id, UserName = email, Email = email, FirstName = first, LastName = "Test" };
@@ -83,7 +83,7 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
                 scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),
                 scope.ServiceProvider.GetRequiredService<TimeProvider>()),
             NullLogger<UsersController>.Instance);
-        controller.WithUser(currentUserId, "current@test.sk", Roles.Admin);
+        controller.WithUser(currentUserId, "current@test.com", Roles.Admin);
         return await action(controller);
     }
 
@@ -121,7 +121,7 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
         var found = await WithControllerAsync(c => c.Details(UserId, CancellationToken.None));
         var missing = await WithControllerAsync(c => c.Details("nope", CancellationToken.None));
 
-        Assert.Equal("user@test.sk", Assert.IsType<AdminUserListItemViewModel>(Assert.IsType<ViewResult>(found).Model).Email);
+        Assert.Equal("user@test.com", Assert.IsType<AdminUserListItemViewModel>(Assert.IsType<ViewResult>(found).Model).Email);
         Assert.IsType<NotFoundResult>(missing);
     }
 
@@ -130,13 +130,13 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
     {
         var result = await WithControllerAsync(c => c.Create(new AdminUserFormViewModel
         {
-            Email = "new@test.sk", FirstName = "Nina", LastName = "Nová", Password = "Secret123!", Roles = [Roles.Manager, "Bogus", Roles.Manager]
+            Email = "new@test.com", FirstName = "Nina", LastName = "New", Password = "Secret123!", Roles = [Roles.Manager, "Bogus", Roles.Manager]
         }, CancellationToken.None));
 
         Assert.Equal(nameof(UsersController.Details), Assert.IsType<RedirectToActionResult>(result).ActionName);
         await InScopeAsync(async um =>
         {
-            var user = await um.FindByEmailAsync("new@test.sk");
+            var user = await um.FindByEmailAsync("new@test.com");
             Assert.NotNull(user);
             Assert.True(await um.CheckPasswordAsync(user, "Secret123!"));
             Assert.Equal([Roles.Manager], await um.GetRolesAsync(user));
@@ -147,12 +147,12 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
     [Fact]
     public async Task Create_WithoutRoleDefaultsToUser_WithoutPasswordOrDuplicateEmailFails()
     {
-        await WithControllerAsync(c => c.Create(new AdminUserFormViewModel { Email = "plain@test.sk", FirstName = "P", LastName = "L", Password = "Secret123!" }, CancellationToken.None));
-        Assert.Equal([Roles.User], await InScopeAsync(async um => await um.GetRolesAsync((await um.FindByEmailAsync("plain@test.sk"))!)));
+        await WithControllerAsync(c => c.Create(new AdminUserFormViewModel { Email = "plain@test.com", FirstName = "P", LastName = "L", Password = "Secret123!" }, CancellationToken.None));
+        Assert.Equal([Roles.User], await InScopeAsync(async um => await um.GetRolesAsync((await um.FindByEmailAsync("plain@test.com"))!)));
 
         var noPassword = await WithControllerAsync(async c =>
         {
-            var r = await c.Create(new AdminUserFormViewModel { Email = "x@test.sk", FirstName = "X", LastName = "Y" }, CancellationToken.None);
+            var r = await c.Create(new AdminUserFormViewModel { Email = "x@test.com", FirstName = "X", LastName = "Y" }, CancellationToken.None);
             return (r, c.ModelState.ContainsKey(nameof(AdminUserFormViewModel.Password)));
         });
         Assert.IsType<ViewResult>(noPassword.r);
@@ -160,12 +160,12 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
 
         var duplicate = await WithControllerAsync(async c =>
         {
-            var r = await c.Create(new AdminUserFormViewModel { Email = "user@test.sk", FirstName = "D", LastName = "D", Password = "Secret123!" }, CancellationToken.None);
+            var r = await c.Create(new AdminUserFormViewModel { Email = "user@test.com", FirstName = "D", LastName = "D", Password = "Secret123!" }, CancellationToken.None);
             return (r, c.ModelState[nameof(AdminUserFormViewModel.Email)]?.Errors.Count ?? 0);
         });
         Assert.IsType<ViewResult>(duplicate.r);
         Assert.True(duplicate.Item2 > 0);
-        Assert.Null(await InScopeAsync(um => um.FindByEmailAsync("x@test.sk")));
+        Assert.Null(await InScopeAsync(um => um.FindByEmailAsync("x@test.com")));
     }
 
     [Fact]
@@ -175,14 +175,14 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
 
         var result = await WithControllerAsync(c => c.Edit(UserId, new AdminUserFormViewModel
         {
-            Id = UserId, Email = "renamed@test.sk", FirstName = "Una", LastName = "Nová", Roles = [Roles.Manager, Roles.User], Password = "Hacked123!"
+            Id = UserId, Email = "renamed@test.com", FirstName = "Una", LastName = "New", Roles = [Roles.Manager, Roles.User], Password = "Hacked123!"
         }, CancellationToken.None));
 
         Assert.IsType<RedirectToActionResult>(result);
         await InScopeAsync(async um =>
         {
             var user = (await um.FindByIdAsync(UserId))!;
-            Assert.Equal(("renamed@test.sk", "renamed@test.sk", "Una", "Nová"), (user.Email, user.UserName, user.FirstName, user.LastName));
+            Assert.Equal(("renamed@test.com", "renamed@test.com", "Una", "New"), (user.Email, user.UserName, user.FirstName, user.LastName));
             Assert.Equal([Roles.Manager, Roles.User], (await um.GetRolesAsync(user)).Order());
             Assert.Equal(hashBefore, user.PasswordHash);
             Assert.True(await um.CheckPasswordAsync(user, "Passw0rd!"));
@@ -193,7 +193,7 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
     [Fact]
     public async Task Edit_MismatchedIdIsBadRequest_UnknownIsNotFound_NoRoleIsInvalid()
     {
-        var form = new AdminUserFormViewModel { Id = UserId, Email = "user@test.sk", FirstName = "U", LastName = "T", Roles = [Roles.User] };
+        var form = new AdminUserFormViewModel { Id = UserId, Email = "user@test.com", FirstName = "U", LastName = "T", Roles = [Roles.User] };
 
         Assert.IsType<BadRequestResult>(await WithControllerAsync(c => c.Edit("other", form, CancellationToken.None)));
         Assert.IsType<NotFoundResult>(await WithControllerAsync(c => c.Edit("nope", new AdminUserFormViewModel { Id = "nope", Roles = [Roles.User] }, CancellationToken.None)));
@@ -208,11 +208,11 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
     public async Task Edit_CannotRemoveOwnAdminRole_NorDemoteTheLastAdmin()
     {
         var self = await WithControllerAsync(c => c.Edit(AdminId,
-            new AdminUserFormViewModel { Id = AdminId, Email = "admin@test.sk", FirstName = "A", LastName = "T", Roles = [Roles.User] }, CancellationToken.None));
+            new AdminUserFormViewModel { Id = AdminId, Email = "admin@test.com", FirstName = "A", LastName = "T", Roles = [Roles.User] }, CancellationToken.None));
         Assert.IsType<ViewResult>(self);
 
         var lastAdmin = await WithControllerAsync(c => c.Edit(AdminId,
-            new AdminUserFormViewModel { Id = AdminId, Email = "admin@test.sk", FirstName = "A", LastName = "T", Roles = [Roles.User] }, CancellationToken.None), currentUserId: ManagerId);
+            new AdminUserFormViewModel { Id = AdminId, Email = "admin@test.com", FirstName = "A", LastName = "T", Roles = [Roles.User] }, CancellationToken.None), currentUserId: ManagerId);
         Assert.IsType<ViewResult>(lastAdmin);
 
         Assert.Equal([Roles.Admin], await InScopeAsync(async um => await um.GetRolesAsync((await um.FindByIdAsync(AdminId))!)));

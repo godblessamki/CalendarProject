@@ -12,7 +12,7 @@ public enum CalendarViewMode
 /// <summary>Title and previous/next/today anchors shared by the month, week and day views.</summary>
 public class CalendarHeaderViewModel
 {
-    private static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     public CalendarViewMode Mode { get; init; }
 
@@ -49,15 +49,15 @@ public class CalendarHeaderViewModel
             switch (Mode)
             {
                 case CalendarViewMode.Month:
-                    return Anchor.ToString("MMMM yyyy", Slovak);
+                    return Anchor.ToString("MMMM yyyy", English);
                 case CalendarViewMode.Week:
                     var start = TimelineViewModel.WeekStart(Anchor);
                     var end = start.AddDays(6);
                     return start.Year == end.Year
-                        ? $"{start.ToString("d. MMMM", Slovak)} – {end.ToString("d. MMMM yyyy", Slovak)}"
-                        : $"{start.ToString("d. MMMM yyyy", Slovak)} – {end.ToString("d. MMMM yyyy", Slovak)}";
+                        ? $"{start.ToString("MMMM d", English)} – {end.ToString("MMMM d, yyyy", English)}"
+                        : $"{start.ToString("MMMM d, yyyy", English)} – {end.ToString("MMMM d, yyyy", English)}";
                 default:
-                    return Anchor.ToString("dddd d. MMMM yyyy", Slovak);
+                    return Anchor.ToString("dddd, MMMM d, yyyy", English);
             }
         }
     }

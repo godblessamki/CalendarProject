@@ -1,23 +1,23 @@
 @model AdminUserFormViewModel
 @{
-    ViewData["Title"] = "Nový používateľ";
+    ViewData["Title"] = "New user";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Používatelia</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Nový používateľ</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Users</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New user</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Nový používateľ</h1>
+        <h1 class="mb-3">New user</h1>
         <form asp-action="Create" method="post" novalidate>
             <partial name="_UserForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Vytvoriť</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
         </form>
     </div>
 </div>

@@ -23,16 +23,16 @@ public class InvitationsControllerTests : ServiceTestBase
             new AdminInvitationService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<InvitationsController>.Instance);
 
-        controller.WithUser(BobId, "bob@test.sk", Roles.Manager);
+        controller.WithUser(BobId, "bob@test.com", Roles.Manager);
         return (controller, context);
     }
 
     private Task ArrangeDataAsync() => ArrangeAsync(db =>
     {
-        db.Calendars.Add(new Calendar { Id = 1, Name = "Osobný", Color = "#111111", OwnerId = AliceId });
+        db.Calendars.Add(new Calendar { Id = 1, Name = "Hideout", Color = "#111111", OwnerId = AliceId });
         db.Events.AddRange(
             new Event { Id = 1, CalendarId = 1, Title = "Porada", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(1), CreatedAt = Now, UpdatedAt = Now },
-            new Event { Id = 2, CalendarId = 1, Title = "Párty", StartDate = Now.AddDays(2), EndDate = Now.AddDays(2).AddHours(1), CreatedAt = Now, UpdatedAt = Now });
+            new Event { Id = 2, CalendarId = 1, Title = "Party", StartDate = Now.AddDays(2), EndDate = Now.AddDays(2).AddHours(1), CreatedAt = Now, UpdatedAt = Now });
         db.Invitations.AddRange(
             new Invitation { Id = 1, EventId = 1, InvitedUserId = BobId, InvitedByUserId = AliceId, SentAt = Now.AddHours(-2) },
             new Invitation { Id = 2, EventId = 2, InvitedUserId = CarolId, InvitedByUserId = AliceId, SentAt = Now.AddHours(-1), Status = InvitationStatus.Accepted, RespondedAt = Now });
@@ -52,7 +52,7 @@ public class InvitationsControllerTests : ServiceTestBase
         Assert.Equal(1, Assert.Single(ListOf(await controller.Index(new AdminListQuery { Status = InvitationStatus.Pending }, CancellationToken.None)).Items).Id);
         Assert.Equal(2, Assert.Single(ListOf(await controller.Index(new AdminListQuery { EventId = 2 }, CancellationToken.None)).Items).Id);
         var searched = Assert.Single(ListOf(await controller.Index(new AdminListQuery { Search = "porad" }, CancellationToken.None)).Items);
-        Assert.Equal(("Porada", "bob@test.sk"), (searched.EventTitle, searched.InvitedUserEmail));
+        Assert.Equal(("Porada", "bob@test.com"), (searched.EventTitle, searched.InvitedUserEmail));
         Assert.Equal(2, ((IReadOnlyList<CalendarApp.Application.DTOs.LookupItemDto>)controller.ViewBag.Events).Count);
     }
 
@@ -63,13 +63,13 @@ public class InvitationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var result = await controller.Create(new AdminInvitationFormViewModel { EventId = 1, UserEmail = "carol@test.sk", Message = " Príď " }, CancellationToken.None);
+            var result = await controller.Create(new AdminInvitationFormViewModel { EventId = 1, UserEmail = "carol@test.com", Message = " Come " }, CancellationToken.None);
 
             Assert.Equal(nameof(InvitationsController.Details), Assert.IsType<RedirectToActionResult>(result).ActionName);
         }
 
         var invitation = await QueryAsync(db => db.Invitations.SingleAsync(i => i.EventId == 1 && i.InvitedUserId == CarolId));
-        Assert.Equal((AliceId, InvitationStatus.Pending, "Príď"), (invitation.InvitedByUserId, invitation.Status, invitation.Message));
+        Assert.Equal((AliceId, InvitationStatus.Pending, "Come"), (invitation.InvitedByUserId, invitation.Status, invitation.Message));
         var notification = await QueryAsync(db => db.Notifications.SingleAsync());
         Assert.Equal((CarolId, NotificationType.EventInvitation, 1), (notification.UserId, notification.Type, notification.EventId));
     }
@@ -81,7 +81,7 @@ public class InvitationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using var _ = context;
 
-        foreach (var email in new[] { "nobody@test.sk", "alice@test.sk", "bob@test.sk" })
+        foreach (var email in new[] { "nobody@test.com", "alice@test.com", "bob@test.com" })
         {
             controller.ModelState.Clear();
             var result = await controller.Create(new AdminInvitationFormViewModel { EventId = 1, UserEmail = email }, CancellationToken.None);
@@ -92,7 +92,7 @@ public class InvitationsControllerTests : ServiceTestBase
         }
 
         controller.ModelState.Clear();
-        Assert.IsType<ViewResult>(await controller.Create(new AdminInvitationFormViewModel { EventId = 99, UserEmail = "carol@test.sk" }, CancellationToken.None));
+        Assert.IsType<ViewResult>(await controller.Create(new AdminInvitationFormViewModel { EventId = 99, UserEmail = "carol@test.com" }, CancellationToken.None));
         Assert.NotEmpty(controller.ModelState[nameof(AdminInvitationFormViewModel.EventId)]!.Errors);
         Assert.Equal(2, await QueryAsync(db => db.Invitations.CountAsync()));
     }
@@ -104,7 +104,7 @@ public class InvitationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var form = new AdminInvitationFormViewModel { Id = 1, EventId = 1, UserEmail = "bob@test.sk", Status = InvitationStatus.Declined, Message = "Pozn." };
+            var form = new AdminInvitationFormViewModel { Id = 1, EventId = 1, UserEmail = "bob@test.com", Status = InvitationStatus.Declined, Message = "Pozn." };
 
             Assert.IsType<BadRequestResult>(await controller.Edit(2, form, CancellationToken.None));
             Assert.IsType<RedirectToActionResult>(await controller.Edit(1, form, CancellationToken.None));

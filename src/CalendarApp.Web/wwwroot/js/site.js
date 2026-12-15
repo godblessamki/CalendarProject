@@ -53,7 +53,7 @@ document.querySelectorAll('input[type="color"]').forEach(function (input) {
 
       if (visible.length <= limit) { more.hidden = true; return; }
       more.hidden = false;
-      more.textContent = '+' + (visible.length - limit) + ' ďalšie';
+      more.textContent = '+' + (visible.length - limit) + ' more';
 
       if (!source || !window.bootstrap) { return; }
       var content = document.createElement('div');

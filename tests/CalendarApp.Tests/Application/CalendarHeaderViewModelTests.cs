@@ -28,11 +28,11 @@ public class CalendarHeaderViewModelTests
     }
 
     [Fact]
-    public void Title_IsSlovak()
+    public void Title_IsEnglish()
     {
-        Assert.Equal("december 2026", Header(CalendarViewMode.Month, "2026-12-15").Title);
-        Assert.Equal("14. decembra – 20. decembra 2026", Header(CalendarViewMode.Week, "2026-12-15").Title);
-        Assert.Equal("28. decembra 2026 – 3. januára 2027", Header(CalendarViewMode.Week, "2026-12-30").Title);
-        Assert.Equal("utorok 15. decembra 2026", Header(CalendarViewMode.Day, "2026-12-15").Title);
+        Assert.Equal("December 2026", Header(CalendarViewMode.Month, "2026-12-15").Title);
+        Assert.Equal("December 14 – December 20, 2026", Header(CalendarViewMode.Week, "2026-12-15").Title);
+        Assert.Equal("December 28, 2026 – January 3, 2027", Header(CalendarViewMode.Week, "2026-12-30").Title);
+        Assert.Equal("Tuesday, December 15, 2026", Header(CalendarViewMode.Day, "2026-12-15").Title);
     }
 }

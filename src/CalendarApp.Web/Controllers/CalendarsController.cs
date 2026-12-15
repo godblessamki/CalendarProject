@@ -62,7 +62,7 @@ public class CalendarsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} created calendar {CalendarId} ({CalendarName})", User.Identity?.Name, result.Value, model.Name);
-        SetSuccessMessage($"Kalendár „{model.Name}“ bol vytvorený.");
+        SetSuccessMessage($"Calendar “{model.Name}” was created.");
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -103,7 +103,7 @@ public class CalendarsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated calendar {CalendarId}", User.Identity?.Name, id);
-        SetSuccessMessage($"Kalendár „{model.Name}“ bol upravený.");
+        SetSuccessMessage($"Calendar “{model.Name}” was updated.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -133,7 +133,7 @@ public class CalendarsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted calendar {CalendarId}", User.Identity?.Name, id);
-        SetSuccessMessage("Kalendár bol zmazaný.");
+        SetSuccessMessage("The calendar was deleted.");
         return RedirectToAction(nameof(Index));
     }
 }

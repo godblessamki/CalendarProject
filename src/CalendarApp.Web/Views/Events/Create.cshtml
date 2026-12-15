@@ -1,31 +1,31 @@
 @model EventCreateViewModel
 @{
-    ViewData["Title"] = "Nová udalosť";
+    ViewData["Title"] = "New event";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Udalosti</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Nová udalosť</li>
+        <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New event</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-lg-8">
-        <h1 class="mb-3">Nová udalosť</h1>
+        <h1 class="mb-3">New event</h1>
         @if (Model.AvailableCalendars.Count == 0)
         {
             <div class="alert alert-info" role="alert">
-                Nemáte kalendár, do ktorého by ste mohli pridávať udalosti.
-                <a asp-controller="Calendars" asp-action="Create">Vytvorte si kalendár</a>.
+                You have no calendar you can add events to.
+                <a asp-controller="Calendars" asp-action="Create">Create a calendar</a>.
             </div>
         }
         else
         {
             <form asp-action="Create" method="post" novalidate>
                 <partial name="_EventForm" model="Model" />
-                <button type="submit" class="btn btn-primary">Vytvoriť</button>
-                <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+                <button type="submit" class="btn btn-primary">Create</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
             </form>
         }
     </div>

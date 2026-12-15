@@ -114,7 +114,7 @@ public class EventsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} created event {EventId} ({Title}) in calendar {CalendarId}", User.Identity?.Name, result.Value, model.Title, model.CalendarId);
-        SetSuccessMessage($"Udalosť „{model.Title}“ bola vytvorená.");
+        SetSuccessMessage($"Event “{model.Title}” was created.");
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -158,7 +158,7 @@ public class EventsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated event {EventId}", User.Identity?.Name, id);
-        SetSuccessMessage($"Udalosť „{model.Title}“ bola upravená.");
+        SetSuccessMessage($"Event “{model.Title}” was updated.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -192,7 +192,7 @@ public class EventsController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted event {EventId}", User.Identity?.Name, id);
-        SetSuccessMessage("Udalosť bola zmazaná.");
+        SetSuccessMessage("The event was deleted.");
         return detail.Succeeded
             ? RedirectToAction(nameof(CalendarsController.Details), "Calendars", new { id = detail.Value!.CalendarId })
             : RedirectToAction(nameof(Index));

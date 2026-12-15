@@ -23,7 +23,7 @@ public class ProfileControllerTests : ServiceTestBase
         var users = new FakeUserService(context);
         var controller = new ProfileController(users, new ProfileImageService(_storage, users), NullLogger<ProfileController>.Instance);
 
-        controller.WithUser(AliceId, "alice@test.sk");
+        controller.WithUser(AliceId, "alice@test.com");
         return (controller, context);
     }
 
@@ -38,7 +38,7 @@ public class ProfileControllerTests : ServiceTestBase
 
         var model = Assert.IsType<UserProfileViewModel>(Assert.IsType<ViewResult>(await controller.Index(CancellationToken.None)).Model);
 
-        Assert.Equal(("alice@test.sk", "Alice"), (model.Email, model.FirstName));
+        Assert.Equal(("alice@test.com", "Alice"), (model.Email, model.FirstName));
         Assert.Null(model.ProfileImagePath);
     }
 
@@ -48,17 +48,17 @@ public class ProfileControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            controller.ModelState.AddModelError("FirstName", "povinné");
+            controller.ModelState.AddModelError("FirstName", "required");
             var invalid = await controller.Edit(new UserProfileViewModel { FirstName = "", LastName = "X" }, CancellationToken.None);
             Assert.Equal(nameof(ProfileController.Index), Assert.IsType<ViewResult>(invalid).ViewName);
 
             controller.ModelState.Clear();
-            var ok = await controller.Edit(new UserProfileViewModel { FirstName = " Alica ", LastName = "Nová", Email = "hacker@test.sk" }, CancellationToken.None);
+            var ok = await controller.Edit(new UserProfileViewModel { FirstName = " Alice ", LastName = "New", Email = "hacker@test.com" }, CancellationToken.None);
             Assert.Equal(nameof(ProfileController.Index), Assert.IsType<RedirectToActionResult>(ok).ActionName);
         }
 
         var user = await QueryAsync(db => db.Users.SingleAsync(u => u.Id == AliceId));
-        Assert.Equal(("Alica", "Nová", "alice@test.sk"), (user.FirstName, user.LastName, user.Email));
+        Assert.Equal(("Alice", "New", "alice@test.com"), (user.FirstName, user.LastName, user.Email));
     }
 
     [Fact]

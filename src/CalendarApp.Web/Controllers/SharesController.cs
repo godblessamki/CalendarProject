@@ -52,7 +52,7 @@ public class SharesController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} shared calendar {CalendarId} with {Email} ({AccessLevel})", User.Identity?.Name, model.CalendarId, model.Email, model.AccessLevel);
-        SetSuccessMessage($"Kalendár bol zdieľaný s používateľom {model.Email}. Čaká na jeho potvrdenie.");
+        SetSuccessMessage($"The calendar was shared with {model.Email}. It is awaiting their confirmation.");
         return RedirectToAction(nameof(CalendarsController.Details), "Calendars", new { id = model.CalendarId });
     }
 
@@ -69,7 +69,7 @@ public class SharesController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} changed share {ShareId} to {AccessLevel}", User.Identity?.Name, id, accessLevel);
-        SetSuccessMessage("Úroveň prístupu bola zmenená.");
+        SetSuccessMessage("The access level was changed.");
         return RedirectToAction(nameof(CalendarsController.Details), "Calendars", new { id = calendarId });
     }
 
@@ -88,11 +88,11 @@ public class SharesController : AppControllerBase
         _logger.LogInformation("User {UserName} {Action} share {ShareId}", User.Identity?.Name, leaving ? "left" : "revoked", id);
         if (leaving)
         {
-            SetSuccessMessage("Kalendár ste opustili.");
+            SetSuccessMessage("You left the calendar.");
             return RedirectToAction(nameof(CalendarsController.Index), "Calendars");
         }
 
-        SetSuccessMessage("Zdieľanie bolo zrušené.");
+        SetSuccessMessage("The share was revoked.");
         return RedirectToAction(nameof(CalendarsController.Details), "Calendars", new { id = calendarId });
     }
 
@@ -109,7 +109,7 @@ public class SharesController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} accepted share {ShareId}", User.Identity?.Name, id);
-        SetSuccessMessage("Zdieľaný kalendár bol prijatý.");
+        SetSuccessMessage("The shared calendar was accepted.");
         return RedirectToAction(nameof(CalendarsController.Index), "Calendars");
     }
 
@@ -126,7 +126,7 @@ public class SharesController : AppControllerBase
         }
 
         _logger.LogInformation("User {UserName} declined share {ShareId}", User.Identity?.Name, id);
-        SetSuccessMessage("Zdieľanie bolo odmietnuté.");
+        SetSuccessMessage("The share was declined.");
         return RedirectToAction(nameof(CalendarsController.Index), "Calendars");
     }
 

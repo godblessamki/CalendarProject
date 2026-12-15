@@ -18,8 +18,8 @@ public class ApiAuthService : IApiAuthService
 {
     private const string TokenProvider = "CalendarApp.Api";
     private const string TokenName = "RefreshToken";
-    private const string InvalidCredentials = "Neplatný e-mail alebo heslo.";
-    private const string InvalidRefreshToken = "Neplatný alebo expirovaný refresh token.";
+    private const string InvalidCredentials = "Invalid e-mail or password.";
+    private const string InvalidRefreshToken = "Invalid or expired refresh token.";
 
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtTokenService _tokenService;
@@ -44,7 +44,7 @@ public class ApiAuthService : IApiAuthService
 
         if (await _userManager.IsLockedOutAsync(user))
         {
-            return ServiceResult<AuthTokensDto>.Invalid("Účet je dočasne zablokovaný.");
+            return ServiceResult<AuthTokensDto>.Invalid("The account is temporarily locked.");
         }
 
         return ServiceResult<AuthTokensDto>.Success(await IssueTokensAsync(user));

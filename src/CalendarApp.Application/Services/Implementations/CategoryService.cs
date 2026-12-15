@@ -10,7 +10,7 @@ using CalendarApp.Domain.Interfaces;
 
 public class CategoryService : ICategoryService
 {
-    private const string DuplicateNameMessage = "Kategória s týmto názvom už existuje.";
+    private const string DuplicateNameMessage = "A category with this name already exists.";
 
     private readonly IUnitOfWork _unitOfWork;
 
@@ -48,7 +48,7 @@ public class CategoryService : ICategoryService
     {
         var category = await _unitOfWork.Categories.GetByIdAsync(id, cancellationToken);
         return category is null
-            ? ServiceResult<CategoryViewModel>.NotFound("Kategória sa nenašla.")
+            ? ServiceResult<CategoryViewModel>.NotFound("The category was not found.")
             : ServiceResult<CategoryViewModel>.Success(category.ToViewModel());
     }
 
@@ -73,7 +73,7 @@ public class CategoryService : ICategoryService
         var category = await _unitOfWork.Categories.GetByIdAsync(model.Id, cancellationToken);
         if (category is null)
         {
-            return ServiceResult.NotFound("Kategória sa nenašla.");
+            return ServiceResult.NotFound("The category was not found.");
         }
 
         var sameName = await _unitOfWork.Categories.GetByNameAsync(model.Name.Trim(), cancellationToken);
@@ -94,7 +94,7 @@ public class CategoryService : ICategoryService
         var category = await _unitOfWork.Categories.GetByIdAsync(id, cancellationToken);
         if (category is null)
         {
-            return ServiceResult.NotFound("Kategória sa nenašla.");
+            return ServiceResult.NotFound("The category was not found.");
         }
 
         _unitOfWork.Categories.Delete(category);

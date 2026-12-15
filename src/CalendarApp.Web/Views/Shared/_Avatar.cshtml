@@ -9,11 +9,11 @@
 }
 @if (!string.IsNullOrEmpty(Model.ImagePath))
 {
-    <img src="~/@Model.ImagePath" alt="Profilový obrázok: @Model.Name" width="@Model.Size" height="@Model.Size"
+    <img src="~/@Model.ImagePath" alt="Profile picture: @Model.Name" width="@Model.Size" height="@Model.Size"
          class="avatar rounded-circle object-fit-cover" />
 }
 else
 {
     <span class="avatar avatar-placeholder rounded-circle d-inline-flex align-items-center justify-content-center bg-secondary text-white fw-semibold"
-          style="width:@(Model.Size)px;height:@(Model.Size)px;font-size:@(Model.Size / 2.5)px" role="img" aria-label="Predvolený avatar: @Model.Name">@initials</span>
+          style="width:@(Model.Size)px;height:@(Model.Size)px;font-size:@(Model.Size / 2.5)px" role="img" aria-label="Default avatar: @Model.Name">@initials</span>
 }

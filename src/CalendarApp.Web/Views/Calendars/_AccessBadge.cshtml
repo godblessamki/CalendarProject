@@ -2,15 +2,15 @@
 @switch (Model)
 {
     case CalendarAccess.Owner:
-        <span class="badge text-bg-primary">Vlastník</span>
+        <span class="badge text-bg-primary">Owner</span>
         break;
     case CalendarAccess.Manage:
-        <span class="badge text-bg-info">Správa</span>
+        <span class="badge text-bg-info">Manage</span>
         break;
     case CalendarAccess.Write:
-        <span class="badge text-bg-success">Čítanie a zápis</span>
+        <span class="badge text-bg-success">Read and write</span>
         break;
     default:
-        <span class="badge text-bg-secondary">Len na čítanie</span>
+        <span class="badge text-bg-secondary">Read only</span>
         break;
 }

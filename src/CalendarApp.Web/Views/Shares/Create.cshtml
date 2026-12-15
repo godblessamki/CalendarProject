@@ -1,21 +1,21 @@
 @using CalendarApp.Web.Extensions
 @model ShareCalendarViewModel
 @{
-    ViewData["Title"] = "Zdieľať kalendár";
+    ViewData["Title"] = "Share calendar";
     var prefix = "share";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Calendars" asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Calendars" asp-action="Index">Calendars</a></li>
         <li class="breadcrumb-item"><a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Zdieľať</li>
+        <li class="breadcrumb-item active" aria-current="page">Share</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Zdieľať kalendár „@Model.CalendarName“</h1>
+        <h1 class="mb-3">Share calendar “@Model.CalendarName”</h1>
         <form asp-action="Create" method="post" novalidate>
             <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
             <input type="hidden" asp-for="CalendarId" />
@@ -29,12 +29,12 @@
             <div class="mb-3">
                 <span class="form-label d-block">@Html.DisplayNameFor(m => m.AccessLevel)</span>
                 <div><partial name="_AccessLevelPicker" model="(Model.AccessLevel, Model.CanGrantManage, prefix)" /></div>
-                <div class="form-text">Používateľ musí zdieľanie najprv prijať. Úroveň Správa môže udeliť iba vlastník.</div>
+                <div class="form-text">The user must accept the share first. Only the owner can grant the Manage level.</div>
                 <span asp-validation-for="AccessLevel" class="invalid-feedback d-block"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Zdieľať</button>
-            <a class="btn btn-outline-secondary" asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Share</button>
+            <a class="btn btn-outline-secondary" asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">Cancel</a>
         </form>
     </div>
 </div>

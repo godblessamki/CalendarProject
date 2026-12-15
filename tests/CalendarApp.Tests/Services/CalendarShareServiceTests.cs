@@ -21,7 +21,7 @@ public class CalendarShareServiceTests : ServiceTestBase
         using (var services = CreateServices())
         {
             var result = await services.Shares.ShareAsync(
-                new ShareCalendarViewModel { CalendarId = 1, Email = "bob@test.sk", AccessLevel = ShareAccessLevel.ReadWrite }, AliceId);
+                new ShareCalendarViewModel { CalendarId = 1, Email = "bob@test.com", AccessLevel = ShareAccessLevel.ReadWrite }, AliceId);
             Assert.True(result.Succeeded);
         }
 
@@ -33,13 +33,13 @@ public class CalendarShareServiceTests : ServiceTestBase
         var notification = await QueryAsync(db => db.Notifications.SingleAsync());
         Assert.Equal(BobId, notification.UserId);
         Assert.Equal(NotificationType.CalendarShared, notification.Type);
-        Assert.Contains("Alice Nováková", notification.Message);
+        Assert.Contains("Alice Novak", notification.Message);
         Assert.Contains("Rodina", notification.Message);
     }
 
     [Theory]
-    [InlineData("nobody@test.sk", "Používateľ s týmto e-mailom neexistuje.")]
-    [InlineData("alice@test.sk", "Kalendár nemožno zdieľať s jeho vlastníkom.")]
+    [InlineData("nobody@test.com", "No user with this e-mail exists.")]
+    [InlineData("alice@test.com", "A calendar cannot be shared with its owner.")]
     public async Task ShareAsync_InvalidRecipient_ReturnsFieldErrorAndSavesNothing(string email, string message)
     {
         await ArrangeAliceCalendarAsync();
@@ -67,9 +67,9 @@ public class CalendarShareServiceTests : ServiceTestBase
 
         using var services = CreateServices();
         var manage = await services.Shares.ShareAsync(
-            new ShareCalendarViewModel { CalendarId = 1, Email = "carol@test.sk", AccessLevel = ShareAccessLevel.Manage }, BobId);
+            new ShareCalendarViewModel { CalendarId = 1, Email = "carol@test.com", AccessLevel = ShareAccessLevel.Manage }, BobId);
         var readOnly = await services.Shares.ShareAsync(
-            new ShareCalendarViewModel { CalendarId = 1, Email = "carol@test.sk", AccessLevel = ShareAccessLevel.ReadOnly }, BobId);
+            new ShareCalendarViewModel { CalendarId = 1, Email = "carol@test.com", AccessLevel = ShareAccessLevel.ReadOnly }, BobId);
 
         Assert.Equal(ServiceResultStatus.Forbidden, manage.Status);
         Assert.True(readOnly.Succeeded);

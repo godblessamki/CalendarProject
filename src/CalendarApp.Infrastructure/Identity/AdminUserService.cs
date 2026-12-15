@@ -72,7 +72,7 @@ public class AdminUserService : IAdminUserService
     {
         var user = await _userManager.FindByIdAsync(id);
         return user is null
-            ? ServiceResult<AdminUserListItemViewModel>.NotFound("Používateľ sa nenašiel.")
+            ? ServiceResult<AdminUserListItemViewModel>.NotFound("The user was not found.")
             : ServiceResult<AdminUserListItemViewModel>.Success(await ToListItemAsync(user));
     }
 
@@ -81,7 +81,7 @@ public class AdminUserService : IAdminUserService
         var user = await _userManager.FindByIdAsync(id);
         if (user is null)
         {
-            return ServiceResult<AdminUserFormViewModel>.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult<AdminUserFormViewModel>.NotFound("The user was not found.");
         }
 
         return ServiceResult<AdminUserFormViewModel>.Success(new AdminUserFormViewModel
@@ -98,7 +98,7 @@ public class AdminUserService : IAdminUserService
     {
         if (string.IsNullOrWhiteSpace(model.Password))
         {
-            return ServiceResult<string>.Invalid("Počiatočné heslo je povinné.", nameof(AdminUserFormViewModel.Password));
+            return ServiceResult<string>.Invalid("The initial password is required.", nameof(AdminUserFormViewModel.Password));
         }
 
         var roles = NormalizeRoles(model.Roles);
@@ -139,13 +139,13 @@ public class AdminUserService : IAdminUserService
         var user = await _userManager.FindByIdAsync(model.Id);
         if (user is null)
         {
-            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult.NotFound("The user was not found.");
         }
 
         var roles = NormalizeRoles(model.Roles);
         if (roles.Count == 0)
         {
-            return ServiceResult.Invalid("Vyberte aspoň jednu rolu.", nameof(AdminUserFormViewModel.Roles));
+            return ServiceResult.Invalid("Select at least one role.", nameof(AdminUserFormViewModel.Roles));
         }
 
         var currentRoles = await _userManager.GetRolesAsync(user);
@@ -154,12 +154,12 @@ public class AdminUserService : IAdminUserService
         {
             if (user.Id == currentUserId)
             {
-                return ServiceResult.Invalid("Vlastnému účtu nemôžete odobrať rolu Administrátor.", nameof(AdminUserFormViewModel.Roles));
+                return ServiceResult.Invalid("You cannot remove the Administrator role from your own account.", nameof(AdminUserFormViewModel.Roles));
             }
 
             if (await IsLastAdminAsync(user))
             {
-                return ServiceResult.Invalid("Nemožno odobrať rolu poslednému administrátorovi.", nameof(AdminUserFormViewModel.Roles));
+                return ServiceResult.Invalid("The role cannot be removed from the last administrator.", nameof(AdminUserFormViewModel.Roles));
             }
         }
 
@@ -215,17 +215,17 @@ public class AdminUserService : IAdminUserService
         var user = await _userManager.FindByIdAsync(id);
         if (user is null)
         {
-            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult.NotFound("The user was not found.");
         }
 
         if (user.Id == currentUserId)
         {
-            return ServiceResult.Invalid("Vlastný účet nemožno zmazať.");
+            return ServiceResult.Invalid("Your own account cannot be deleted.");
         }
 
         if (await _userManager.IsInRoleAsync(user, Roles.Admin) && await IsLastAdminAsync(user))
         {
-            return ServiceResult.Invalid("Posledného administrátora nemožno zmazať.");
+            return ServiceResult.Invalid("The last administrator cannot be deleted.");
         }
 
         // The user's notifications, invitations and received shares do not cascade from the user in the database

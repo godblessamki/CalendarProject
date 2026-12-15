@@ -1,24 +1,24 @@
 @model EventViewModel
 @{
-    ViewData["Title"] = "Zmazať udalosť";
+    ViewData["Title"] = "Delete event";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Udalosti</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Zmazať</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Delete</li>
     </ol>
 </nav>
 
-<h1 class="mb-3">Zmazať udalosť</h1>
+<h1 class="mb-3">Delete event</h1>
 
 <div class="alert alert-warning" role="alert">
-    Naozaj chcete zmazať udalosť <strong>@Model.Title</strong> z kalendára @Model.CalendarName?
-    Zmažú sa aj jej pozvánky (@Model.Invitations.Count) a pripomienky.
+    Do you really want to delete the event <strong>@Model.Title</strong> from the calendar @Model.CalendarName?
+    Its invitations (@Model.Invitations.Count) and reminders will be deleted too.
 </div>
 
 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Zmazať</button>
-    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Zrušiť</a>
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
 </form>

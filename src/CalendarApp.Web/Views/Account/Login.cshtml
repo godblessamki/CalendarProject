@@ -1,15 +1,15 @@
 @model LoginViewModel
 @{
-  ViewData["Title"] = "Prihlásenie";
+  ViewData["Title"] = "Log in";
   ViewData["Bare"] = true;
 }
 
-<p class="vc-hero-brand text-center" aria-hidden="true">CalendarApp</p>
+<p class="vc-hero-brand text-center" aria-hidden="true">Vice City Calendar</p>
 <div class="row justify-content-center">
   <div class="col-md-5 col-lg-4">
     <div class="card vc-auth-card">
       <div class="card-body p-4">
-        <h2 class="card-title text-center mb-4">Prihlásenie</h2>
+        <h2 class="card-title text-center mb-4">Log in</h2>
 
         <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
           <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
@@ -31,11 +31,11 @@
             <label asp-for="RememberMe" class="form-check-label"></label>
           </div>
 
-          <button type="submit" class="btn btn-primary w-100 py-2">Prihlásiť sa</button>
+          <button type="submit" class="btn btn-primary w-100 py-2">Log in</button>
 
           <div class="text-center mt-3">
-            <span class="text-muted">Ešte nemáte účet?</span>
-            <a asp-action="Register" class="text-decoration-none">Zaregistrujte sa</a>
+            <span class="text-muted">Don't have an account yet?</span>
+            <a asp-action="Register" class="text-decoration-none">Sign up</a>
           </div>
         </form>
       </div>

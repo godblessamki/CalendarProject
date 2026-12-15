@@ -34,7 +34,7 @@ public class ProfileImageService : IProfileImageService
         var extension = Path.GetExtension(fileName ?? string.Empty).ToLowerInvariant();
         if (!Signatures.TryGetValue(extension, out var signatures))
         {
-            return ServiceResult<string>.Invalid("Povolené sú iba obrázky .jpg, .jpeg, .png a .gif.", "Image");
+            return ServiceResult<string>.Invalid("Only .jpg, .jpeg, .png and .gif images are allowed.", "Image");
         }
 
         // Read at most one byte over the limit, so a huge or lying upload is never buffered whole.
@@ -42,18 +42,18 @@ public class ProfileImageService : IProfileImageService
         await content.CopyToAsync(new LimitedWriteStream(buffer, IProfileImageService.MaxFileSizeBytes + 1), cancellationToken);
         if (buffer.Length == 0)
         {
-            return ServiceResult<string>.Invalid("Vyberte súbor s obrázkom.", "Image");
+            return ServiceResult<string>.Invalid("Select an image file.", "Image");
         }
 
         if (buffer.Length > IProfileImageService.MaxFileSizeBytes)
         {
-            return ServiceResult<string>.Invalid("Obrázok môže mať maximálne 2 MB.", "Image");
+            return ServiceResult<string>.Invalid("The image can be at most 2 MB.", "Image");
         }
 
         var bytes = buffer.GetBuffer();
         if (!signatures.Any(signature => bytes.AsSpan(0, (int)buffer.Length).StartsWith(signature)))
         {
-            return ServiceResult<string>.Invalid("Obsah súboru nezodpovedá obrázku zvoleného typu.", "Image");
+            return ServiceResult<string>.Invalid("The file content does not match the selected image type.", "Image");
         }
 
         // Files are named after the user id (a generated GUID), never after the uploaded name.

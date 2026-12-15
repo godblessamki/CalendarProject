@@ -31,7 +31,7 @@ public class EventsApiController : ApiControllerBase
     {
         if (to <= from || (to - from).TotalDays > MaxRangeDays)
         {
-            ModelState.AddModelError(nameof(to), $"Koniec musí byť po začiatku a rozsah môže byť najviac {MaxRangeDays} dní.");
+            ModelState.AddModelError(nameof(to), $"The end must be after the start and the range can be at most {MaxRangeDays} days.");
             return ValidationProblem(ModelState);
         }
 
@@ -71,7 +71,7 @@ public class EventsApiController : ApiControllerBase
     {
         if (dto.Id != 0 && dto.Id != id)
         {
-            return Problem(detail: "Id v adrese a v tele sa nezhodujú.", statusCode: StatusCodes.Status400BadRequest);
+            return Problem(detail: "The id in the URL and in the body do not match.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var userId = User.GetUserId();

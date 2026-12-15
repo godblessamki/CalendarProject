@@ -55,7 +55,7 @@ public class CategoriesController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} created category {CategoryId} ({CategoryName})", User.Identity?.Name, result.Value, model.Name);
-        SetSuccessMessage($"Kategória „{model.Name}“ bola vytvorená.");
+        SetSuccessMessage($"Category “{model.Name}” was created.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -95,7 +95,7 @@ public class CategoriesController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated category {CategoryId}", User.Identity?.Name, id);
-        SetSuccessMessage($"Kategória „{model.Name}“ bola upravená.");
+        SetSuccessMessage($"Category “{model.Name}” was updated.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -120,7 +120,7 @@ public class CategoriesController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted category {CategoryId}", User.Identity?.Name, id);
-        SetSuccessMessage("Kategória bola zmazaná.");
+        SetSuccessMessage("The category was deleted.");
         return RedirectToAction(nameof(Index));
     }
 }

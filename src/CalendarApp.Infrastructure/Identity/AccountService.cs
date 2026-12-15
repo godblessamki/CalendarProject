@@ -41,8 +41,8 @@ public class AccountService : IAccountService
         }
 
         return result.IsNotAllowed
-            ? ServiceResult.Invalid("Prihlásenie tohto účtu nie je povolené.")
-            : ServiceResult.Invalid("Neplatný e-mail alebo heslo.");
+            ? ServiceResult.Invalid("Signing in with this account is not allowed.")
+            : ServiceResult.Invalid("Invalid e-mail or password.");
     }
 
     public Task LogoutAsync() => _signInManager.SignOutAsync();

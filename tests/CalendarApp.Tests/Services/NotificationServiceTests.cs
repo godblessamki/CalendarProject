@@ -13,7 +13,7 @@ public class NotificationServiceTests : ServiceTestBase
     {
         await ArrangeAsync(db => db.Notifications.AddRange(
             new Notification { UserId = AliceId, Message = "Teraz", CreatedAt = Now.AddMinutes(-5) },
-            new Notification { UserId = AliceId, Message = "Neskôr", CreatedAt = Now.AddMinutes(-1), RemindAt = Now.AddHours(1) },
+            new Notification { UserId = AliceId, Message = "Later", CreatedAt = Now.AddMinutes(-1), RemindAt = Now.AddHours(1) },
             new Notification { UserId = BobId, Message = "Cudzia", CreatedAt = Now }));
 
         using var services = CreateServices();

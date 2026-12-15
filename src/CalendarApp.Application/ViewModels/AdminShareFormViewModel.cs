@@ -9,20 +9,20 @@ public class AdminShareFormViewModel
 {
     public int Id { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Vyberte kalendár.")]
-    [Display(Name = "Kalendár")]
+    [Range(1, int.MaxValue, ErrorMessage = "Select a calendar.")]
+    [Display(Name = "Calendar")]
     public int CalendarId { get; set; }
 
-    [Required(ErrorMessage = "E-mail príjemcu je povinný.")]
-    [EmailAddress(ErrorMessage = "Zadajte platnú e-mailovú adresu.")]
-    [Display(Name = "E-mail príjemcu")]
+    [Required(ErrorMessage = "The recipient's e-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter a valid e-mail address.")]
+    [Display(Name = "Recipient's e-mail")]
     public string UserEmail { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(ShareAccessLevel), ErrorMessage = "Neplatná úroveň prístupu.")]
-    [Display(Name = "Úroveň prístupu")]
+    [EnumDataType(typeof(ShareAccessLevel), ErrorMessage = "Invalid access level.")]
+    [Display(Name = "Access level")]
     public ShareAccessLevel AccessLevel { get; set; } = ShareAccessLevel.ReadOnly;
 
-    [Display(Name = "Prijaté")]
+    [Display(Name = "Accepted")]
     public bool IsAccepted { get; set; }
 
     /// <summary>Name of the calendar (shown when editing, where it can't be changed).</summary>

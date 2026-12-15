@@ -62,7 +62,7 @@ public class AdminShareService : IAdminShareService
         var share = await FindAsync(id, cancellationToken);
         if (share is null)
         {
-            return ServiceResult<AdminShareViewModel>.NotFound("Zdieľanie sa nenašlo.");
+            return ServiceResult<AdminShareViewModel>.NotFound("The share was not found.");
         }
 
         var users = await GetUsersAsync([share], cancellationToken);
@@ -74,7 +74,7 @@ public class AdminShareService : IAdminShareService
         var share = await FindAsync(id, cancellationToken);
         if (share is null)
         {
-            return ServiceResult<AdminShareFormViewModel>.NotFound("Zdieľanie sa nenašlo.");
+            return ServiceResult<AdminShareFormViewModel>.NotFound("The share was not found.");
         }
 
         var users = await GetUsersAsync([share], cancellationToken);
@@ -86,23 +86,23 @@ public class AdminShareService : IAdminShareService
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(model.CalendarId, cancellationToken);
         if (calendar is null)
         {
-            return ServiceResult<int>.Invalid("Kalendár neexistuje.", nameof(AdminShareFormViewModel.CalendarId));
+            return ServiceResult<int>.Invalid("The calendar does not exist.", nameof(AdminShareFormViewModel.CalendarId));
         }
 
         var recipientId = await _userService.FindUserIdByEmailAsync(model.UserEmail.Trim(), cancellationToken);
         if (recipientId is null)
         {
-            return ServiceResult<int>.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(AdminShareFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("No user with this e-mail exists.", nameof(AdminShareFormViewModel.UserEmail));
         }
 
         if (recipientId == calendar.OwnerId)
         {
-            return ServiceResult<int>.Invalid("Kalendár nemožno zdieľať s jeho vlastníkom.", nameof(AdminShareFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("A calendar cannot be shared with its owner.", nameof(AdminShareFormViewModel.UserEmail));
         }
 
         if (await _unitOfWork.CalendarShares.GetShareAsync(calendar.Id, recipientId, cancellationToken) is not null)
         {
-            return ServiceResult<int>.Invalid("S týmto používateľom je kalendár už zdieľaný.", nameof(AdminShareFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("The calendar is already shared with this user.", nameof(AdminShareFormViewModel.UserEmail));
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -120,7 +120,7 @@ public class AdminShareService : IAdminShareService
         {
             // Without the notification the recipient would not learn about the pending share.
             await _unitOfWork.Notifications.AddAsync(
-                NotificationFactory.Create(recipientId, NotificationType.CalendarShared, $"S vami bol zdieľaný kalendár „{calendar.Name}“.", now),
+                NotificationFactory.Create(recipientId, NotificationType.CalendarShared, $"A calendar was shared with you: “{calendar.Name}”.", now),
                 cancellationToken);
         }
 
@@ -133,7 +133,7 @@ public class AdminShareService : IAdminShareService
         var share = await _unitOfWork.CalendarShares.GetByIdAsync(model.Id, cancellationToken);
         if (share is null)
         {
-            return ServiceResult.NotFound("Zdieľanie sa nenašlo.");
+            return ServiceResult.NotFound("The share was not found.");
         }
 
         share.AccessLevel = model.AccessLevel;
@@ -149,7 +149,7 @@ public class AdminShareService : IAdminShareService
         var share = await _unitOfWork.CalendarShares.GetByIdAsync(id, cancellationToken);
         if (share is null)
         {
-            return ServiceResult.NotFound("Zdieľanie sa nenašlo.");
+            return ServiceResult.NotFound("The share was not found.");
         }
 
         _unitOfWork.CalendarShares.Delete(share);

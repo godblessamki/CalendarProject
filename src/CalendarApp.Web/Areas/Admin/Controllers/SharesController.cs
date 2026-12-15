@@ -60,7 +60,7 @@ public class SharesController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} created share {ShareId} of calendar {CalendarId} for {UserEmail}", User.Identity?.Name, result.Value, model.CalendarId, model.UserEmail);
-        SetSuccessMessage("Zdieľanie bolo vytvorené.");
+        SetSuccessMessage("The share was created.");
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -100,7 +100,7 @@ public class SharesController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated share {ShareId}", User.Identity?.Name, id);
-        SetSuccessMessage("Zdieľanie bolo upravené.");
+        SetSuccessMessage("The share was updated.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -125,7 +125,7 @@ public class SharesController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted share {ShareId}", User.Identity?.Name, id);
-        SetSuccessMessage("Zdieľanie bolo zmazané.");
+        SetSuccessMessage("The share was deleted.");
         return RedirectToAction(nameof(Index));
     }
 

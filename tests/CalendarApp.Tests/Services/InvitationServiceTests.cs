@@ -15,7 +15,7 @@ public class InvitationServiceTests : ServiceTestBase
     private Task ArrangeEventAsync() => ArrangeAsync(db =>
     {
         db.Calendars.Add(new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId });
-        db.Events.Add(new Event { Id = 7, Title = "Vianočný večierok", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(4) });
+        db.Events.Add(new Event { Id = 7, Title = "Pool Party on Starfish Island", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(4) });
     });
 
     [Fact]
@@ -26,7 +26,7 @@ public class InvitationServiceTests : ServiceTestBase
         using (var services = CreateServices())
         {
             var result = await services.Invitations.InviteAsync(
-                new InviteUserViewModel { EventId = 7, Email = "bob@test.sk", Message = "Príď!" }, AliceId);
+                new InviteUserViewModel { EventId = 7, Email = "bob@test.com", Message = "Come!" }, AliceId);
             Assert.True(result.Succeeded);
         }
 
@@ -34,13 +34,13 @@ public class InvitationServiceTests : ServiceTestBase
         Assert.Equal(BobId, invitation.InvitedUserId);
         Assert.Equal(AliceId, invitation.InvitedByUserId);
         Assert.Equal(InvitationStatus.Pending, invitation.Status);
-        Assert.Equal("Príď!", invitation.Message);
+        Assert.Equal("Come!", invitation.Message);
 
         var notification = await QueryAsync(db => db.Notifications.SingleAsync());
         Assert.Equal(BobId, notification.UserId);
         Assert.Equal(NotificationType.EventInvitation, notification.Type);
         Assert.Equal(7, notification.EventId);
-        Assert.Contains("Vianočný večierok", notification.Message);
+        Assert.Contains("Pool Party on Starfish Island", notification.Message);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class InvitationServiceTests : ServiceTestBase
         await ArrangeEventAsync();
 
         using var services = CreateServices();
-        var model = new InviteUserViewModel { EventId = 7, Email = "bob@test.sk" };
+        var model = new InviteUserViewModel { EventId = 7, Email = "bob@test.com" };
         Assert.True((await services.Invitations.InviteAsync(model, AliceId)).Succeeded);
 
         var second = await services.Invitations.InviteAsync(model, AliceId);
@@ -62,7 +62,7 @@ public class InvitationServiceTests : ServiceTestBase
         await ArrangeEventAsync();
 
         using var services = CreateServices();
-        var result = await services.Invitations.InviteAsync(new InviteUserViewModel { EventId = 7, Email = "carol@test.sk" }, BobId);
+        var result = await services.Invitations.InviteAsync(new InviteUserViewModel { EventId = 7, Email = "carol@test.com" }, BobId);
 
         Assert.Equal(ServiceResultStatus.Forbidden, result.Status);
     }
@@ -86,7 +86,7 @@ public class InvitationServiceTests : ServiceTestBase
         var notification = await QueryAsync(db => db.Notifications.SingleAsync());
         Assert.Equal(AliceId, notification.UserId);
         Assert.Equal(NotificationType.InvitationResponse, notification.Type);
-        Assert.Contains("Bob Kováč prijal(a) pozvánku", notification.Message);
+        Assert.Contains("Bob Kovac accepted the invitation", notification.Message);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class InvitationServiceTests : ServiceTestBase
 
         Assert.True(detail.Succeeded);
         Assert.False(detail.Value!.CanEdit);
-        Assert.Equal("Bob Kováč", Assert.Single(detail.Value.Invitations).InvitedUserName);
+        Assert.Equal("Bob Kovac", Assert.Single(detail.Value.Invitations).InvitedUserName);
         Assert.Equal(ServiceResultStatus.Forbidden, (await services.Events.GetDetailAsync(7, CarolId)).Status);
     }
 }

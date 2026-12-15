@@ -1,9 +1,9 @@
 ﻿<!DOCTYPE html>
-<html lang="sk" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - CalendarApp</title>
+    <title>@ViewData["Title"] - Vice City Calendar</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/vicecity.css" asp-append-version="true" />
@@ -18,7 +18,7 @@
         string ActiveAria(string name) => string.IsNullOrEmpty(area) && string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : string.Empty;
         var bare = ViewData["Bare"] is true;
     }
-    <a class="vc-skip-link" href="#main">Preskočiť na obsah</a>
+    <a class="vc-skip-link" href="#main">Skip to content</a>
     <div class="vc-scenery" aria-hidden="true">
         <img class="vc-palm vc-palm-left" src="~/img/palm-left.svg" alt="" />
         <img class="vc-palm vc-palm-right" src="~/img/palm-right.svg" alt="" />
@@ -26,33 +26,33 @@
     </div>
     <div class="vc-app">
         <header>
-            <nav class="navbar navbar-expand-md vc-navbar sticky-top" aria-label="Hlavná navigácia">
+            <nav class="navbar navbar-expand-md vc-navbar sticky-top" aria-label="Main navigation">
                 <div class="container-fluid">
-                    <a class="navbar-brand vc-brand" asp-area="" asp-controller="Home" asp-action="Index">CalendarApp</a>
+                    <a class="navbar-brand vc-brand" asp-area="" asp-controller="Home" asp-action="Index">Vice City Calendar</a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainMenu"
-                            aria-controls="mainMenu" aria-label="Otvoriť menu">
+                            aria-controls="mainMenu" aria-label="Open menu">
                         <span class="navbar-toggler-icon"></span>
                     </button>
                     <div class="offcanvas offcanvas-end vc-offcanvas" tabindex="-1" id="mainMenu" aria-labelledby="mainMenuLabel">
                         <div class="offcanvas-header">
-                            <span class="vc-brand" id="mainMenuLabel">CalendarApp</span>
-                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Zavrieť menu"></button>
+                            <span class="vc-brand" id="mainMenuLabel">Vice City Calendar</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
                         </div>
                         <div class="offcanvas-body align-items-md-center">
                             <ul class="navbar-nav flex-grow-1">
                                 <li class="nav-item">
-                                    <a class="nav-link@(Active("Home"))" aria-current="@ActiveAria("Home")" asp-area="" asp-controller="Home" asp-action="Index">Domov</a>
+                                    <a class="nav-link@(Active("Home"))" aria-current="@ActiveAria("Home")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                                 </li>
                                 @if (User.Identity?.IsAuthenticated == true)
                                 {
                                     <li class="nav-item">
-                                        <a class="nav-link@(Active("Calendars"))" aria-current="@ActiveAria("Calendars")" asp-area="" asp-controller="Calendars" asp-action="Index">Kalendáre</a>
+                                        <a class="nav-link@(Active("Calendars"))" aria-current="@ActiveAria("Calendars")" asp-area="" asp-controller="Calendars" asp-action="Index">Calendars</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link@(Active("Events"))" aria-current="@ActiveAria("Events")" asp-area="" asp-controller="Events" asp-action="Index">Udalosti</a>
+                                        <a class="nav-link@(Active("Events"))" aria-current="@ActiveAria("Events")" asp-area="" asp-controller="Events" asp-action="Index">Events</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a class="nav-link@(Active("Invitations"))" aria-current="@ActiveAria("Invitations")" asp-area="" asp-controller="Invitations" asp-action="Index">Pozvánky</a>
+                                        <a class="nav-link@(Active("Invitations"))" aria-current="@ActiveAria("Invitations")" asp-area="" asp-controller="Invitations" asp-action="Index">Invitations</a>
                                     </li>
                                 }
                             </ul>
@@ -77,7 +77,7 @@
 
         <footer class="vc-footer">
             <div class="container">
-                &copy; 2026 CalendarApp &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Ochrana súkromia</a>
+                &copy; 2026 Vice City Calendar &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
             </div>
         </footer>
     </div>

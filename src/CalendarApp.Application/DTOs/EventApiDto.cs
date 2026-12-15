@@ -12,14 +12,14 @@ public class EventApiDto
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Názov je povinný.")]
-    [StringLength(200, ErrorMessage = "Názov môže mať maximálne {1} znakov.")]
+    [Required(ErrorMessage = "The name is required.")]
+    [StringLength(200, ErrorMessage = "The name can have at most {1} characters.")]
     public string Title { get; set; } = string.Empty;
 
-    [StringLength(2000, ErrorMessage = "Popis môže mať maximálne {1} znakov.")]
+    [StringLength(2000, ErrorMessage = "The description can have at most {1} characters.")]
     public string? Description { get; set; }
 
-    [StringLength(255, ErrorMessage = "Miesto môže mať maximálne {1} znakov.")]
+    [StringLength(255, ErrorMessage = "The location can have at most {1} characters.")]
     public string? Location { get; set; }
 
     public DateTime StartDate { get; set; }
@@ -29,19 +29,19 @@ public class EventApiDto
 
     public bool IsAllDay { get; set; }
 
-    [EnumDataType(typeof(RecurrenceType), ErrorMessage = "Neplatný typ opakovania.")]
+    [EnumDataType(typeof(RecurrenceType), ErrorMessage = "Invalid recurrence type.")]
     public RecurrenceType Recurrence { get; set; } = RecurrenceType.None;
 
-    [DateAfter(nameof(StartDate), ErrorMessage = "Koniec opakovania musí byť neskôr ako začiatok udalosti.")]
+    [DateAfter(nameof(StartDate), ErrorMessage = "The recurrence end must be after the start of the event.")]
     public DateTime? RecurrenceEndDate { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Vyberte kalendár.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Select a calendar.")]
     public int CalendarId { get; set; }
 
     public int? CategoryId { get; set; }
 
     /// <summary>Request only: minutes before the first occurrence to remind the current user (0–10080), or null for no reminder.</summary>
-    [Range(0, 10080, ErrorMessage = "Pripomienka môže byť najviac týždeň vopred.")]
+    [Range(0, 10080, ErrorMessage = "The reminder can be set at most a week ahead.")]
     public int? ReminderMinutes { get; set; }
 
     /// <summary>Read-only fields of the response.</summary>

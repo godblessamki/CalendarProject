@@ -54,7 +54,7 @@ public class CalendarService : ICalendarService
         var calendar = await _unitOfWork.Calendars.GetCalendarWithDetailsAsync(id, cancellationToken);
         if (calendar is null)
         {
-            return ServiceResult<CalendarDetailViewModel>.NotFound("Kalendár sa nenašiel.");
+            return ServiceResult<CalendarDetailViewModel>.NotFound("The calendar was not found.");
         }
 
         var access = await CalendarAccessResolver.GetAccessAsync(_unitOfWork, calendar, userId, cancellationToken);
@@ -152,7 +152,7 @@ public class CalendarService : ICalendarService
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(id, cancellationToken);
         if (calendar is null)
         {
-            return (null, ServiceResult.NotFound("Kalendár sa nenašiel."));
+            return (null, ServiceResult.NotFound("The calendar was not found."));
         }
 
         var access = await CalendarAccessResolver.GetAccessAsync(_unitOfWork, calendar, userId, cancellationToken);

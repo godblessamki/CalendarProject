@@ -13,7 +13,7 @@ using System.Reflection;
 [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
 public sealed class DateAfterAttribute : ValidationAttribute
 {
-    private const string DefaultErrorMessage = "{0} musí byť neskôr ako {1}.";
+    private const string DefaultErrorMessage = "{0} must be later than {1}.";
 
     public DateAfterAttribute(string comparisonProperty)
         : base(DefaultErrorMessage)

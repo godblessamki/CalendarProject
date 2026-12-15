@@ -36,9 +36,9 @@ public sealed class TestDatabase : IDisposable
     {
         await using var context = CreateContext();
         context.Users.AddRange(
-            NewUser(AliceId, "alice@test.sk", "Alice", "Nováková"),
-            NewUser(BobId, "bob@test.sk", "Bob", "Kováč"),
-            NewUser(CarolId, "carol@test.sk", "Carol", "Horváthová"));
+            NewUser(AliceId, "alice@test.com", "Alice", "Novak"),
+            NewUser(BobId, "bob@test.com", "Bob", "Kovac"),
+            NewUser(CarolId, "carol@test.com", "Carol", "Horvath"));
         await context.SaveChangesAsync();
     }
 
