@@ -1,0 +1,254 @@
+/* =====================================================================
+   CalendarApp theme: "sunset neon" (see design/DESIGN.md)
+   1. Fonts (self-hosted)   2. Tokens   3. Bootstrap mapping
+   4. Base typography       5. Utilities
+   Colors come from the --vc-* tokens only (exception: user data such as
+   Calendar.Color and Category.Color). Scenery, components, the calendar
+   and motion are added in the following sections of this file.
+   ===================================================================== */
+
+/* ---------- 1. Fonts: Anton and Inter (SIL OFL), Yellowtail (Apache 2.0); see wwwroot/fonts ---------- */
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/anton-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/anton-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/inter-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Yellowtail'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/yellowtail-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Yellowtail'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/yellowtail-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---------- 2. Tokens ---------- */
+:root {
+  --vc-sky-top: #6E86B4;
+  --vc-sky-lavender: #9A7DAE;
+  --vc-sky-pink: #C47FB0;
+  --vc-sky-peach: #F4A98A;
+  --vc-palm: #6E3560;
+  --vc-palm-far: #8C5A8E;
+
+  --vc-night: #1A1033;
+  --vc-glass: rgba(26, 16, 51, .72);
+  --vc-glass-border: rgba(255, 255, 255, .12);
+
+  --vc-neon-pink: #FF3EA5;
+  --vc-neon-cyan: #2DE2E6;
+  --vc-neon-orange: #FF8A3D;
+  --vc-neon-yellow: #FFD166;
+
+  --vc-text: #F7F1FF;
+  --vc-text-muted: #C9B8E0;
+
+  /* RGB triplets for rgba() in Bootstrap variables and tints */
+  --vc-neon-pink-rgb: 255, 62, 165;
+  --vc-neon-cyan-rgb: 45, 226, 230;
+  --vc-neon-orange-rgb: 255, 138, 61;
+  --vc-neon-yellow-rgb: 255, 209, 102;
+  --vc-night-rgb: 26, 16, 51;
+  --vc-text-rgb: 247, 241, 255;
+
+  --vc-gradient-primary: linear-gradient(90deg, var(--vc-neon-pink), var(--vc-neon-orange));
+  --vc-glass-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+  --vc-radius: 1rem;
+
+  --vc-font-brand: 'Yellowtail', 'Mr Dafoe', cursive;
+  --vc-font-display: 'Anton', 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --vc-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---------- 3. Bootstrap mapping (Bootstrap 5.3 dark mode, retinted with the tokens) ---------- */
+:root,
+[data-bs-theme="dark"] {
+  --bs-body-font-family: var(--vc-font-body);
+  --bs-body-color: var(--vc-text);
+  --bs-body-color-rgb: var(--vc-text-rgb);
+  --bs-body-bg: var(--vc-night);
+  --bs-body-bg-rgb: var(--vc-night-rgb);
+  --bs-emphasis-color: var(--vc-text);
+  --bs-emphasis-color-rgb: var(--vc-text-rgb);
+  --bs-secondary-color: var(--vc-text-muted);
+  --bs-secondary-bg: rgba(255, 255, 255, .06);
+  --bs-tertiary-color: var(--vc-text-muted);
+  --bs-tertiary-bg: rgba(255, 255, 255, .04);
+  --bs-heading-color: var(--vc-text);
+  --bs-border-color: var(--vc-glass-border);
+  --bs-border-color-translucent: var(--vc-glass-border);
+  --bs-border-radius: .5rem;
+  --bs-border-radius-lg: var(--vc-radius);
+  --bs-border-radius-pill: 50rem;
+
+  --bs-link-color: var(--vc-neon-cyan);
+  --bs-link-color-rgb: var(--vc-neon-cyan-rgb);
+  --bs-link-hover-color: var(--vc-text);
+  --bs-link-hover-color-rgb: var(--vc-text-rgb);
+
+  --bs-primary: var(--vc-neon-pink);
+  --bs-primary-rgb: var(--vc-neon-pink-rgb);
+  --bs-secondary: var(--vc-neon-cyan);
+  --bs-secondary-rgb: var(--vc-neon-cyan-rgb);
+  --bs-success: var(--vc-neon-cyan);
+  --bs-success-rgb: var(--vc-neon-cyan-rgb);
+  --bs-info: var(--vc-neon-cyan);
+  --bs-info-rgb: var(--vc-neon-cyan-rgb);
+  --bs-warning: var(--vc-neon-orange);
+  --bs-warning-rgb: var(--vc-neon-orange-rgb);
+  --bs-danger: var(--vc-neon-pink);
+  --bs-danger-rgb: var(--vc-neon-pink-rgb);
+
+  --bs-primary-text-emphasis: var(--vc-neon-pink);
+  --bs-success-text-emphasis: var(--vc-neon-cyan);
+  --bs-info-text-emphasis: var(--vc-neon-cyan);
+  --bs-warning-text-emphasis: var(--vc-neon-orange);
+  --bs-danger-text-emphasis: var(--vc-neon-pink);
+  --bs-primary-bg-subtle: rgba(var(--vc-neon-pink-rgb), .16);
+  --bs-success-bg-subtle: rgba(var(--vc-neon-cyan-rgb), .14);
+  --bs-info-bg-subtle: rgba(var(--vc-neon-cyan-rgb), .14);
+  --bs-warning-bg-subtle: rgba(var(--vc-neon-orange-rgb), .16);
+  --bs-danger-bg-subtle: rgba(var(--vc-neon-pink-rgb), .16);
+  --bs-primary-border-subtle: rgba(var(--vc-neon-pink-rgb), .45);
+  --bs-success-border-subtle: rgba(var(--vc-neon-cyan-rgb), .45);
+  --bs-info-border-subtle: rgba(var(--vc-neon-cyan-rgb), .45);
+  --bs-warning-border-subtle: rgba(var(--vc-neon-orange-rgb), .45);
+  --bs-danger-border-subtle: rgba(var(--vc-neon-pink-rgb), .45);
+
+  --bs-focus-ring-color: rgba(var(--vc-neon-cyan-rgb), .35);
+  --bs-form-valid-color: var(--vc-neon-cyan);
+  --bs-form-valid-border-color: var(--vc-neon-cyan);
+  --bs-form-invalid-color: var(--vc-neon-pink);
+  --bs-form-invalid-border-color: var(--vc-neon-pink);
+}
+
+/* ---------- 4. Base typography ---------- */
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  font-family: var(--vc-font-body);
+  color: var(--vc-text);
+}
+
+/* Page titles: neon script (only used at 1.5rem and up) */
+h1,
+.h1 {
+  font-family: var(--vc-font-brand);
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1.2;
+  color: var(--vc-neon-pink);
+  text-shadow: 0 0 4px currentColor, 0 0 12px var(--vc-neon-pink), 0 0 24px var(--vc-neon-pink);
+}
+
+/* Section headings: condensed display face */
+h2,
+.h2,
+h3,
+.h3,
+h4,
+.h4,
+.card-title,
+.vc-display {
+  font-family: var(--vc-font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+h2,
+.h2 {
+  font-size: 1.75rem;
+}
+
+h3,
+.h3 {
+  font-size: 1.25rem;
+}
+
+h4,
+.h4 {
+  font-size: 1.1rem;
+}
+
+small,
+.small {
+  font-size: .875rem;
+}
+
+.text-muted,
+.form-text {
+  color: var(--vc-text-muted) !important;
+}
+
+a {
+  text-underline-offset: .2em;
+}
+
+/* Focus is always visible: cyan ring (replaces the template's blue one) */
+:focus-visible {
+  outline: 2px solid var(--vc-neon-cyan);
+  outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.btn:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  outline: none;
+  border-color: var(--vc-neon-cyan);
+  box-shadow: 0 0 0 .2rem rgba(var(--vc-neon-cyan-rgb), .35);
+}
+
+/* ---------- 5. Utilities ---------- */
+.vc-font-brand {
+  font-family: var(--vc-font-brand);
+  font-weight: 400;
+}
+
+.vc-font-display {
+  font-family: var(--vc-font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+/* Glow recipe: only for the brand, page headings, today and hovered primary actions, never body text */
+.vc-glow-pink {
+  color: var(--vc-neon-pink);
+  text-shadow: 0 0 4px currentColor, 0 0 12px var(--vc-neon-pink), 0 0 24px var(--vc-neon-pink);
+}
+
+.vc-glow-cyan {
+  color: var(--vc-neon-cyan);
+  text-shadow: 0 0 4px currentColor, 0 0 12px var(--vc-neon-cyan), 0 0 24px var(--vc-neon-cyan);
+}
+
+.vc-glow-orange {
+  color: var(--vc-neon-orange);
+  text-shadow: 0 0 4px currentColor, 0 0 12px var(--vc-neon-orange), 0 0 24px var(--vc-neon-orange);
+}
+
+.vc-box-glow-pink {
+  box-shadow: 0 0 4px var(--vc-neon-pink), 0 0 12px var(--vc-neon-pink), 0 0 24px rgba(var(--vc-neon-pink-rgb), .6);
+}
+
+.vc-box-glow-cyan {
+  box-shadow: 0 0 4px var(--vc-neon-cyan), 0 0 12px var(--vc-neon-cyan), 0 0 24px rgba(var(--vc-neon-cyan-rgb), .6);
+}
+
+.vc-gradient-primary {
+  background-image: var(--vc-gradient-primary);
+}
+
+.vc-glass {
+  background: var(--vc-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--vc-glass-border);
+  border-radius: var(--vc-radius);
+  box-shadow: var(--vc-glass-shadow);
+}
