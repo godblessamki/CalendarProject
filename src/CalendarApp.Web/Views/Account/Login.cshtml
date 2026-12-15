@@ -1,16 +1,18 @@
 @model LoginViewModel
 @{
   ViewData["Title"] = "Prihlásenie";
+  ViewData["Bare"] = true;
 }
 
-<div class="row justify-content-center mt-4">
+<p class="vc-hero-brand text-center" aria-hidden="true">CalendarApp</p>
+<div class="row justify-content-center">
   <div class="col-md-5 col-lg-4">
-    <div class="card shadow-sm border-0">
+    <div class="card vc-auth-card">
       <div class="card-body p-4">
         <h2 class="card-title text-center mb-4">Prihlásenie</h2>
 
         <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-          <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+          <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
           <div class="mb-3">
             <label asp-for="Email" class="form-label"></label>

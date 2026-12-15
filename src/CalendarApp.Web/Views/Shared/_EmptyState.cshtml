@@ -1,0 +1,12 @@
+@* Empty state: small sunset illustration, short text, one call to action. Model: (title, text, action label, url) - action is optional. *@
+@model (string Title, string Text, string? ActionText, string? ActionUrl)
+
+<div class="vc-empty text-center py-4">
+    <img src="~/img/empty-sunset.svg" alt="" width="160" height="110" aria-hidden="true" />
+    <h2 class="h3 mt-3">@Model.Title</h2>
+    <p class="text-muted mx-auto vc-empty-text">@Model.Text</p>
+    @if (!string.IsNullOrEmpty(Model.ActionText) && !string.IsNullOrEmpty(Model.ActionUrl))
+    {
+        <a class="btn btn-primary" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>
