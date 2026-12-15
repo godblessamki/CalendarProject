@@ -415,8 +415,8 @@ body::before {
   }
 }
 
-.vc-navbar .navbar-toggler-icon {
-  filter: invert(1) brightness(1.3);
+.vc-navbar {
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23F7F1FF' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
 .vc-offcanvas {
@@ -873,4 +873,264 @@ body::before {
   border-color: var(--vc-neon-pink);
   box-shadow: 0 0 14px rgba(var(--vc-neon-pink-rgb), .35);
   transform: translateY(-1px);
+}
+
+/* ---------- 14. Calendar: header, month grid, chips, agenda ---------- */
+.btn-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vc-cal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.vc-cal-nav {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.vc-cal-title {
+  font-family: var(--vc-font-display);
+  font-size: clamp(1.6rem, 5vw, 2.5rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 0;
+  min-width: 7ch;
+  text-align: center;
+  color: var(--vc-text);
+  text-shadow: 0 0 4px currentColor, 0 0 12px var(--vc-neon-pink), 0 0 24px var(--vc-neon-pink);
+}
+
+.vc-cal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.vc-weekdays,
+.vc-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.vc-weekday {
+  font-family: var(--vc-font-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .875rem;
+  color: var(--vc-neon-cyan);
+  text-align: center;
+  padding: .35rem 0;
+}
+
+.vc-day {
+  position: relative;
+  min-height: 7rem;
+  padding: .3rem .35rem .4rem;
+  border: 1px solid var(--vc-glass-border);
+  margin: 0 -1px -1px 0;
+  background: rgba(var(--vc-night-rgb), .35);
+  display: flex;
+  flex-direction: column;
+}
+
+.vc-day.is-weekend {
+  background-image: linear-gradient(rgba(244, 169, 138, .08), rgba(244, 169, 138, .08));
+}
+
+.vc-day.is-outside {
+  color: var(--vc-text-muted);
+}
+
+.vc-day.is-outside > .vc-day-number,
+.vc-day.is-outside .vc-day-events {
+  opacity: .5;
+}
+
+/* Click on the empty part of a cell: create an event for that day */
+.vc-day-add {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.vc-day-add:hover {
+  background: rgba(var(--vc-neon-cyan-rgb), .06);
+}
+
+.vc-day-number {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  font-family: var(--vc-font-display);
+  font-size: 1rem;
+  line-height: 1.6rem;
+  min-width: 1.6rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.vc-day.is-today {
+  z-index: 2;
+  border-color: var(--vc-neon-cyan);
+  box-shadow: 0 0 4px var(--vc-neon-cyan), 0 0 14px rgba(var(--vc-neon-cyan-rgb), .55);
+  animation: vc-pulse 3s ease-in-out infinite;
+}
+
+.vc-day.is-today .vc-day-number {
+  background: var(--vc-neon-cyan);
+  color: var(--vc-night);
+  border-radius: 50%;
+}
+
+@keyframes vc-pulse {
+  0%, 100% { box-shadow: 0 0 3px var(--vc-neon-cyan), 0 0 10px rgba(var(--vc-neon-cyan-rgb), .4); }
+  50% { box-shadow: 0 0 5px var(--vc-neon-cyan), 0 0 20px rgba(var(--vc-neon-cyan-rgb), .7); }
+}
+
+.vc-day-events {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.vc-day-events > * {
+  pointer-events: auto;
+}
+
+/* Chips: category color, computed text color, 3px bar in the calendar color */
+.vc-chip {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  min-width: 0;
+  padding: .1rem .4rem .1rem .35rem;
+  border-radius: .35rem;
+  border-left: 3px solid var(--chip-bar, var(--vc-neon-cyan));
+  background: var(--chip-bg, var(--vc-neon-cyan));
+  color: var(--chip-fg, var(--vc-night));
+  font-size: .78rem;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.vc-chip:hover,
+.vc-chip:focus-visible {
+  color: var(--chip-fg, var(--vc-night));
+  filter: brightness(1.12);
+}
+
+.vc-chip .bi {
+  flex: none;
+}
+
+.vc-chip-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.vc-chip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+/* Max 3 chips per cell from lg, 2 from md; the rest sits behind the "+N" button */
+.vc-slot-hidden { display: none; }
+.vc-slot-lg { display: none; }
+.vc-more-md { display: inline; }
+.vc-more-lg { display: none; }
+.vc-more-md-only { display: block; }
+
+@media (min-width: 992px) {
+  .vc-slot-lg { display: block; }
+  .vc-more-md { display: none; }
+  .vc-more-lg { display: inline; }
+  .vc-more-md-only { display: none; }
+}
+
+.vc-more {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 0 .25rem;
+  font-size: .78rem;
+  color: var(--vc-neon-cyan);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.vc-more:hover {
+  color: var(--vc-text);
+}
+
+/* "+N" popover and agenda reuse the chips */
+.popover.vc-popover {
+  --bs-popover-bg: var(--vc-night);
+  --bs-popover-border-color: var(--vc-glass-border);
+  --bs-popover-header-bg: rgba(255, 255, 255, .06);
+  --bs-popover-header-color: var(--vc-text);
+  --bs-popover-body-color: var(--vc-text);
+  --bs-popover-arrow-border: var(--vc-glass-border);
+  --bs-popover-max-width: 20rem;
+}
+
+.popover.vc-popover .popover-header {
+  font-family: var(--vc-font-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.popover.vc-popover .popover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vc-agenda-day {
+  margin-bottom: 1rem;
+}
+
+.vc-agenda-heading {
+  font-family: var(--vc-font-display);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .4rem;
+  color: var(--vc-text-muted);
+}
+
+.vc-agenda-day.is-today .vc-agenda-heading {
+  color: var(--vc-neon-cyan);
+  text-shadow: 0 0 4px currentColor, 0 0 12px var(--vc-neon-cyan);
+}
+
+.vc-agenda-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vc-agenda .vc-chip {
+  padding: .45rem .6rem;
+  font-size: .95rem;
+  border-radius: .5rem;
 }

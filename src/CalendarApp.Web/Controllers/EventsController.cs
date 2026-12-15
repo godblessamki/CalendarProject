@@ -31,16 +31,17 @@ public class EventsController : AppControllerBase
         var m = month is >= 1 and <= 12 ? month.Value : today.Month;
 
         var userId = User.GetUserId();
-        var from = new DateTime(y, m, 1);
+        var (gridStart, gridEnd) = MonthGridViewModel.RangeFor(y, m);
         var calendarIds = calendarId is int id ? new[] { id } : null;
 
         var model = new EventListViewModel
         {
             Year = y,
             Month = m,
+            Today = today.Date,
             CalendarId = calendarId,
             Calendars = await _calendarService.GetCalendarsForUserAsync(userId, cancellationToken),
-            Occurrences = await _eventService.GetOccurrencesAsync(userId, from, from.AddMonths(1).AddTicks(-1), calendarIds, cancellationToken)
+            GridOccurrences = await _eventService.GetOccurrencesAsync(userId, gridStart, gridEnd, calendarIds, cancellationToken)
         };
         return View(model);
     }
