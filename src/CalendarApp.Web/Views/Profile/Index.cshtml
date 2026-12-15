@@ -1,10 +1,10 @@
 @model UserProfileViewModel
 @{
-    ViewData["Title"] = "Profil";
+    ViewData["Title"] = "Profile";
     var fullName = string.IsNullOrWhiteSpace(Model.FullName) ? Model.Email : Model.FullName;
 }
 
-<h1 class="mb-4">Profil</h1>
+<h1 class="mb-4">Profile</h1>
 
 <div class="row g-4">
     <div class="col-12 col-md-5 col-lg-4">

@@ -33,7 +33,7 @@
         @Model.Recurrence.ToLabel()
         @if (Model.IsRecurring && Model.RecurrenceEndDate is DateTime recurrenceEnd)
         {
-            <span class="text-muted">do @recurrenceEnd.ToString("MMM d, yyyy")</span>
+            <span class="text-muted">until @recurrenceEnd.ToString("MMM d, yyyy")</span>
         }
     </dd>
     <dt class="col-sm-3">Category</dt>

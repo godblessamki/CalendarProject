@@ -18,7 +18,7 @@
         <label asp-for="CalendarId" class="form-label"></label>
         <select asp-for="CalendarId" class="form-select"
                 asp-items="@(new SelectList(Model.AvailableCalendars, "Id", "Name", Model.CalendarId))">
-            <option value="0">– vyberte –</option>
+            <option value="0">– select –</option>
         </select>
         <span asp-validation-for="CalendarId" class="invalid-feedback d-block"></span>
     </div>

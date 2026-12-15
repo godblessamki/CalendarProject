@@ -66,14 +66,14 @@ else
                             <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">@ev.Title</a>
                             @if (ev.IsRecurring)
                             {
-                                <span class="badge text-bg-light border">opakuje sa</span>
+                                <span class="badge text-bg-light border">repeats</span>
                             }
                         </td>
                         <td>@(ev.IsAllDay ? ev.StartDate.ToString("MMM d, yyyy") : ev.StartDate.ToString("MMM d, yyyy HH:mm"))</td>
                         <td>@(ev.IsAllDay ? ev.EndDate.AddDays(-1).ToString("MMM d, yyyy") : ev.EndDate.ToString("MMM d, yyyy HH:mm"))</td>
                         <td>@(ev.CategoryName ?? "–")</td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">Detail</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">Details</a>
                             @if (ev.CanEdit)
                             {
                                 <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@ev.Id">Edit</a>
@@ -104,7 +104,7 @@ else
                     <tr>
                         <th scope="col">User</th>
                         <th scope="col">Access</th>
-                        <th scope="col">Stav</th>
+                        <th scope="col">Status</th>
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>

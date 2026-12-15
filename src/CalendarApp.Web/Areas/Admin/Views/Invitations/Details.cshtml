@@ -7,7 +7,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
         <li class="breadcrumb-item"><a asp-action="Index">Invitations</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Detail</li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
     </ol>
 </nav>
 
@@ -18,9 +18,9 @@
     <dd class="col-sm-9"><a asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">@Model.EventTitle</a> <span class="text-muted small">@Model.EventStart.ToString("MMM d, yyyy HH:mm")</span></dd>
     <dt class="col-sm-3">Invitee</dt>
     <dd class="col-sm-9">@Model.InvitedUserName <span class="text-muted small">@Model.InvitedUserEmail</span></dd>
-    <dt class="col-sm-3">Pozval</dt>
+    <dt class="col-sm-3">Invited by</dt>
     <dd class="col-sm-9">@Model.InvitedByName</dd>
-    <dt class="col-sm-3">Stav</dt>
+    <dt class="col-sm-3">Status</dt>
     <dd class="col-sm-9">@Model.Status.ToLabel()</dd>
     <dt class="col-sm-3">Sent</dt>
     <dd class="col-sm-9">@Model.SentAt.ToLocalTime().ToString("MMM d, yyyy HH:mm")</dd>

@@ -7,7 +7,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
         <li class="breadcrumb-item"><a asp-action="Index">Users</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Detail</li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
     </ol>
 </nav>
 
@@ -34,7 +34,7 @@
 <p>
     <a asp-controller="Calendars" asp-action="Index" asp-route-userId="@Model.Id">User's calendars</a> ·
     <a asp-controller="Notifications" asp-action="Index" asp-route-userId="@Model.Id">Notifications</a> ·
-    <a asp-controller="Shares" asp-action="Index" asp-route-userId="@Model.Id">His shares</a> ·
+    <a asp-controller="Shares" asp-action="Index" asp-route-userId="@Model.Id">Shares with this user</a> ·
     <a asp-controller="Invitations" asp-action="Index" asp-route-userId="@Model.Id">Invitations</a>
 </p>
 

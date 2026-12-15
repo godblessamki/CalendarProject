@@ -11,7 +11,7 @@ public class LoginViewModel
 
   [Required(ErrorMessage = "The password is required.")]
   [DataType(DataType.Password)]
-  [Display(Name = "Heslo")]
+  [Display(Name = "Password")]
   public string Password { get; set; } = string.Empty;
 
   [Display(Name = "Remember me")]

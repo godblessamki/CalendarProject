@@ -7,7 +7,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
         <li class="breadcrumb-item"><a asp-action="Index">Shares</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Detail</li>
+        <li class="breadcrumb-item active" aria-current="page">Details</li>
     </ol>
 </nav>
 
@@ -24,7 +24,7 @@
     <dd class="col-sm-9">@Model.AccessLevel.ToLabel()</dd>
     <dt class="col-sm-3">Shared</dt>
     <dd class="col-sm-9">@Model.SharedAt.ToLocalTime().ToString("MMM d, yyyy HH:mm")</dd>
-    <dt class="col-sm-3">Stav</dt>
+    <dt class="col-sm-3">Status</dt>
     <dd class="col-sm-9">@(Model.IsAccepted ? "Accepted" : "Awaiting acceptance")</dd>
 </dl>
 

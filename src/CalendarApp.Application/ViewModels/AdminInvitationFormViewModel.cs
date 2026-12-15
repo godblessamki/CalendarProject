@@ -19,7 +19,7 @@ public class AdminInvitationFormViewModel
     public string UserEmail { get; set; } = string.Empty;
 
     [EnumDataType(typeof(InvitationStatus), ErrorMessage = "Invalid invitation status.")]
-    [Display(Name = "Stav")]
+    [Display(Name = "Status")]
     public InvitationStatus Status { get; set; } = InvitationStatus.Pending;
 
     [StringLength(500, ErrorMessage = "The message can have at most {1} characters.")]
