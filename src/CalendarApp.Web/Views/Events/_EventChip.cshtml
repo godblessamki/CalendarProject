@@ -1,0 +1,26 @@
+@* One event as a chip. Model: (occurrence, the day the chip is shown on). Background = category color (fallback calendar color), text color computed from it. *@
+@using CalendarApp.Application.Common
+@model (EventOccurrenceViewModel Occurrence, DateTime Day)
+@{
+    var o = Model.Occurrence;
+    var background = o.CategoryColor ?? o.CalendarColor;
+    var showTime = !o.IsAllDay && o.Start.Date == Model.Day;
+    var time = showTime ? o.Start.ToString("HH:mm") : null;
+    var label = (time is null ? string.Empty : time + " ") + o.Title + " (" + o.CalendarName + ")";
+}
+<a class="vc-chip" asp-controller="Events" asp-action="Details" asp-route-id="@o.EventId" title="@label"
+   style="--chip-bg: @background; --chip-fg: @ColorContrast.TextColorFor(background); --chip-bar: @o.CalendarColor">
+    @if (!string.IsNullOrEmpty(o.CategoryIcon))
+    {
+        <i class="bi @o.CategoryIcon" aria-hidden="true"></i>
+    }
+    @if (time is not null)
+    {
+        <span class="vc-chip-time">@time</span>
+    }
+    <span class="vc-chip-title">@o.Title</span>
+    @if (o.IsRecurring)
+    {
+        <i class="bi bi-arrow-repeat ms-auto" aria-hidden="true"></i><span class="visually-hidden">(opakuje sa)</span>
+    }
+</a>

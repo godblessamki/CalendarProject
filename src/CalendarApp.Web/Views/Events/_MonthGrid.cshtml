@@ -1,0 +1,74 @@
+@* Month grid (md and up) and the agenda list (below md). Model: EventListViewModel. *@
+@using System.Globalization
+@model EventListViewModel
+@{
+    var culture = new CultureInfo("sk-SK");
+    var weekdays = new[] { "Po", "Ut", "St", "Št", "Pi", "So", "Ne" };
+    var grid = Model.Grid;
+}
+
+<div class="vc-month d-none d-md-block" role="grid" aria-label="@Model.MonthStart.ToString("MMMM yyyy", culture)">
+    <div class="vc-weekdays" role="row">
+        @foreach (var weekday in weekdays)
+        {
+            <div role="columnheader" class="vc-weekday">@weekday</div>
+        }
+    </div>
+    @foreach (var week in grid.Weeks)
+    {
+        <div class="vc-week" role="row">
+            @foreach (var day in week)
+            {
+                var more = day.Events.Count - 3;
+                var classes = "vc-day" + (day.IsToday ? " is-today" : "") + (day.IsWeekend ? " is-weekend" : "") + (day.IsCurrentMonth ? "" : " is-outside");
+                <div class="@classes" role="gridcell" @(day.IsToday ? "aria-current=date" : "")>
+                    <a class="vc-day-add" asp-action="Create" asp-route-calendarId="@Model.CalendarId" asp-route-start="@day.Date.AddHours(9).ToString("yyyy-MM-ddTHH:mm")"
+                       aria-label="Pridať udalosť @day.Date.ToString("d. MMMM", culture)"></a>
+                    <span class="vc-day-number">@day.Date.Day</span>
+                    <div class="vc-day-events">
+                        @for (var i = 0; i < day.Events.Count; i++)
+                        {
+                            <div class="vc-slot vc-slot-@(i < 2 ? "always" : i == 2 ? "lg" : "hidden")">
+                                <partial name="_EventChip" model="(day.Events[i], day.Date)" />
+                            </div>
+                        }
+                        @if (day.Events.Count > 2)
+                        {
+                            <button type="button" class="vc-more @(day.Events.Count > 3 ? "" : "vc-more-md-only")" data-vc-more
+                                    aria-label="Zobraziť všetky udalosti dňa @day.Date.ToString("d. MMMM", culture)">
+                                <span class="vc-more-lg">+@(Math.Max(more, 0)) ďalšie</span><span class="vc-more-md">+@(day.Events.Count - 2) ďalšie</span>
+                            </button>
+                            <div class="vc-day-all d-none" data-vc-title="@day.Date.ToString("dddd d. MMMM", culture)">
+                                @foreach (var occurrence in day.Events)
+                                {
+                                    <partial name="_EventChip" model="(occurrence, day.Date)" />
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@* Below md: agenda grouped by day *@
+<div class="vc-agenda d-md-none">
+    @{ var agendaDays = grid.Days.Where(d => d.IsCurrentMonth && d.Events.Count > 0).ToList(); }
+    @if (agendaDays.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("V tomto mesiaci nič nie je", "Pridaj prvú udalosť alebo prepni na iný mesiac.", "Nová udalosť", Url.Action("Create", "Events", new { calendarId = Model.CalendarId }))" />
+    }
+    @foreach (var day in agendaDays)
+    {
+        <section class="vc-agenda-day @(day.IsToday ? "is-today" : "")">
+            <h2 class="vc-agenda-heading">@day.Date.ToString("dddd d. MMMM", culture)</h2>
+            <div class="vc-agenda-events">
+                @foreach (var occurrence in day.Events)
+                {
+                    <partial name="_EventChip" model="(occurrence, day.Date)" />
+                }
+            </div>
+        </section>
+    }
+</div>
