@@ -9,6 +9,18 @@ using CalendarApp.Domain.Interfaces;
 /// <summary>Business rules of an event form shared by the user-facing and the Admin Area event services.</summary>
 internal static class EventRules
 {
+    /// <summary>The default start of a new event: the next full hour.</summary>
+    public static DateTime NextFullHour(DateTime now) => new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0).AddHours(1);
+
+    /// <summary>Keeps the chosen calendar when it is offered, otherwise picks the first offered one (0 when none).</summary>
+    public static void SelectAvailableCalendar(EventCreateViewModel model)
+    {
+        if (model.CalendarId == 0 || model.AvailableCalendars.All(c => c.Id != model.CalendarId))
+        {
+            model.CalendarId = model.AvailableCalendars.FirstOrDefault()?.Id ?? 0;
+        }
+    }
+
     /// <summary>Checks dates, category and calendar; also returns the calendar (null when it does not exist).</summary>
     public static async Task<(List<ServiceError> Errors, Calendar? Calendar)> ValidateAsync(IUnitOfWork unitOfWork, EventCreateViewModel model, CancellationToken cancellationToken)
     {

@@ -108,11 +108,11 @@ public class CalendarShareService : ICalendarShareService
             IsAccepted = false
         };
 
-        var sharer = (await _userService.GetUserSummariesAsync([userId], cancellationToken)).GetValueOrDefault(userId);
+        var sharerName = await _userService.GetNameForMessageAsync(userId, cancellationToken);
         var notification = NotificationFactory.Create(
             recipientId,
             NotificationType.CalendarShared,
-            $"{sharer?.FullName ?? "A user"} shared the calendar “{calendar.Name}”.",
+            $"{sharerName} shared the calendar “{calendar.Name}”.",
             now);
 
         // Share and notification are committed together by one SaveChangesAsync (Unit of Work).

@@ -1,5 +1,6 @@
 namespace CalendarApp.Infrastructure;
 
+using CalendarApp.Application.Common;
 using CalendarApp.Application.Services.Interfaces;
 using CalendarApp.Domain.Interfaces;
 using CalendarApp.Infrastructure.Authentication;
@@ -8,7 +9,6 @@ using CalendarApp.Infrastructure.Identity;
 using CalendarApp.Infrastructure.Repositories;
 using CalendarApp.Infrastructure.Storage;
 using CalendarApp.Infrastructure.UnitOfWork;
-using CalendarApp.Application.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

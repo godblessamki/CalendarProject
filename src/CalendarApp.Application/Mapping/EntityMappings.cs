@@ -4,6 +4,7 @@ using CalendarApp.Application.Common;
 using CalendarApp.Application.DTOs;
 using CalendarApp.Application.ViewModels;
 using CalendarApp.Domain.Entities;
+using CalendarApp.Domain.Enums;
 
 /// <summary>Entity ↔ ViewModel mapping (hand-written, no mapping library).</summary>
 internal static class EntityMappings
@@ -27,6 +28,37 @@ internal static class EntityMappings
         Access = access
     };
 
+    /// <summary>Needs <c>Events</c> loaded; <paramref name="shares"/> are the shares the viewer may see.</summary>
+    public static CalendarDetailViewModel ToDetailViewModel(
+        this Calendar calendar,
+        CalendarAccess access,
+        IReadOnlyDictionary<int, Category> categories,
+        IEnumerable<CalendarShare> shares,
+        IReadOnlyDictionary<string, UserSummaryDto> users)
+    {
+        var canEdit = access >= CalendarAccess.Write;
+        return new CalendarDetailViewModel
+        {
+            Id = calendar.Id,
+            Name = calendar.Name,
+            Description = calendar.Description,
+            Color = calendar.Color,
+            OwnerId = calendar.OwnerId,
+            OwnerName = NameOf(users, calendar.OwnerId),
+            CreatedAt = calendar.CreatedAt,
+            UpdatedAt = calendar.UpdatedAt,
+            Access = access,
+            Events = calendar.Events
+                .OrderBy(e => e.StartDate)
+                .Select(e => e.ToViewModel(calendar, e.CategoryId is int categoryId ? categories.GetValueOrDefault(categoryId) : null, canEdit))
+                .ToList(),
+            Shares = shares
+                .OrderBy(s => s.SharedAt)
+                .Select(s => s.ToViewModel(calendar, users))
+                .ToList()
+        };
+    }
+
     public static CalendarFormViewModel ToFormViewModel(this Calendar calendar) => new()
     {
         Id = calendar.Id,
@@ -38,7 +70,7 @@ internal static class EntityMappings
     public static void ApplyTo(this CalendarFormViewModel model, Calendar calendar)
     {
         calendar.Name = model.Name.Trim();
-        calendar.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
+        calendar.Description = TextFormat.TrimToNull(model.Description);
         calendar.Color = model.Color;
     }
 
@@ -85,13 +117,13 @@ internal static class EntityMappings
     public static void ApplyTo(this EventCreateViewModel model, Event ev)
     {
         ev.Title = model.Title.Trim();
-        ev.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
-        ev.Location = string.IsNullOrWhiteSpace(model.Location) ? null : model.Location.Trim();
+        ev.Description = TextFormat.TrimToNull(model.Description);
+        ev.Location = TextFormat.TrimToNull(model.Location);
         ev.StartDate = model.StartDate;
         ev.EndDate = model.EndDate;
         ev.IsAllDay = model.IsAllDay;
         ev.Recurrence = model.Recurrence;
-        ev.RecurrenceEndDate = model.Recurrence == Domain.Enums.RecurrenceType.None ? null : model.RecurrenceEndDate;
+        ev.RecurrenceEndDate = model.Recurrence == RecurrenceType.None ? null : model.RecurrenceEndDate;
         ev.CalendarId = model.CalendarId;
         ev.CategoryId = model.CategoryId;
     }
@@ -104,7 +136,7 @@ internal static class EntityMappings
         Start = start,
         End = end,
         IsAllDay = ev.IsAllDay,
-        IsRecurring = ev.Recurrence != Domain.Enums.RecurrenceType.None,
+        IsRecurring = ev.Recurrence != RecurrenceType.None,
         CalendarId = ev.CalendarId,
         CalendarName = ev.Calendar.Name,
         CalendarColor = ev.Calendar.Color,
@@ -127,7 +159,7 @@ internal static class EntityMappings
     {
         category.Name = model.Name.Trim();
         category.Color = model.Color;
-        category.Icon = string.IsNullOrWhiteSpace(model.Icon) ? null : model.Icon.Trim();
+        category.Icon = TextFormat.TrimToNull(model.Icon);
     }
 
     public static LookupItemDto ToLookup(this Category category) => new(category.Id, category.Name, category.Color);

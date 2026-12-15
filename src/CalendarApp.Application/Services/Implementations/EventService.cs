@@ -1,6 +1,5 @@
 namespace CalendarApp.Application.Services.Implementations;
 
-using System.Globalization;
 using CalendarApp.Application.Common;
 using CalendarApp.Application.Mapping;
 using CalendarApp.Application.Services.Interfaces;
@@ -11,8 +10,6 @@ using CalendarApp.Domain.Interfaces;
 
 public class EventService : IEventService
 {
-    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
-
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
     private readonly TimeProvider _timeProvider;
@@ -54,7 +51,7 @@ public class EventService : IEventService
     public async Task<EventCreateViewModel> GetCreateModelAsync(string userId, int? calendarId = null, DateTime? start = null, CancellationToken cancellationToken = default)
     {
         var now = _timeProvider.GetLocalNow().DateTime;
-        var defaultStart = start ?? new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0).AddHours(1);
+        var defaultStart = start ?? EventRules.NextFullHour(now);
 
         var model = new EventCreateViewModel
         {
@@ -64,11 +61,7 @@ public class EventService : IEventService
         };
         await PopulateLookupsAsync(model, userId, cancellationToken);
 
-        if (model.CalendarId == 0 || model.AvailableCalendars.All(c => c.Id != model.CalendarId))
-        {
-            model.CalendarId = model.AvailableCalendars.FirstOrDefault()?.Id ?? 0;
-        }
-
+        EventRules.SelectAvailableCalendar(model);
         return model;
     }
 
@@ -246,7 +239,7 @@ public class EventService : IEventService
         var reminder = NotificationFactory.Create(
             userId,
             NotificationType.EventReminder,
-            $"Reminder: {ev.Title} starts {ev.StartDate.ToString("MMM d, yyyy HH:mm", English)}.",
+            $"Reminder: {ev.Title} starts {TextFormat.EventDateTime(ev.StartDate)}.",
             nowUtc);
         reminder.RemindAt = Max(startUtc - TimeSpan.FromMinutes(minutes.Value), nowUtc);
         reminder.Event = ev;

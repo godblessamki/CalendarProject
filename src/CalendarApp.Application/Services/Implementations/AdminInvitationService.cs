@@ -1,6 +1,5 @@
 namespace CalendarApp.Application.Services.Implementations;
 
-using System.Globalization;
 using System.Linq.Expressions;
 using CalendarApp.Application.Common;
 using CalendarApp.Application.DTOs;
@@ -13,7 +12,6 @@ using CalendarApp.Domain.Interfaces;
 
 public class AdminInvitationService : IAdminInvitationService
 {
-    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
     private static readonly IReadOnlyList<Expression<Func<Invitation, object>>> Includes = [i => i.Event];
 
     private readonly IUnitOfWork _unitOfWork;
@@ -56,7 +54,7 @@ public class AdminInvitationService : IAdminInvitationService
         var page = await _unitOfWork.Events.GetPagedAsync(
             null, q => q.OrderByDescending(e => e.StartDate).ThenBy(e => e.Id), 1, 500, [e => e.Calendar], cancellationToken);
         return page.Items
-            .Select(e => new LookupItemDto(e.Id, $"{e.Title} ({e.Calendar.Name}, {e.StartDate.ToString("MMM d, yyyy", English)})"))
+            .Select(e => new LookupItemDto(e.Id, $"{e.Title} ({e.Calendar.Name}, {e.StartDate.ToString("MMM d, yyyy", TextFormat.English)})"))
             .ToList();
     }
 
@@ -115,7 +113,7 @@ public class AdminInvitationService : IAdminInvitationService
             EventId = ev.Id,
             InvitedUserId = inviteeId,
             InvitedByUserId = inviterId,
-            Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim(),
+            Message = TextFormat.TrimToNull(model.Message),
             Status = model.Status,
             SentAt = now,
             RespondedAt = model.Status == InvitationStatus.Pending ? null : now
@@ -128,7 +126,7 @@ public class AdminInvitationService : IAdminInvitationService
                 NotificationFactory.Create(
                     inviteeId,
                     NotificationType.EventInvitation,
-                    $"You were invited to the event “{ev.Title}” ({ev.StartDate.ToString("MMM d, yyyy HH:mm", English)}).",
+                    $"You were invited to the event “{ev.Title}” ({TextFormat.EventDateTime(ev.StartDate)}).",
                     now,
                     ev.Id),
                 cancellationToken);
@@ -152,7 +150,7 @@ public class AdminInvitationService : IAdminInvitationService
             invitation.RespondedAt = model.Status == InvitationStatus.Pending ? null : _timeProvider.GetUtcNow().UtcDateTime;
         }
 
-        invitation.Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim();
+        invitation.Message = TextFormat.TrimToNull(model.Message);
 
         _unitOfWork.Invitations.Update(invitation);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

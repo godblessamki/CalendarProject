@@ -53,23 +53,9 @@ public class AdminCalendarService : IAdminCalendarService
         var users = await _userService.GetUserSummariesAsync(
             calendar.Shares.Select(s => s.SharedWithUserId).Append(calendar.OwnerId), cancellationToken);
 
-        return ServiceResult<CalendarDetailViewModel>.Success(new CalendarDetailViewModel
-        {
-            Id = calendar.Id,
-            Name = calendar.Name,
-            Description = calendar.Description,
-            Color = calendar.Color,
-            OwnerId = calendar.OwnerId,
-            OwnerName = users.TryGetValue(calendar.OwnerId, out var owner) ? owner.FullName : string.Empty,
-            CreatedAt = calendar.CreatedAt,
-            UpdatedAt = calendar.UpdatedAt,
-            Access = CalendarAccess.Owner,
-            Events = calendar.Events
-                .OrderBy(e => e.StartDate)
-                .Select(e => e.ToViewModel(calendar, e.CategoryId is int categoryId ? categories.GetValueOrDefault(categoryId) : null, canEdit: true))
-                .ToList(),
-            Shares = calendar.Shares.OrderBy(s => s.SharedAt).Select(s => s.ToViewModel(calendar, users)).ToList()
-        });
+        // The Admin Area sees and edits everything, like the owner.
+        return ServiceResult<CalendarDetailViewModel>.Success(
+            calendar.ToDetailViewModel(CalendarAccess.Owner, categories, calendar.Shares, users));
     }
 
     public async Task<ServiceResult<AdminCalendarFormViewModel>> GetForEditAsync(int id, CancellationToken cancellationToken = default)

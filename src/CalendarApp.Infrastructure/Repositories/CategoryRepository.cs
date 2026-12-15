@@ -1,7 +1,5 @@
 namespace CalendarApp.Infrastructure.Repositories;
 
-using System.Threading;
-using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
 using CalendarApp.Domain.Interfaces;
 using CalendarApp.Infrastructure.Data;
