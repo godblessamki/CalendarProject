@@ -1,12 +1,10 @@
 @model NotificationBellViewModel
 
 <div class="dropdown">
-    <button class="nav-link btn btn-link text-dark border-0 position-relative" type="button" id="notification-bell"
+    <button class="vc-bell nav-link btn btn-link border-0 position-relative" type="button" id="notification-bell"
             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
             aria-label="Notifikácie@(Model.UnreadCount > 0 ? $" ({Model.UnreadCount} neprečítaných)" : "")">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901"/>
-        </svg>
+        <i class="bi bi-bell fs-5" aria-hidden="true"></i>
         @if (Model.UnreadCount > 0)
         {
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="margin-left: -0.5rem; margin-top: 0.5rem">
@@ -14,7 +12,7 @@
             </span>
         }
     </button>
-    <div class="dropdown-menu dropdown-menu-end p-0" style="min-width: 20rem; max-width: 90vw" aria-labelledby="notification-bell">
+    <div class="dropdown-menu dropdown-menu-end vc-dropdown p-0" style="min-width: 20rem; max-width: 90vw" aria-labelledby="notification-bell">
         <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
             <strong>Notifikácie</strong>
             @if (Model.UnreadCount > 0)
