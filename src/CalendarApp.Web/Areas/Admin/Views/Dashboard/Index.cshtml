@@ -40,8 +40,10 @@
         ("Kalendáre", "Všetky kalendáre používateľov.", "Calendars"),
         ("Udalosti", "Všetky udalosti vrátane opakovaných.", "Events"),
         ("Kategórie", "Farby a ikony kategórií udalostí.", "Categories"),
+        ("Zdieľania", "Zdieľanie kalendárov a úrovne prístupu.", "Shares"),
+        ("Pozvánky", "Pozvánky na udalosti a ich stavy.", "Invitations"),
         ("Notifikácie", "Notifikácie všetkých používateľov.", "Notifications")
-    })
+    }.Concat(User.IsInRole(Roles.Admin) ? new[] { ("Používatelia", "Účty a role (iba administrátor).", "Users") } : []))
     {
         <div class="col-12 col-md-6 col-lg-4">
             <div class="card h-100">

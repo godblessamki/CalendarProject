@@ -1,0 +1,49 @@
+@model AdminShareFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+
+@if (Model.Id == 0)
+{
+    <div class="mb-3">
+        <label asp-for="CalendarId" class="form-label"></label>
+        <select asp-for="CalendarId" class="form-select">
+            <option value="0">— vyberte kalendár —</option>
+            @foreach (var calendar in Model.AvailableCalendars)
+            {
+                <option value="@calendar.Id" selected="@(calendar.Id == Model.CalendarId)">@calendar.Name</option>
+            }
+        </select>
+        <span asp-validation-for="CalendarId" class="invalid-feedback d-block"></span>
+    </div>
+}
+else
+{
+    <input type="hidden" asp-for="CalendarId" />
+    <div class="mb-3">
+        <label asp-for="CalendarId" class="form-label"></label>
+        <input class="form-control" value="@Model.CalendarName" readonly />
+        <div class="form-text">Kalendár už nie je možné zmeniť.</div>
+    </div>
+}
+
+<div class="mb-3">
+    <label asp-for="UserEmail" class="form-label"></label>
+    <input asp-for="UserEmail" type="email" class="form-control" autocomplete="off" readonly="@(Model.Id != 0)" />
+    @if (Model.Id != 0)
+    {
+        <div class="form-text">Príjemcu už nie je možné zmeniť.</div>
+    }
+    <span asp-validation-for="UserEmail" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="AccessLevel" class="form-label"></label>
+    <select asp-for="AccessLevel" class="form-select" asp-items="@EnumLabelExtensions.ToSelectList(Model.AccessLevel, l => l.ToLabel())"></select>
+    <span asp-validation-for="AccessLevel" class="invalid-feedback d-block"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsAccepted" class="form-check-input" />
+    <label asp-for="IsAccepted" class="form-check-label"></label>
+</div>

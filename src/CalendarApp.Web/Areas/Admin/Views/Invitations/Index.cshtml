@@ -1,0 +1,84 @@
+@model PagedViewModel<AdminInvitationViewModel>
+@{
+    ViewData["Title"] = "Pozvánky";
+    var query = (AdminListQuery)ViewBag.Query;
+    var events = (IReadOnlyList<CalendarApp.Application.DTOs.LookupItemDto>)ViewBag.Events;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Pozvánky</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Pozvánky na udalosti</h1>
+    <a class="btn btn-primary" asp-action="Create" asp-route-eventId="@query.EventId">Nová pozvánka</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="userId" value="@query.UserId" />
+    <div class="col-12 col-md-4 col-lg-3">
+        <label for="eventId" class="visually-hidden">Udalosť</label>
+        <select id="eventId" name="eventId" class="form-select">
+            <option value="">Všetky udalosti</option>
+            @foreach (var ev in events)
+            {
+                <option value="@ev.Id" selected="@(ev.Id == query.EventId)">@ev.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-4 col-lg-3">
+        <label for="status" class="visually-hidden">Stav</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">Všetky stavy</option>
+            @foreach (var status in Enum.GetValues<InvitationStatus>())
+            {
+                <option value="@((int)status)" selected="@(query.Status == status)">@status.ToLabel()</option>
+            }
+        </select>
+    </div>
+    <partial name="_SearchBar" model="Model.Search" />
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">Nenašla sa žiadna pozvánka.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Udalosť</th>
+                    <th scope="col">Pozvaný</th>
+                    <th scope="col">Pozval</th>
+                    <th scope="col">Stav</th>
+                    <th scope="col">Odoslaná</th>
+                    <th scope="col" class="text-end">Akcie</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var invitation in Model.Items)
+                {
+                    <tr>
+                        <td>@invitation.EventTitle</td>
+                        <td>@invitation.InvitedUserName <span class="text-muted small">@invitation.InvitedUserEmail</span></td>
+                        <td>@invitation.InvitedByName</td>
+                        <td><span class="badge text-bg-secondary">@invitation.Status.ToLabel()</span></td>
+                        <td>@invitation.SentAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@invitation.Id">Detail</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@invitation.Id">Upraviť</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@invitation.Id">Zmazať</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, Model.TotalCount)" />
