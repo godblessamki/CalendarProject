@@ -1,0 +1,12 @@
+@model EventTimelinePageViewModel
+@{
+    ViewData["Title"] = "Udalosti";
+}
+
+<partial name="_CalendarHeader" model="Model.Header" />
+<div class="vc-cal-shell">
+    <partial name="_CalendarSidebar" model="Model.Calendars" />
+    <div class="vc-cal-main">
+        <partial name="_Timeline" model="Model" />
+    </div>
+</div>

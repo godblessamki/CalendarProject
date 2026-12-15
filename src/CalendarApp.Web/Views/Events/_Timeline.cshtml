@@ -1,0 +1,65 @@
+@* Week and day view: all-day row, Anton time axis, events positioned by time, orange "now" line. Model: EventTimelinePageViewModel. *@
+@using System.Globalization
+@model EventTimelinePageViewModel
+@{
+    var culture = new CultureInfo("sk-SK");
+    var timeline = Model.Timeline;
+    var isWeek = Model.Header.Mode == CalendarViewMode.Week;
+    var anchor = Model.Header.Anchor.Date;
+}
+
+<div class="vc-tl @(isWeek ? "vc-tl-week" : "vc-tl-day")" style="--vc-days: @timeline.Days.Count">
+    <div class="vc-tl-row vc-tl-head">
+        <div class="vc-tl-gutter"></div>
+        @foreach (var day in timeline.Days)
+        {
+            <div class="vc-tl-cell vc-tl-daycell @(day.IsToday ? "is-today" : "") @(day.Date == anchor ? "is-anchor" : "")">
+                <a asp-action="Day" asp-route-date="@day.Date.ToString("yyyy-MM-dd")" class="vc-tl-daylink" aria-current="@(day.IsToday ? "date" : null)">
+                    <span class="vc-tl-dow">@day.Date.ToString("ddd", culture)</span>
+                    <span class="vc-tl-dom">@day.Date.Day</span>
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="vc-tl-row vc-tl-allday">
+        <div class="vc-tl-gutter">Celý deň</div>
+        @foreach (var day in timeline.Days)
+        {
+            <div class="vc-tl-cell @(day.IsWeekend ? "is-weekend" : "") @(day.Date == anchor ? "is-anchor" : "")">
+                @foreach (var occurrence in day.AllDay)
+                {
+                    <partial name="_EventChip" model="(occurrence, day.Date)" />
+                }
+            </div>
+        }
+    </div>
+
+    <div class="vc-tl-scroll" data-vc-scroll data-vc-now="@(timeline.NowPercent?.ToString("0.###", CultureInfo.InvariantCulture))">
+        <div class="vc-tl-row vc-tl-body">
+            <div class="vc-tl-gutter vc-tl-hours" aria-hidden="true">
+                @for (var h = 1; h < 24; h++)
+                {
+                    <span style="top: @((h / 24.0 * 100).ToString("0.####", CultureInfo.InvariantCulture))%">@($"{h:00}:00")</span>
+                }
+            </div>
+            @foreach (var day in timeline.Days)
+            {
+                <div class="vc-tl-cell vc-tl-col @(day.IsWeekend ? "is-weekend" : "") @(day.IsToday ? "is-today" : "") @(day.Date == anchor ? "is-anchor" : "")">
+                    @foreach (var item in day.Items)
+                    {
+                        var left = item.Column * 100.0 / item.Columns;
+                        var width = 100.0 / item.Columns;
+                        <div class="vc-block" data-calendar-id="@item.Occurrence.CalendarId" style="top: @item.TopPercent.ToString("0.####", CultureInfo.InvariantCulture)%; height: @item.HeightPercent.ToString("0.####", CultureInfo.InvariantCulture)%; left: @left.ToString("0.###", CultureInfo.InvariantCulture)%; width: @width.ToString("0.###", CultureInfo.InvariantCulture)%">
+                            <partial name="_EventChip" model="(item.Occurrence, day.Date)" />
+                        </div>
+                    }
+                    @if (day.IsToday && timeline.NowPercent is double now)
+                    {
+                        <div class="vc-now" style="top: @now.ToString("0.####", CultureInfo.InvariantCulture)%" role="presentation"></div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

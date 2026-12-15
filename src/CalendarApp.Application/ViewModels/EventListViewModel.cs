@@ -20,6 +20,14 @@ public class EventListViewModel
     /// <summary>Occurrences that overlap the month itself.</summary>
     public IEnumerable<EventOccurrenceViewModel> Occurrences => GridOccurrences.Where(o => o.Start < NextMonth && o.End >= MonthStart);
 
+    /// <summary>Navigation header; the anchor is today when the month is the current one, else the 1st (so the Week/Day switch lands somewhere sensible).</summary>
+    public CalendarHeaderViewModel Header => new()
+    {
+        Mode = CalendarViewMode.Month,
+        Today = Today,
+        Anchor = Today.Year == Year && Today.Month == Month ? Today : MonthStart
+    };
+
     public MonthGridViewModel Grid => MonthGridViewModel.Build(Year, Month, Today, GridOccurrences);
 
     public DateTime MonthStart => new(Year, Month, 1);
