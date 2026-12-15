@@ -68,7 +68,7 @@
             </nav>
         </header>
         <div class="container vc-content">
-            <main role="main" class="@(bare ? "vc-main-bare" : "vc-glass vc-main")">
+            <main role="main" class="@(bare ? "vc-main-bare" : "vc-glass vc-main")@(area == "Admin" ? " vc-admin" : "")">
                 <partial name="_StatusMessage" />
                 @RenderBody()
             </main>
