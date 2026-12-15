@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Identity
 @using CalendarApp.Domain.Entities
 @using System.Security.Claims
+@using CalendarApp.Application.DTOs
 @inject IUserService UserService
 
 <ul class="navbar-nav">
@@ -8,10 +9,12 @@
   {
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     var users = userId is null ? null : await UserService.GetUserSummariesAsync(new[] { userId });
-    var displayName = userId is not null && users!.TryGetValue(userId, out var currentUser) ? currentUser.FullName : User.Identity?.Name;
+    UserSummaryDto? currentUser = null;
+    var displayName = userId is not null && users!.TryGetValue(userId, out currentUser) ? currentUser.FullName : User.Identity?.Name;
 
     <li class="nav-item">
-      <span class="nav-link text-dark">
+      <a class="nav-link text-dark d-flex align-items-center gap-2" asp-area="" asp-controller="Profile" asp-action="Index" title="Profil">
+        <partial name="_Avatar" model="(currentUser?.ProfileImagePath, displayName ?? string.Empty, 28)" />
         Ahoj, <strong>@displayName</strong>!
         @if (User.IsInRole(Roles.Admin))
         {
@@ -21,7 +24,7 @@
         {
           <span class="badge text-bg-info">Manažér</span>
         }
-      </span>
+      </a>
     </li>
     <li class="nav-item">
       <form class="form-inline" asp-area="" asp-controller="Account" asp-action="Logout" method="post">

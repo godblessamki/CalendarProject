@@ -5,6 +5,7 @@ using CalendarApp.Domain.Interfaces;
 using CalendarApp.Infrastructure.Data;
 using CalendarApp.Infrastructure.Identity;
 using CalendarApp.Infrastructure.Repositories;
+using CalendarApp.Infrastructure.Storage;
 using CalendarApp.Infrastructure.UnitOfWork;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +46,14 @@ public static class DependencyInjection
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
 
+        return services;
+    }
+
+    /// <summary>Registers file storage below <paramref name="webRootPath"/> (the web root, <c>wwwroot</c>) for uploads.</summary>
+    public static IServiceCollection AddFileStorage(this IServiceCollection services, string webRootPath)
+    {
+        services.Configure<FileStorageOptions>(options => options.RootPath = webRootPath);
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
         return services;
     }
 

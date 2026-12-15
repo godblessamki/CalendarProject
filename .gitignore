@@ -489,3 +489,6 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 src/CalendarApp.Web/wwwroot/uploads/
+
+# Uploaded profile images (runtime data)
+src/CalendarApp.Web/wwwroot/uploads/
