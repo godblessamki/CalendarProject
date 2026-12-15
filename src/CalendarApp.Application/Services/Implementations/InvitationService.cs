@@ -1,6 +1,5 @@
 namespace CalendarApp.Application.Services.Implementations;
 
-using System.Globalization;
 using CalendarApp.Application.Common;
 using CalendarApp.Application.Mapping;
 using CalendarApp.Application.Services.Interfaces;
@@ -11,8 +10,6 @@ using CalendarApp.Domain.Interfaces;
 
 public class InvitationService : IInvitationService
 {
-    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
-
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
     private readonly TimeProvider _timeProvider;
@@ -62,16 +59,16 @@ public class InvitationService : IInvitationService
             EventId = ev.Id,
             InvitedUserId = inviteeId,
             InvitedByUserId = userId,
-            Message = string.IsNullOrWhiteSpace(model.Message) ? null : model.Message.Trim(),
+            Message = TextFormat.TrimToNull(model.Message),
             Status = InvitationStatus.Pending,
             SentAt = now
         };
 
-        var inviter = (await _userService.GetUserSummariesAsync([userId], cancellationToken)).GetValueOrDefault(userId);
+        var inviterName = await _userService.GetNameForMessageAsync(userId, cancellationToken);
         var notification = NotificationFactory.Create(
             inviteeId,
             NotificationType.EventInvitation,
-            $"{inviter?.FullName ?? "A user"} invited you to the event “{ev.Title}” ({ev.StartDate.ToString("MMM d, yyyy HH:mm", English)}).",
+            $"{inviterName} invited you to the event “{ev.Title}” ({TextFormat.EventDateTime(ev.StartDate)}).",
             now,
             ev.Id);
 
@@ -105,7 +102,7 @@ public class InvitationService : IInvitationService
         invitation.RespondedAt = now;
         _unitOfWork.Invitations.Update(invitation);
 
-        var invitee = (await _userService.GetUserSummariesAsync([userId], cancellationToken)).GetValueOrDefault(userId);
+        var inviteeName = await _userService.GetNameForMessageAsync(userId, cancellationToken);
         var answer = response switch
         {
             InvitationStatus.Accepted => "accepted the invitation",
@@ -115,7 +112,7 @@ public class InvitationService : IInvitationService
         var notification = NotificationFactory.Create(
             invitation.InvitedByUserId,
             NotificationType.InvitationResponse,
-            $"{invitee?.FullName ?? "A user"} {answer} for the event “{invitation.Event.Title}”.",
+            $"{inviteeName} {answer} for the event “{invitation.Event.Title}”.",
             now,
             invitation.EventId);
         await _unitOfWork.Notifications.AddAsync(notification, cancellationToken);

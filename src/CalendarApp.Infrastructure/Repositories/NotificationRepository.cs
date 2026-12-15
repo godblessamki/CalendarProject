@@ -1,10 +1,5 @@
 namespace CalendarApp.Infrastructure.Repositories;
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
 using CalendarApp.Domain.Enums;
 using CalendarApp.Domain.Interfaces;
@@ -38,8 +33,7 @@ public class NotificationRepository : Repository<Notification>, INotificationRep
 
     public async Task<int> GetUnreadCountAsync(string userId, CancellationToken cancellationToken = default)
     {
-        return await _dbSet
-            .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
+        return await _dbSet.CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
     }
 
     public async Task<Notification?> GetReminderAsync(int eventId, string userId, CancellationToken cancellationToken = default)

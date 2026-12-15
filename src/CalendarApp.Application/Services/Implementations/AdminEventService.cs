@@ -69,16 +69,12 @@ public class AdminEventService : IAdminEventService
     public async Task<EventCreateViewModel> GetCreateModelAsync(int? calendarId = null, CancellationToken cancellationToken = default)
     {
         var now = _timeProvider.GetLocalNow().DateTime;
-        var start = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0).AddHours(1);
+        var start = EventRules.NextFullHour(now);
 
         var model = new EventCreateViewModel { StartDate = start, EndDate = start.AddHours(1), CalendarId = calendarId ?? 0 };
         await PopulateLookupsAsync(model, cancellationToken);
 
-        if (model.CalendarId == 0 || model.AvailableCalendars.All(c => c.Id != model.CalendarId))
-        {
-            model.CalendarId = model.AvailableCalendars.FirstOrDefault()?.Id ?? 0;
-        }
-
+        EventRules.SelectAvailableCalendar(model);
         return model;
     }
 

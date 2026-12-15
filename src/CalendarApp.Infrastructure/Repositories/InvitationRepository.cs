@@ -1,9 +1,5 @@
 namespace CalendarApp.Infrastructure.Repositories;
 
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
 using CalendarApp.Domain.Enums;
 using CalendarApp.Domain.Interfaces;

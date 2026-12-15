@@ -68,28 +68,7 @@ public class CalendarService : ICalendarService
         var users = await _userService.GetUserSummariesAsync(
             shares.Select(s => s.SharedWithUserId).Append(calendar.OwnerId).Distinct(), cancellationToken);
 
-        var model = new CalendarDetailViewModel
-        {
-            Id = calendar.Id,
-            Name = calendar.Name,
-            Description = calendar.Description,
-            Color = calendar.Color,
-            OwnerId = calendar.OwnerId,
-            OwnerName = users.TryGetValue(calendar.OwnerId, out var owner) ? owner.FullName : string.Empty,
-            CreatedAt = calendar.CreatedAt,
-            UpdatedAt = calendar.UpdatedAt,
-            Access = access,
-            Events = calendar.Events
-                .OrderBy(e => e.StartDate)
-                .Select(e => e.ToViewModel(calendar, e.CategoryId is int categoryId ? categories.GetValueOrDefault(categoryId) : null, access >= CalendarAccess.Write))
-                .ToList(),
-            Shares = shares
-                .OrderBy(s => s.SharedAt)
-                .Select(s => s.ToViewModel(calendar, users))
-                .ToList()
-        };
-
-        return ServiceResult<CalendarDetailViewModel>.Success(model);
+        return ServiceResult<CalendarDetailViewModel>.Success(calendar.ToDetailViewModel(access, categories, shares, users));
     }
 
     public async Task<ServiceResult<CalendarFormViewModel>> GetForEditAsync(int id, string userId, CancellationToken cancellationToken = default)

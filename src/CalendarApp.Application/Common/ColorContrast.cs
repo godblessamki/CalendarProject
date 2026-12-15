@@ -1,5 +1,7 @@
 namespace CalendarApp.Application.Common;
 
+using System.Globalization;
+
 /// <summary>Picks a readable text color for a user-chosen background color (hex, e.g. <c>#3366FF</c>).</summary>
 public static class ColorContrast
 {
@@ -40,8 +42,8 @@ public static class ColorContrast
         }
 
         return value.Length == 6
-            && int.TryParse(value.AsSpan(0, 2), System.Globalization.NumberStyles.HexNumber, null, out r)
-            && int.TryParse(value.AsSpan(2, 2), System.Globalization.NumberStyles.HexNumber, null, out g)
-            && int.TryParse(value.AsSpan(4, 2), System.Globalization.NumberStyles.HexNumber, null, out b);
+            && int.TryParse(value.AsSpan(0, 2), NumberStyles.HexNumber, null, out r)
+            && int.TryParse(value.AsSpan(2, 2), NumberStyles.HexNumber, null, out g)
+            && int.TryParse(value.AsSpan(4, 2), NumberStyles.HexNumber, null, out b);
     }
 }

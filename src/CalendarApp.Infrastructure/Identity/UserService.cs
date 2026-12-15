@@ -63,24 +63,21 @@ public class UserService : IUserService
         });
     }
 
-    public async Task<ServiceResult> UpdateProfileAsync(string userId, UserProfileViewModel model, CancellationToken cancellationToken = default)
+    public Task<ServiceResult> UpdateProfileAsync(string userId, UserProfileViewModel model, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userId);
-        if (user is null)
+        return UpdateUserAsync(userId, user =>
         {
-            return ServiceResult.NotFound("The user was not found.");
-        }
-
-        user.FirstName = model.FirstName.Trim();
-        user.LastName = model.LastName.Trim();
-
-        var result = await _userManager.UpdateAsync(user);
-        return result.Succeeded
-            ? ServiceResult.Success()
-            : ServiceResult.Invalid(result.Errors.Select(e => new ServiceError(e.Description)));
+            user.FirstName = model.FirstName.Trim();
+            user.LastName = model.LastName.Trim();
+        });
     }
 
-    public async Task<ServiceResult> SetProfileImagePathAsync(string userId, string? path, CancellationToken cancellationToken = default)
+    public Task<ServiceResult> SetProfileImagePathAsync(string userId, string? path, CancellationToken cancellationToken = default)
+    {
+        return UpdateUserAsync(userId, user => user.ProfileImagePath = path);
+    }
+
+    private async Task<ServiceResult> UpdateUserAsync(string userId, Action<ApplicationUser> change)
     {
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
@@ -88,7 +85,7 @@ public class UserService : IUserService
             return ServiceResult.NotFound("The user was not found.");
         }
 
-        user.ProfileImagePath = path;
+        change(user);
 
         var result = await _userManager.UpdateAsync(user);
         return result.Succeeded

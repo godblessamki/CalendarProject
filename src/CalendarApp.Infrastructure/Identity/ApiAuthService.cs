@@ -1,5 +1,6 @@
 namespace CalendarApp.Infrastructure.Identity;
 
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using CalendarApp.Application.Common;
@@ -99,7 +100,7 @@ public class ApiAuthService : IApiAuthService
     private bool Matches(string stored, string presentedToken)
     {
         var parts = stored.Split('|', 2);
-        if (parts.Length != 2 || !DateTime.TryParse(parts[1], null, System.Globalization.DateTimeStyles.RoundtripKind, out var expires))
+        if (parts.Length != 2 || !DateTime.TryParse(parts[1], null, DateTimeStyles.RoundtripKind, out var expires))
         {
             return false;
         }

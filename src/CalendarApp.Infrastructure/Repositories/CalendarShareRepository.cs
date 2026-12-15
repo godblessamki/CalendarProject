@@ -1,9 +1,5 @@
 namespace CalendarApp.Infrastructure.Repositories;
 
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using CalendarApp.Domain.Entities;
 using CalendarApp.Domain.Enums;
 using CalendarApp.Domain.Interfaces;
@@ -43,11 +39,9 @@ public class CalendarShareRepository : Repository<CalendarShare>, ICalendarShare
 
     public async Task<ShareAccessLevel?> GetAccessLevelAsync(int calendarId, string userId, CancellationToken cancellationToken = default)
     {
-        var share = await _dbSet
+        return await _dbSet
             .Where(s => s.CalendarId == calendarId && s.SharedWithUserId == userId)
             .Select(s => (ShareAccessLevel?)s.AccessLevel)
             .FirstOrDefaultAsync(cancellationToken);
-
-        return share;
     }
 }
