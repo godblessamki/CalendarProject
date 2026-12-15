@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 public static class ControllerTestHelper
 {
     public static TController WithUser<TController>(this TController controller, string userId, string userName, params string[] roles)
-        where TController : Controller
+        where TController : ControllerBase
     {
         var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, userId), new(ClaimTypes.Name, userName) };
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
@@ -19,7 +19,11 @@ public static class ControllerTestHelper
             User = new ClaimsPrincipal(new ClaimsIdentity(claims, authenticationType: "Test"))
         };
         controller.ControllerContext = new ControllerContext { HttpContext = httpContext };
-        controller.TempData = new TempDataDictionary(httpContext, new InMemoryTempDataProvider());
+        if (controller is Controller mvcController)
+        {
+            mvcController.TempData = new TempDataDictionary(httpContext, new InMemoryTempDataProvider());
+        }
+
         return controller;
     }
 

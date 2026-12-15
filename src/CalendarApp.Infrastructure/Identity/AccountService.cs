@@ -21,27 +21,10 @@ public class AccountService : IAccountService
 
     public async Task<ServiceResult> RegisterAsync(RegisterViewModel model, CancellationToken cancellationToken = default)
     {
-        var user = new ApplicationUser
+        var (user, failure) = await UserRegistration.CreateUserAsync(_userManager, _timeProvider, model);
+        if (user is null)
         {
-            UserName = model.Email,
-            Email = model.Email,
-            FirstName = model.FirstName.Trim(),
-            LastName = model.LastName.Trim(),
-            CreatedAt = _timeProvider.GetUtcNow().UtcDateTime
-        };
-
-        var created = await _userManager.CreateAsync(user, model.Password);
-        if (!created.Succeeded)
-        {
-            return ToFailure(created);
-        }
-
-        // Roles are seeded at startup (DbInitializer); without the role the account would be unusable, so undo it.
-        var addedToRole = await _userManager.AddToRoleAsync(user, Roles.User);
-        if (!addedToRole.Succeeded)
-        {
-            await _userManager.DeleteAsync(user);
-            return ToFailure(addedToRole);
+            return ToFailure(failure!);
         }
 
         await _signInManager.SignInAsync(user, isPersistent: false);
