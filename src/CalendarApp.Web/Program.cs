@@ -4,6 +4,7 @@ using CalendarApp.Infrastructure.Data;
 using CalendarApp.Web.Validation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.DataAnnotations;
+using System.Text.Json.Serialization;
 using Serilog;
 
 // Bootstrap logger for startup errors; replaced by the configured logger once the host is built.
@@ -48,7 +49,9 @@ try
     // Client-side validation for our own attributes (DateAfterAttribute).
     builder.Services.AddSingleton<IValidationAttributeAdapterProvider, CustomValidationAttributeAdapterProvider>();
 
-    builder.Services.AddControllersWithViews();
+    // Enums travel as names in the Web API (and stay accepted as numbers).
+    builder.Services.AddControllersWithViews()
+        .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
     var app = builder.Build();
 
