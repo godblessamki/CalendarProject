@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 
 public class RegisterViewModel
 {
-  [Required]
+  [Required(ErrorMessage = "The first name is required.")]
   [StringLength(25, ErrorMessage = "The first name can have at most 25 characters.")]
   [Display(Name = "First name")]
   public string FirstName { get; set; } = string.Empty;
