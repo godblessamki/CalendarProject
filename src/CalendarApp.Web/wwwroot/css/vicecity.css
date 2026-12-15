@@ -1561,3 +1561,111 @@ body::before {
   --bs-table-bg: transparent;
   --bs-table-border-color: var(--vc-glass-border);
 }
+
+/* ---------- 17. Admin Area: glass tables, search, pagination, stat tiles ---------- */
+.table {
+  --bs-table-striped-bg: rgba(255, 255, 255, .03);
+  --bs-table-striped-color: var(--vc-text);
+  --bs-table-hover-bg: rgba(var(--vc-neon-pink-rgb), .08);
+  --bs-table-hover-color: var(--vc-text);
+  --bs-table-active-bg: rgba(var(--vc-neon-pink-rgb), .14);
+  margin-bottom: 0;
+}
+
+.table > thead > tr > th {
+  font-family: var(--vc-font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .9rem;
+  color: var(--vc-neon-cyan);
+  border-bottom: 1px solid var(--vc-neon-cyan);
+  white-space: nowrap;
+}
+
+.table-responsive {
+  border: 1px solid var(--vc-glass-border);
+  border-radius: .75rem;
+  background: rgba(var(--vc-night-rgb), .35);
+}
+
+.vc-admin .table > :not(caption) > * > * {
+  padding: .45rem .65rem;
+}
+
+.vc-admin .table td .btn-sm,
+.vc-admin .table td .btn {
+  --bs-btn-padding-y: .1rem;
+  --bs-btn-padding-x: .55rem;
+  --bs-btn-font-size: .8rem;
+}
+
+/* Action buttons in tables: edit cyan, delete pink */
+.vc-admin .table td .btn-outline-primary,
+.vc-admin .table td .btn-outline-secondary {
+  --bs-btn-color: var(--vc-neon-cyan);
+}
+
+/* Pagination: the active page wears the primary gradient */
+.pagination {
+  --bs-pagination-color: var(--vc-neon-cyan);
+  --bs-pagination-bg: rgba(var(--vc-night-rgb), .5);
+  --bs-pagination-border-color: var(--vc-glass-border);
+  --bs-pagination-hover-color: var(--vc-text);
+  --bs-pagination-hover-bg: rgba(var(--vc-neon-pink-rgb), .12);
+  --bs-pagination-hover-border-color: var(--vc-neon-pink);
+  --bs-pagination-focus-color: var(--vc-text);
+  --bs-pagination-focus-bg: rgba(var(--vc-neon-pink-rgb), .12);
+  --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(var(--vc-neon-cyan-rgb), .35);
+  --bs-pagination-active-color: var(--vc-night);
+  --bs-pagination-active-bg: transparent;
+  --bs-pagination-active-border-color: var(--vc-neon-pink);
+  --bs-pagination-disabled-color: var(--vc-text-muted);
+  --bs-pagination-disabled-bg: rgba(var(--vc-night-rgb), .3);
+  --bs-pagination-disabled-border-color: var(--vc-glass-border);
+  font-family: var(--vc-font-display);
+  letter-spacing: .06em;
+}
+
+.page-item.active .page-link {
+  background-image: var(--vc-gradient-primary);
+  font-weight: 700;
+}
+
+/* Dashboard stat tiles: big Anton numbers in neon colors */
+.vc-stat {
+  padding: 1rem;
+  text-align: center;
+  border: 1px solid var(--vc-glass-border);
+  border-radius: var(--vc-radius);
+  background: rgba(255, 255, 255, .04);
+}
+
+.vc-stat-value {
+  font-family: var(--vc-font-display);
+  font-size: 2.75rem;
+  line-height: 1.1;
+  color: var(--neon, var(--vc-neon-pink));
+  text-shadow: 0 0 10px var(--neon, var(--vc-neon-pink));
+}
+
+.vc-stat-label {
+  color: var(--vc-text-muted);
+  font-size: .875rem;
+}
+
+.row > :nth-child(4n + 1) > .vc-stat { --neon: var(--vc-neon-pink); }
+.row > :nth-child(4n + 2) > .vc-stat { --neon: var(--vc-neon-cyan); }
+.row > :nth-child(4n + 3) > .vc-stat { --neon: var(--vc-neon-orange); }
+.row > :nth-child(4n) > .vc-stat { --neon: var(--vc-neon-yellow); }
+
+.vc-admin .table-responsive + nav,
+.vc-admin .table-responsive + div {
+  margin-top: .75rem;
+}
+
+.badge.text-bg-light {
+  background-color: rgba(255, 255, 255, .12) !important;
+  color: var(--vc-text) !important;
+  border-color: var(--vc-glass-border) !important;
+}
