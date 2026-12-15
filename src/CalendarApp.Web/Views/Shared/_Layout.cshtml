@@ -4,69 +4,82 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - CalendarApp</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/vicecity.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CalendarApp.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CalendarApp.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Calendars" asp-action="Index">Kalendáre</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Events" asp-action="Index">Udalosti</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Invitations" asp-action="Index">Pozvánky</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Manager))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Administrácia</a>
-                            </li>
-                        }
-                    </ul>
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        @await Component.InvokeAsync("NotificationBell")
-                    }
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            <partial name="_StatusMessage" />
-            @RenderBody()
-        </main>
+    @{
+        var area = ViewContext.RouteData.Values["area"] as string;
+        var controller = ViewContext.RouteData.Values["controller"] as string;
+        string Active(string name) => string.IsNullOrEmpty(area) && string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? " active" : string.Empty;
+        string ActiveAria(string name) => string.IsNullOrEmpty(area) && string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : string.Empty;
+        var bare = ViewData["Bare"] is true;
+    }
+    <div class="vc-scenery" aria-hidden="true">
+        <img class="vc-palm vc-palm-left" src="~/img/palm-left.svg" alt="" />
+        <img class="vc-palm vc-palm-right" src="~/img/palm-right.svg" alt="" />
+        <img class="vc-seagulls" src="~/img/seagulls.svg" alt="" />
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CalendarApp.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <div class="vc-app">
+        <header>
+            <nav class="navbar navbar-expand-md vc-navbar sticky-top" aria-label="Hlavná navigácia">
+                <div class="container-fluid">
+                    <a class="navbar-brand vc-brand" asp-area="" asp-controller="Home" asp-action="Index">CalendarApp</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mainMenu"
+                            aria-controls="mainMenu" aria-label="Otvoriť menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="offcanvas offcanvas-end vc-offcanvas" tabindex="-1" id="mainMenu" aria-labelledby="mainMenuLabel">
+                        <div class="offcanvas-header">
+                            <span class="vc-brand" id="mainMenuLabel">CalendarApp</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Zavrieť menu"></button>
+                        </div>
+                        <div class="offcanvas-body align-items-md-center">
+                            <ul class="navbar-nav flex-grow-1">
+                                <li class="nav-item">
+                                    <a class="nav-link@(Active("Home"))" aria-current="@ActiveAria("Home")" asp-area="" asp-controller="Home" asp-action="Index">Domov</a>
+                                </li>
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link@(Active("Calendars"))" aria-current="@ActiveAria("Calendars")" asp-area="" asp-controller="Calendars" asp-action="Index">Kalendáre</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link@(Active("Events"))" aria-current="@ActiveAria("Events")" asp-area="" asp-controller="Events" asp-action="Index">Udalosti</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link@(Active("Invitations"))" aria-current="@ActiveAria("Invitations")" asp-area="" asp-controller="Invitations" asp-action="Index">Pozvánky</a>
+                                    </li>
+                                }
+                            </ul>
+                            <div class="d-md-flex align-items-md-center gap-md-2">
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    @await Component.InvokeAsync("NotificationBell")
+                                }
+                                <partial name="_LoginPartial" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <div class="container vc-content">
+            <main role="main" class="@(bare ? "vc-main-bare" : "vc-glass vc-main")">
+                <partial name="_StatusMessage" />
+                @RenderBody()
+            </main>
         </div>
-    </footer>
+
+        <footer class="vc-footer">
+            <div class="container">
+                &copy; 2026 CalendarApp &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Ochrana súkromia</a>
+            </div>
+        </footer>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

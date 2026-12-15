@@ -12,33 +12,39 @@
     UserSummaryDto? currentUser = null;
     var displayName = userId is not null && users!.TryGetValue(userId, out currentUser) ? currentUser.FullName : User.Identity?.Name;
 
-    <li class="nav-item">
-      <a class="nav-link text-dark d-flex align-items-center gap-2" asp-area="" asp-controller="Profile" asp-action="Index" title="Profil">
-        <partial name="_Avatar" model="(currentUser?.ProfileImagePath, displayName ?? string.Empty, 28)" />
-        Ahoj, <strong>@displayName</strong>!
-        @if (User.IsInRole(Roles.Admin))
-        {
-          <span class="badge text-bg-danger">Admin</span>
-        }
-        else if (User.IsInRole(Roles.Manager))
-        {
-          <span class="badge text-bg-info">Manažér</span>
-        }
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle vc-user-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu používateľa @displayName">
+        <span class="vc-avatar-ring"><partial name="_Avatar" model="(currentUser?.ProfileImagePath, displayName ?? string.Empty, 32)" /></span>
+        <span class="d-md-none">@displayName</span>
       </a>
-    </li>
-    <li class="nav-item">
-      <form class="form-inline" asp-area="" asp-controller="Account" asp-action="Logout" method="post">
-        <button type="submit" class="nav-link btn btn-link text-dark border-0">Odhlásiť sa</button>
-      </form>
+      <ul class="dropdown-menu dropdown-menu-end vc-dropdown">
+        <li><h6 class="dropdown-header text-truncate">@displayName</h6></li>
+        <li><a class="dropdown-item" asp-area="" asp-controller="Profile" asp-action="Index"><i class="bi bi-person-circle me-2" aria-hidden="true"></i>Profil</a></li>
+        @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Manager))
+        {
+          <li>
+            <a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+              <i class="bi bi-gear me-2" aria-hidden="true"></i>Administrácia
+              <span class="badge @(User.IsInRole(Roles.Admin) ? "text-bg-danger" : "text-bg-info") ms-1">@(User.IsInRole(Roles.Admin) ? "Admin" : "Manažér")</span>
+            </a>
+          </li>
+        }
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Odhlásiť sa</button>
+          </form>
+        </li>
+      </ul>
     </li>
   }
   else
   {
     <li class="nav-item">
-      <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Registrácia</a>
+      <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register">Registrácia</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Prihlásiť sa</a>
+      <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Prihlásiť sa</a>
     </li>
   }
 </ul>

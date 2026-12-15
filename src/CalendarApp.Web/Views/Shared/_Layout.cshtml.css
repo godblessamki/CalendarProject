@@ -1,12 +1,1 @@
 /* Layout-specific rules. The theme is in wwwroot/css/vicecity.css. */
-
-a.navbar-brand {
-  white-space: normal;
-  text-align: center;
-  word-break: break-all;
-}
-
-button.accept-policy {
-  font-size: 1rem;
-  line-height: inherit;
-}

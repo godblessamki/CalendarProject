@@ -1,18 +1,1 @@
-/* Application-specific rules. Colors, fonts and components of the theme live in vicecity.css. */
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
-}
-
-.footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  white-space: nowrap;
-  line-height: 60px;
-}
+/* Application-specific rules. Colors, fonts, layout and components of the theme live in vicecity.css. */
