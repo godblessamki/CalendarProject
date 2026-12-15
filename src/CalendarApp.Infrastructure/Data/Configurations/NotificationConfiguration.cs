@@ -24,10 +24,12 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
         builder.Property(n => n.Type)
             .IsRequired();
 
+        // Restrict, not Cascade: SQL Server rejects a second cascade path to this table (user -> calendar/event -> row).
+        // Deleting a user removes these rows explicitly (AdminUserService).
         builder.HasOne<ApplicationUser>()
             .WithMany(u => u.Notifications)
             .HasForeignKey(n => n.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(n => n.Event)
             .WithMany(e => e.Notifications)

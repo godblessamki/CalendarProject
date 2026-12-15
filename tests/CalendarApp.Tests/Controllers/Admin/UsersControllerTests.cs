@@ -78,7 +78,10 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
     {
         using var scope = _provider.CreateScope();
         var controller = new UsersController(
-            new AdminUserService(scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(), scope.ServiceProvider.GetRequiredService<TimeProvider>()),
+            new AdminUserService(
+                scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(),
+                scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(),
+                scope.ServiceProvider.GetRequiredService<TimeProvider>()),
             NullLogger<UsersController>.Instance);
         controller.WithUser(currentUserId, "current@test.sk", Roles.Admin);
         return await action(controller);
@@ -228,5 +231,38 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
         Assert.IsType<ViewResult>(self);
         Assert.Equal("Delete", ((ViewResult)lastAdmin).ViewName);
         Assert.NotNull(await InScopeAsync(um => um.FindByIdAsync(AdminId)));
+    }
+
+    [Fact]
+    public async Task DeleteConfirmed_RemovesTheUsersNotificationsInvitationsAndReceivedShares_KeepsOthers()
+    {
+        using (var scope = _provider.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var now = new DateTime(2026, 12, 9, 12, 0, 0, DateTimeKind.Utc);
+            db.Calendars.AddRange(
+                new CalendarApp.Domain.Entities.Calendar { Id = 1, Name = "Admin", Color = "#111111", OwnerId = AdminId },
+                new CalendarApp.Domain.Entities.Calendar { Id = 2, Name = "Uma", Color = "#222222", OwnerId = UserId });
+            db.Events.Add(new CalendarApp.Domain.Entities.Event { Id = 1, CalendarId = 1, Title = "E", StartDate = now, EndDate = now.AddHours(1), CreatedAt = now, UpdatedAt = now });
+            db.CalendarShares.AddRange(
+                new CalendarApp.Domain.Entities.CalendarShare { Id = 1, CalendarId = 1, SharedWithUserId = UserId, SharedAt = now },
+                new CalendarApp.Domain.Entities.CalendarShare { Id = 2, CalendarId = 2, SharedWithUserId = ManagerId, SharedAt = now });
+            db.Invitations.AddRange(
+                new CalendarApp.Domain.Entities.Invitation { Id = 1, EventId = 1, InvitedUserId = UserId, InvitedByUserId = AdminId, SentAt = now },
+                new CalendarApp.Domain.Entities.Invitation { Id = 2, EventId = 1, InvitedUserId = ManagerId, InvitedByUserId = AdminId, SentAt = now });
+            db.Notifications.AddRange(
+                new CalendarApp.Domain.Entities.Notification { Id = 1, UserId = UserId, Message = "a", CreatedAt = now },
+                new CalendarApp.Domain.Entities.Notification { Id = 2, UserId = ManagerId, Message = "b", CreatedAt = now });
+            await db.SaveChangesAsync();
+        }
+
+        Assert.IsType<RedirectToActionResult>(await WithControllerAsync(c => c.DeleteConfirmed(UserId, CancellationToken.None)));
+
+        using var check = _provider.CreateScope();
+        var context = check.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal([1], await context.Calendars.Select(c => c.Id).ToListAsync());
+        Assert.Equal([2], await context.Invitations.Select(i => i.Id).ToListAsync());
+        Assert.Equal([2], await context.Notifications.Select(n => n.Id).ToListAsync());
+        Assert.Empty(await context.CalendarShares.ToListAsync());
     }
 }
