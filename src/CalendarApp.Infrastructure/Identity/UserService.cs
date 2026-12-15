@@ -38,7 +38,7 @@ public class UserService : IUserService
 
         return await _userManager.Users
             .Where(u => ids.Contains(u.Id))
-            .Select(u => new UserSummaryDto(u.Id, u.Email ?? string.Empty, u.FirstName, u.LastName))
+            .Select(u => new UserSummaryDto(u.Id, u.Email ?? string.Empty, u.FirstName, u.LastName, u.ProfileImagePath))
             .ToDictionaryAsync(u => u.Id, cancellationToken);
     }
 
@@ -73,6 +73,22 @@ public class UserService : IUserService
 
         user.FirstName = model.FirstName.Trim();
         user.LastName = model.LastName.Trim();
+
+        var result = await _userManager.UpdateAsync(user);
+        return result.Succeeded
+            ? ServiceResult.Success()
+            : ServiceResult.Invalid(result.Errors.Select(e => new ServiceError(e.Description)));
+    }
+
+    public async Task<ServiceResult> SetProfileImagePathAsync(string userId, string? path, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+        }
+
+        user.ProfileImagePath = path;
 
         var result = await _userManager.UpdateAsync(user);
         return result.Succeeded

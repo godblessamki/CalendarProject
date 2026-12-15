@@ -33,13 +33,50 @@ public sealed class FakeUserService : IUserService
         var ids = userIds.ToList();
         return await _context.Users
             .Where(u => ids.Contains(u.Id))
-            .Select(u => new UserSummaryDto(u.Id, u.Email ?? string.Empty, u.FirstName, u.LastName))
+            .Select(u => new UserSummaryDto(u.Id, u.Email ?? string.Empty, u.FirstName, u.LastName, u.ProfileImagePath))
             .ToDictionaryAsync(u => u.Id, cancellationToken);
     }
 
-    public Task<ServiceResult<UserProfileViewModel>> GetProfileAsync(string userId, CancellationToken cancellationToken = default)
-        => throw new NotSupportedException();
+    public async Task<ServiceResult<UserProfileViewModel>> GetProfileAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        return user is null
+            ? ServiceResult<UserProfileViewModel>.NotFound("Používateľ sa nenašiel.")
+            : ServiceResult<UserProfileViewModel>.Success(new UserProfileViewModel
+            {
+                Id = user.Id,
+                Email = user.Email ?? string.Empty,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                ProfileImagePath = user.ProfileImagePath,
+                CreatedAt = user.CreatedAt
+            });
+    }
 
-    public Task<ServiceResult> UpdateProfileAsync(string userId, UserProfileViewModel model, CancellationToken cancellationToken = default)
-        => throw new NotSupportedException();
+    public async Task<ServiceResult> UpdateProfileAsync(string userId, UserProfileViewModel model, CancellationToken cancellationToken = default)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null)
+        {
+            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+        }
+
+        user.FirstName = model.FirstName.Trim();
+        user.LastName = model.LastName.Trim();
+        await _context.SaveChangesAsync(cancellationToken);
+        return ServiceResult.Success();
+    }
+
+    public async Task<ServiceResult> SetProfileImagePathAsync(string userId, string? path, CancellationToken cancellationToken = default)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        if (user is null)
+        {
+            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+        }
+
+        user.ProfileImagePath = path;
+        await _context.SaveChangesAsync(cancellationToken);
+        return ServiceResult.Success();
+    }
 }

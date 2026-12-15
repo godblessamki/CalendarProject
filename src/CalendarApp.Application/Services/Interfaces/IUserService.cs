@@ -23,4 +23,7 @@ public interface IUserService
 
     /// <summary>Updates first and last name. The password and its hash are never touched.</summary>
     Task<ServiceResult> UpdateProfileAsync(string userId, UserProfileViewModel model, CancellationToken cancellationToken = default);
+
+    /// <summary>Stores the web-relative path of the profile image, or clears it when <paramref name="path"/> is null.</summary>
+    Task<ServiceResult> SetProfileImagePathAsync(string userId, string? path, CancellationToken cancellationToken = default);
 }

@@ -24,6 +24,7 @@ try
     // Layers: Infrastructure (database, Identity, Unit of Work) and Application (services).
     // Program.cs is the only place in the Web project that references Infrastructure.
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddFileStorage(builder.Environment.WebRootPath);
     builder.Services.AddApplicationServices();
 
     builder.Services.ConfigureApplicationCookie(options =>

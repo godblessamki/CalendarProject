@@ -1,0 +1,78 @@
+@model UserProfileViewModel
+@{
+    ViewData["Title"] = "Profil";
+    var fullName = string.IsNullOrWhiteSpace(Model.FullName) ? Model.Email : Model.FullName;
+}
+
+<h1 class="mb-4">Profil</h1>
+
+<div class="row g-4">
+    <div class="col-12 col-md-5 col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <partial name="_Avatar" model="(Model.ProfileImagePath, fullName, 128)" />
+                </div>
+                <h2 class="h5 mb-1">@fullName</h2>
+                <p class="text-muted mb-3">@Model.Email</p>
+
+                <form asp-action="UploadImage" method="post" enctype="multipart/form-data" class="text-start">
+                    <label for="image" class="form-label">Profilový obrázok</label>
+                    <input id="image" name="image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif" required aria-describedby="image-help" />
+                    <div id="image-help" class="form-text">Formáty .jpg, .jpeg, .png, .gif, maximálne 2 MB.</div>
+                    @if (ViewData.ModelState["Image"]?.Errors is { Count: > 0 } imageErrors)
+                    {
+                        <div class="text-danger small mt-1" role="alert">@imageErrors[0].ErrorMessage</div>
+                    }
+                    <button type="submit" class="btn btn-primary mt-2">Nahrať</button>
+                </form>
+
+                @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+                {
+                    <form asp-action="RemoveImage" method="post" class="mt-2 text-start">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Odstrániť obrázok</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-7 col-lg-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Osobné údaje</h2>
+                <form asp-action="Edit" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" readonly />
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-lg-6 mb-3">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                            <span asp-validation-for="FirstName" class="invalid-feedback d-block"></span>
+                        </div>
+                        <div class="col-12 col-lg-6 mb-3">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" />
+                            <span asp-validation-for="LastName" class="invalid-feedback d-block"></span>
+                        </div>
+                    </div>
+
+                    <p class="text-muted small">
+                        Registrovaný @Model.CreatedAt.ToLocalTime().ToString("d.M.yyyy") ·
+                        Role: @string.Join(", ", Model.Roles)
+                    </p>
+
+                    <button type="submit" class="btn btn-primary">Uložiť</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
