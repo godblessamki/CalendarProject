@@ -20,8 +20,8 @@ else
             <li class="list-group-item">
                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                     <div>
-                        <a asp-controller="Events" asp-action="Details" asp-route-id="@invitation.EventId" class="fw-semibold text-decoration-none">@invitation.EventTitle</a>
-                        <span class="badge @(invitation.IsPending ? "text-bg-warning" : "text-bg-secondary") ms-1">@invitation.Status.ToLabel()</span>
+                        <a asp-controller="Events" asp-action="Details" asp-route-id="@invitation.EventId" class="fw-semibold">@invitation.EventTitle</a>
+                        <partial name="_StatusPill" model="invitation.Status" />
                         <div class="small text-muted">
                             @invitation.EventStart.ToString("d.M.yyyy HH:mm")
                             @if (!string.IsNullOrWhiteSpace(invitation.EventLocation))

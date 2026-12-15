@@ -2,6 +2,7 @@
 @model ShareCalendarViewModel
 @{
     ViewData["Title"] = "Zdieľať kalendár";
+    var prefix = "share";
 }
 
 <nav aria-label="breadcrumb">
@@ -26,9 +27,8 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="AccessLevel" class="form-label"></label>
-                <select asp-for="AccessLevel" class="form-select"
-                        asp-items="@EnumLabelExtensions.ToSelectList(Model.AccessLevel, l => l.ToLabel()).Where(i => Model.CanGrantManage || i.Value != ((int)CalendarApp.Domain.Enums.ShareAccessLevel.Manage).ToString())"></select>
+                <span class="form-label d-block">@Html.DisplayNameFor(m => m.AccessLevel)</span>
+                <div><partial name="_AccessLevelPicker" model="(Model.AccessLevel, Model.CanGrantManage, prefix)" /></div>
                 <div class="form-text">Používateľ musí zdieľanie najprv prijať. Úroveň Správa môže udeliť iba vlastník.</div>
                 <span asp-validation-for="AccessLevel" class="invalid-feedback d-block"></span>
             </div>

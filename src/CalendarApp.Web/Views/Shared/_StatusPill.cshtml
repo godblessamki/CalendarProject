@@ -1,0 +1,21 @@
+@* Invitation status as text + color (never color alone). Model: InvitationStatus. *@
+@using CalendarApp.Domain.Enums
+@using CalendarApp.Web.Extensions
+@model InvitationStatus
+@{
+    var css = Model switch
+    {
+        InvitationStatus.Accepted => "vc-pill-accepted",
+        InvitationStatus.Declined => "vc-pill-declined",
+        InvitationStatus.Tentative => "vc-pill-tentative",
+        _ => "vc-pill-pending"
+    };
+    var icon = Model switch
+    {
+        InvitationStatus.Accepted => "bi-check-lg",
+        InvitationStatus.Declined => "bi-x-lg",
+        InvitationStatus.Tentative => "bi-question-lg",
+        _ => "bi-hourglass-split"
+    };
+}
+<span class="vc-pill @css"><i class="bi @icon" aria-hidden="true"></i> @Model.ToLabel()</span>

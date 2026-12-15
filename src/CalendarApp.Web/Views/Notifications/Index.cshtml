@@ -1,4 +1,5 @@
 @using CalendarApp.Web.Extensions
+@inject TimeProvider Clock
 @model IReadOnlyList<NotificationViewModel>
 @{
     ViewData["Title"] = "Notifikácie";
@@ -17,18 +18,19 @@
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Zatiaľ nemáte žiadne notifikácie.</p>
+    <partial name="_EmptyState" model="@("Všetko vybavené", "Keď ťa niekto pozve na udalosť alebo s tebou zdieľa kalendár, dozvieš sa to tu.", (string?)null, (string?)null)" />
 }
 else
 {
     <ul class="list-group">
         @foreach (var notification in Model)
         {
-            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-start gap-2 @(notification.IsRead ? "" : "list-group-item-info")">
+            <li class="list-group-item vc-notification d-flex flex-wrap justify-content-between align-items-start gap-2 @(notification.IsRead ? "" : "is-unread")">
                 <div>
+                    @if (!notification.IsRead) { <span class="vc-unread-dot" aria-hidden="true"></span><span class="visually-hidden">Neprečítaná:</span> }
                     <span class="badge text-bg-secondary me-1">@notification.Type.ToLabel()</span>
                     <span class="@(notification.IsRead ? "" : "fw-semibold")">@notification.Message</span>
-                    <div class="small text-muted">@notification.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</div>
+                    <div class="small text-muted"><time datetime="@notification.CreatedAt.ToString("O")" title="@notification.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")">@notification.CreatedAt.ToRelative(Clock.GetUtcNow())</time></div>
                 </div>
                 <div class="d-flex gap-2">
                     <form asp-action="Open" asp-route-id="@notification.Id" method="post">

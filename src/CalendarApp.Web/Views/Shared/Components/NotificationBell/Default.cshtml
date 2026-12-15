@@ -1,3 +1,5 @@
+@using CalendarApp.Web.Extensions
+@inject TimeProvider Clock
 @model NotificationBellViewModel
 
 <div class="dropdown">
@@ -31,9 +33,10 @@
             @foreach (var notification in Model.Recent)
             {
                 <form asp-controller="Notifications" asp-action="Open" asp-route-id="@notification.Id" method="post">
-                    <button type="submit" class="dropdown-item text-wrap py-2 @(notification.IsRead ? "text-muted" : "fw-semibold")">
+                    <button type="submit" class="dropdown-item vc-bell-item text-wrap py-2 @(notification.IsRead ? "text-muted" : "fw-semibold is-unread")">
+                        @if (!notification.IsRead) { <span class="vc-unread-dot" aria-hidden="true"></span><span class="visually-hidden">Neprečítaná:</span> }
                         <span class="d-block">@notification.Message</span>
-                        <span class="d-block small text-muted fw-normal">@notification.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</span>
+                        <span class="d-block small text-muted fw-normal">@notification.CreatedAt.ToRelative(Clock.GetUtcNow())</span>
                     </button>
                 </form>
             }

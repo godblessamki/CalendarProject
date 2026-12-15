@@ -1,4 +1,5 @@
 @using CalendarApp.Web.Extensions
+@using CalendarApp.Application.Common
 @using CalendarApp.Domain.Enums
 @model EventViewModel
 @{
@@ -29,52 +30,44 @@
     }
 </div>
 
-<dl class="row">
-    <dt class="col-sm-3">Kalendár</dt>
-    <dd class="col-sm-9">
-        <partial name="~/Views/Calendars/_CalendarColorDot.cshtml" model="Model.CalendarColor" />
-        <a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a>
-    </dd>
-
-    <dt class="col-sm-3">Začiatok</dt>
-    <dd class="col-sm-9">@Model.StartDate.ToString(dateFormat)</dd>
-
-    <dt class="col-sm-3">Koniec</dt>
-    <dd class="col-sm-9">@endShown.ToString(dateFormat)@(Model.IsAllDay ? " (celodenná)" : "")</dd>
-
-    <dt class="col-sm-3">Opakovanie</dt>
-    <dd class="col-sm-9">
-        @Model.Recurrence.ToLabel()
-        @if (Model.IsRecurring && Model.RecurrenceEndDate is DateTime recurrenceEnd)
-        {
-            <span class="text-muted">do @recurrenceEnd.ToString("d.M.yyyy")</span>
-        }
-    </dd>
-
-    <dt class="col-sm-3">Kategória</dt>
-    <dd class="col-sm-9">
-        @if (Model.CategoryName is not null)
-        {
-            <span class="badge" style="background-color: @Model.CategoryColor">@Model.CategoryName</span>
-        }
-        else
-        {
-            <span class="text-muted">–</span>
-        }
-    </dd>
-
+<div class="vc-meta mb-3">
+    @if (Model.CategoryName is not null)
+    {
+        <p>
+            <span class="badge vc-category-badge" style="background-color: @Model.CategoryColor; color: @ColorContrast.TextColorFor(Model.CategoryColor)">
+                @if (!string.IsNullOrEmpty(Model.CategoryIcon)) { <i class="bi @Model.CategoryIcon" aria-hidden="true"></i> }
+                @Model.CategoryName
+            </span>
+        </p>
+    }
+    <p>
+        <i class="bi bi-clock" aria-hidden="true"></i>
+        <span class="visually-hidden">Kedy:</span>
+        @Model.StartDate.ToString(dateFormat) – @endShown.ToString(dateFormat)@(Model.IsAllDay ? " (celodenná)" : "")
+    </p>
+    @if (Model.IsRecurring)
+    {
+        <p>
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            <span class="visually-hidden">Opakovanie:</span>
+            @Model.Recurrence.ToLabel()@if (Model.RecurrenceEndDate is DateTime recurrenceEnd) { <span class="text-muted"> do @recurrenceEnd.ToString("d.M.yyyy")</span> }
+        </p>
+    }
     @if (!string.IsNullOrWhiteSpace(Model.Location))
     {
-        <dt class="col-sm-3">Miesto</dt>
-        <dd class="col-sm-9">@Model.Location</dd>
+        <p><i class="bi bi-geo-alt" aria-hidden="true"></i> <span class="visually-hidden">Miesto:</span> @Model.Location</p>
     }
-
+    <p>
+        <i class="bi bi-calendar3" aria-hidden="true"></i>
+        <span class="visually-hidden">Kalendár:</span>
+        <partial name="~/Views/Calendars/_CalendarColorDot.cshtml" model="Model.CalendarColor" />
+        <a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a>
+    </p>
     @if (!string.IsNullOrWhiteSpace(Model.Description))
     {
-        <dt class="col-sm-3">Popis</dt>
-        <dd class="col-sm-9">@Model.Description</dd>
+        <p class="vc-description">@Model.Description</p>
     }
-</dl>
+</div>
 
 @if (myInvitation is not null)
 {
@@ -95,7 +88,7 @@
             <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
                     @invitation.InvitedUserName
-                    <span class="badge @(invitation.IsPending ? "text-bg-warning" : "text-bg-secondary") ms-1">@invitation.Status.ToLabel()</span>
+                    <span class="ms-1"><partial name="_StatusPill" model="invitation.Status" /></span>
                     @if (!string.IsNullOrWhiteSpace(invitation.Message))
                     {
                         <div class="small text-muted fst-italic">„@invitation.Message“</div>
