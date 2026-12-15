@@ -25,10 +25,12 @@ public class CalendarShareConfiguration : IEntityTypeConfiguration<CalendarShare
             .HasForeignKey(cs => cs.CalendarId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Restrict, not Cascade: SQL Server rejects a second cascade path to this table (user -> calendar/event -> row).
+        // Deleting a user removes these rows explicitly (AdminUserService).
         builder.HasOne<ApplicationUser>()
             .WithMany(u => u.SharedCalendars)
             .HasForeignKey(cs => cs.SharedWithUserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<ShareAccessLevelLookup>()
             .WithMany()

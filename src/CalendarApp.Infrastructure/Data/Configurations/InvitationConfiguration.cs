@@ -29,10 +29,12 @@ public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
             .HasForeignKey(i => i.EventId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Restrict, not Cascade: SQL Server rejects a second cascade path to this table (user -> calendar/event -> row).
+        // Deleting a user removes these rows explicitly (AdminUserService).
         builder.HasOne<ApplicationUser>()
             .WithMany(u => u.Invitations)
             .HasForeignKey(i => i.InvitedUserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<InvitationStatusLookup>()
             .WithMany()

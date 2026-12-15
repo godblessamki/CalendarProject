@@ -3,6 +3,7 @@ namespace CalendarApp.Infrastructure.Identity;
 using CalendarApp.Application.Common;
 using CalendarApp.Application.Services.Interfaces;
 using CalendarApp.Application.ViewModels;
+using CalendarApp.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,11 +16,13 @@ public class AdminUserService : IAdminUserService
     private const int PageSize = 15;
 
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ApplicationDbContext _context;
     private readonly TimeProvider _timeProvider;
 
-    public AdminUserService(UserManager<ApplicationUser> userManager, TimeProvider timeProvider)
+    public AdminUserService(UserManager<ApplicationUser> userManager, ApplicationDbContext context, TimeProvider timeProvider)
     {
         _userManager = userManager;
+        _context = context;
         _timeProvider = timeProvider;
     }
 
@@ -225,8 +228,23 @@ public class AdminUserService : IAdminUserService
             return ServiceResult.Invalid("Posledného administrátora nemožno zmazať.");
         }
 
+        // The user's notifications, invitations and received shares do not cascade from the user in the database
+        // (SQL Server allows only one cascade path; they already cascade from calendars and events), so remove
+        // them here, together with the user in one transaction. The user's own calendars cascade in the database.
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+        await _context.Notifications.Where(n => n.UserId == id).ExecuteDeleteAsync(cancellationToken);
+        await _context.Invitations.Where(i => i.InvitedUserId == id).ExecuteDeleteAsync(cancellationToken);
+        await _context.CalendarShares.Where(s => s.SharedWithUserId == id).ExecuteDeleteAsync(cancellationToken);
+
         var deleted = await _userManager.DeleteAsync(user);
-        return deleted.Succeeded ? ServiceResult.Success() : ServiceResult.Invalid(ToErrors(deleted));
+        if (!deleted.Succeeded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return ServiceResult.Invalid(ToErrors(deleted));
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return ServiceResult.Success();
     }
 
     private async Task<bool> IsLastAdminAsync(ApplicationUser user)

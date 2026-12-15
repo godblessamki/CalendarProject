@@ -269,7 +269,7 @@ namespace CalendarApp.Infrastructure.Migrations
                         column: x => x.SharedWithUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_CalendarShares_Calendars_CalendarId",
                         column: x => x.CalendarId,
@@ -348,7 +348,7 @@ namespace CalendarApp.Infrastructure.Migrations
                         column: x => x.InvitedUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Invitations_Events_EventId",
                         column: x => x.EventId,
@@ -386,7 +386,7 @@ namespace CalendarApp.Infrastructure.Migrations
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Notifications_Events_EventId",
                         column: x => x.EventId,

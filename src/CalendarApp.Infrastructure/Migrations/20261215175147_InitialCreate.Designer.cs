@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CalendarApp.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261118225848_InitialCreate")]
+    [Migration("20261215175147_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -20,7 +20,7 @@ namespace CalendarApp.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -681,7 +681,7 @@ namespace CalendarApp.Infrastructure.Migrations
                     b.HasOne("CalendarApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany("SharedCalendars")
                         .HasForeignKey("SharedWithUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Calendar");
@@ -722,7 +722,7 @@ namespace CalendarApp.Infrastructure.Migrations
                     b.HasOne("CalendarApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany("Invitations")
                         .HasForeignKey("InvitedUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("CalendarApp.Domain.Entities.InvitationStatusLookup", null)
@@ -750,7 +750,7 @@ namespace CalendarApp.Infrastructure.Migrations
                     b.HasOne("CalendarApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany("Notifications")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Event");
