@@ -46,6 +46,32 @@ public class EventsController : AppControllerBase
         return View(model);
     }
 
+    // GET: /Events/Week?date=2026-12-15
+    [HttpGet]
+    public Task<IActionResult> Week(DateTime? date, CancellationToken cancellationToken) => Timeline(CalendarViewMode.Week, date, cancellationToken);
+
+    // GET: /Events/Day?date=2026-12-15
+    [HttpGet]
+    public Task<IActionResult> Day(DateTime? date, CancellationToken cancellationToken) => Timeline(CalendarViewMode.Day, date, cancellationToken);
+
+    private async Task<IActionResult> Timeline(CalendarViewMode mode, DateTime? date, CancellationToken cancellationToken)
+    {
+        var now = _timeProvider.GetLocalNow().DateTime;
+        var anchor = (date is { Year: >= 1 and <= 9998 } d ? d : now).Date;
+        var userId = User.GetUserId();
+
+        var first = mode == CalendarViewMode.Week ? TimelineViewModel.WeekStart(anchor) : anchor;
+        var dayCount = mode == CalendarViewMode.Week ? 7 : 1;
+        var occurrences = await _eventService.GetOccurrencesAsync(userId, first, first.AddDays(dayCount).AddTicks(-1), null, cancellationToken);
+
+        return View(mode.ToString(), new EventTimelinePageViewModel
+        {
+            Header = new CalendarHeaderViewModel { Mode = mode, Anchor = anchor, Today = now.Date },
+            Calendars = await _calendarService.GetCalendarsForUserAsync(userId, cancellationToken),
+            Timeline = TimelineViewModel.Build(first, dayCount, now, occurrences)
+        });
+    }
+
     // GET: /Events/Details/5
     [HttpGet]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)

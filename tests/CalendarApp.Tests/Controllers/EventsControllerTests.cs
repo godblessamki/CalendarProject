@@ -118,6 +118,59 @@ public class EventsControllerTests : ServiceTestBase
         Assert.Equal(new DateTime(2026, 11, 1), model.PreviousMonth);
     }
 
+    // --- Week and day ---
+
+    [Fact]
+    public async Task Week_ShowsMondayToSunday_WithTheRecurringOccurrenceOfThatWeek()
+    {
+        await ArrangeDataAsync();
+        var (controller, context) = CreateController();
+        using var _ = context;
+
+        var result = await controller.Week(new DateTime(2026, 12, 10), CancellationToken.None);
+
+        var model = Assert.IsType<EventTimelinePageViewModel>(Assert.IsType<ViewResult>(result).Model);
+        Assert.Equal(CalendarViewMode.Week, model.Header.Mode);
+        Assert.Equal(7, model.Timeline.Days.Count);
+        Assert.Equal(new DateTime(2026, 12, 7), model.Timeline.Days[0].Date);
+        var training = Assert.Single(model.Timeline.Days.SelectMany(d => d.Items));
+        Assert.Equal("Týždenný tréning", training.Occurrence.Title);
+        Assert.Equal(new DateTime(2026, 12, 10), model.Timeline.Days.Single(d => d.Items.Count > 0).Date);
+        Assert.Single(model.Calendars); // Alice sees only her own calendar
+    }
+
+    [Fact]
+    public async Task Day_WithoutDate_ShowsTodayAndNeverOtherUsersEvents()
+    {
+        await ArrangeDataAsync();
+        var (controller, context) = CreateController();
+        using var _ = context;
+
+        var today = Assert.IsType<EventTimelinePageViewModel>(Assert.IsType<ViewResult>(await controller.Day(null, CancellationToken.None)).Model);
+        var bobsDay = Assert.IsType<EventTimelinePageViewModel>(Assert.IsType<ViewResult>(await controller.Day(new DateTime(2026, 12, 2), CancellationToken.None)).Model);
+
+        var day = Assert.Single(today.Timeline.Days);
+        Assert.True(day.IsToday);
+        Assert.Equal(new DateTime(2026, 12, 8), day.Date);
+        Assert.Empty(bobsDay.Timeline.Days[0].Items); // Bob's event on 2 December is not shared with Alice
+    }
+
+    [Fact]
+    public async Task Index_HeaderAnchorIsTodayInTheCurrentMonth_AndTheFirstElsewhere()
+    {
+        var (controller, context) = CreateController();
+        using var _ = context;
+
+        var current = Assert.IsType<EventListViewModel>(Assert.IsType<ViewResult>(await controller.Index(2026, 12, null, CancellationToken.None)).Model);
+        var other = Assert.IsType<EventListViewModel>(Assert.IsType<ViewResult>(await controller.Index(2027, 2, null, CancellationToken.None)).Model);
+
+        Assert.Equal(new DateTime(2026, 12, 8), current.Header.Anchor);
+        Assert.True(current.Header.IsCurrentPeriod);
+        Assert.Equal(new DateTime(2027, 2, 1), other.Header.Anchor);
+        Assert.False(other.Header.IsCurrentPeriod);
+        Assert.Equal(new DateTime(2027, 1, 1), other.Header.Previous);
+    }
+
     // --- Details ---
 
     [Fact]

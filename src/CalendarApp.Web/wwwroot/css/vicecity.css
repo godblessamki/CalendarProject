@@ -902,7 +902,7 @@ body::before {
 
 .vc-cal-title {
   font-family: var(--vc-font-display);
-  font-size: clamp(1.6rem, 5vw, 2.5rem);
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -980,7 +980,18 @@ body::before {
   line-height: 1.6rem;
   min-width: 1.6rem;
   text-align: center;
-  pointer-events: none;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 50%;
+}
+
+.vc-day-number:hover {
+  color: var(--vc-neon-pink);
+}
+
+.vc-day.is-today .vc-day-number:hover {
+  color: var(--vc-night);
+  box-shadow: 0 0 8px var(--vc-neon-cyan);
 }
 
 .vc-day.is-today {
@@ -1053,19 +1064,8 @@ body::before {
   font-weight: 600;
 }
 
-/* Max 3 chips per cell from lg, 2 from md; the rest sits behind the "+N" button */
-.vc-slot-hidden { display: none; }
-.vc-slot-lg { display: none; }
-.vc-more-md { display: inline; }
-.vc-more-lg { display: none; }
-.vc-more-md-only { display: block; }
-
-@media (min-width: 992px) {
-  .vc-slot-lg { display: block; }
-  .vc-more-md { display: none; }
-  .vc-more-lg { display: inline; }
-  .vc-more-md-only { display: none; }
-}
+/* Max 3 chips per cell from lg, 2 from md; site.js hides the rest and writes the "+N" button */
+.vc-slot[hidden] { display: none; }
 
 .vc-more {
   align-self: flex-start;
@@ -1133,4 +1133,297 @@ body::before {
   padding: .45rem .6rem;
   font-size: .95rem;
   border-radius: .5rem;
+}
+
+/* ---------- 15. Calendar shell: sidebar, view switcher, week and day views ---------- */
+.vc-cal-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 992px) {
+  .vc-cal-shell {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .vc-sidebar.collapse:not(.show) {
+    display: block;
+  }
+}
+
+.vc-sidebar {
+  padding: .9rem 1rem;
+  border: 1px solid var(--vc-glass-border);
+  border-radius: var(--vc-radius);
+  background: rgba(255, 255, 255, .04);
+}
+
+.vc-sidebar-title {
+  font-size: 1rem;
+  color: var(--vc-neon-cyan);
+  margin-bottom: .6rem;
+}
+
+.vc-cal-toggle {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .3rem 0;
+  cursor: pointer;
+  color: var(--vc-text);
+}
+
+.vc-cal-dot {
+  flex: none;
+  width: .85rem;
+  height: .85rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .5);
+}
+
+.vc-cal-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vc-cal-shared {
+  color: var(--vc-text-muted);
+}
+
+.vc-cal-toggle input:not(:checked) ~ .vc-cal-dot {
+  background: transparent !important;
+}
+
+.vc-cal-toggle input:not(:checked) ~ .vc-cal-name {
+  color: var(--vc-text-muted);
+  text-decoration: line-through;
+}
+
+/* Hidden calendars (state set by site.js on the shell) */
+[data-calendar-hidden] {
+  display: none !important;
+}
+
+/* Segmented control: Month / Week / Day */
+.vc-segmented {
+  display: inline-flex;
+  border: 1px solid var(--vc-neon-cyan);
+  border-radius: 50rem;
+  overflow: hidden;
+}
+
+.vc-segment {
+  padding: .4rem .9rem;
+  font-family: var(--vc-font-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .9rem;
+  color: var(--vc-neon-cyan);
+  text-decoration: none;
+}
+
+.vc-segment + .vc-segment {
+  border-left: 1px solid rgba(var(--vc-neon-cyan-rgb), .5);
+}
+
+.vc-segment:hover {
+  background: rgba(var(--vc-neon-cyan-rgb), .12);
+  color: var(--vc-neon-cyan);
+}
+
+.vc-segment.active {
+  background: var(--vc-gradient-primary);
+  color: var(--vc-night);
+}
+
+/* Week and day */
+.vc-tl {
+  --vc-hour: 3.25rem;
+  --vc-gutter: 3.5rem;
+  border: 1px solid var(--vc-glass-border);
+  border-radius: .75rem;
+  overflow: hidden;
+  background: rgba(var(--vc-night-rgb), .35);
+}
+
+.vc-tl-row {
+  display: grid;
+  grid-template-columns: var(--vc-gutter) repeat(var(--vc-days), minmax(0, 1fr));
+}
+
+.vc-tl-gutter {
+  font-family: var(--vc-font-display);
+  font-size: .8rem;
+  letter-spacing: .06em;
+  color: var(--vc-text-muted);
+  text-align: right;
+  padding-right: .5rem;
+}
+
+.vc-tl-cell {
+  min-width: 0;
+  border-left: 1px solid var(--vc-glass-border);
+}
+
+.vc-tl-head {
+  border-bottom: 1px solid var(--vc-glass-border);
+}
+
+.vc-tl-daycell {
+  padding: .35rem 0;
+  text-align: center;
+}
+
+.vc-tl-daylink {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  color: var(--vc-text);
+  text-decoration: none;
+}
+
+.vc-tl-dow {
+  font-family: var(--vc-font-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .8rem;
+  color: var(--vc-neon-cyan);
+}
+
+.vc-tl-dom {
+  font-family: var(--vc-font-display);
+  font-size: 1.2rem;
+  width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  border-radius: 50%;
+}
+
+.vc-tl-daycell.is-today .vc-tl-dom {
+  background: var(--vc-neon-cyan);
+  color: var(--vc-night);
+}
+
+.vc-tl-allday {
+  border-bottom: 1px solid var(--vc-glass-border);
+  min-height: 2rem;
+}
+
+.vc-tl-allday .vc-tl-gutter {
+  align-self: center;
+  font-size: .7rem;
+  line-height: 1.1;
+}
+
+.vc-tl-allday .vc-tl-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+}
+
+.vc-tl-scroll {
+  max-height: min(65vh, 40rem);
+  overflow-y: auto;
+}
+
+.vc-tl-body {
+  height: calc(24 * var(--vc-hour));
+}
+
+.vc-tl-hours {
+  position: relative;
+}
+
+.vc-tl-hours span {
+  position: absolute;
+  right: .5rem;
+  transform: translateY(-50%);
+}
+
+.vc-tl-col {
+  position: relative;
+  background-image: repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--vc-hour) - 1px), var(--vc-glass-border) calc(var(--vc-hour) - 1px), var(--vc-glass-border) var(--vc-hour));
+}
+
+.vc-tl .is-weekend {
+  background-color: rgba(244, 169, 138, .08);
+}
+
+.vc-tl-col.is-today {
+  box-shadow: inset 0 0 0 1px rgba(var(--vc-neon-cyan-rgb), .55);
+}
+
+.vc-block {
+  position: absolute;
+  padding: 1px;
+  min-width: 0;
+}
+
+.vc-block .vc-chip {
+  height: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  overflow: hidden;
+  padding-top: .2rem;
+  white-space: normal;
+  row-gap: 0;
+}
+
+.vc-block .vc-chip-title {
+  flex: 1 0 100%;
+  line-height: 1.25;
+}
+
+.vc-block .vc-chip .ms-auto {
+  position: absolute;
+  right: .35rem;
+  top: .2rem;
+}
+
+.vc-block .vc-chip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The "now" line */
+.vc-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--vc-neon-orange);
+  box-shadow: 0 0 6px var(--vc-neon-orange);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vc-now::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--vc-neon-orange);
+  box-shadow: 0 0 6px var(--vc-neon-orange);
+}
+
+/* Below md the week view shows only the chosen day */
+@media (max-width: 767.98px) {
+  .vc-tl-week {
+    --vc-days: 1 !important;
+  }
+
+  .vc-tl-week .vc-tl-cell:not(.is-anchor) {
+    display: none;
+  }
 }

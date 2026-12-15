@@ -24,20 +24,18 @@
                 <div class="@classes" role="gridcell" @(day.IsToday ? "aria-current=date" : "")>
                     <a class="vc-day-add" asp-action="Create" asp-route-calendarId="@Model.CalendarId" asp-route-start="@day.Date.AddHours(9).ToString("yyyy-MM-ddTHH:mm")"
                        aria-label="Pridať udalosť @day.Date.ToString("d. MMMM", culture)"></a>
-                    <span class="vc-day-number">@day.Date.Day</span>
+                    <a class="vc-day-number" asp-action="Day" asp-route-date="@day.Date.ToString("yyyy-MM-dd")" aria-label="Zobraziť deň @day.Date.ToString("d. MMMM", culture)">@day.Date.Day</a>
                     <div class="vc-day-events">
                         @for (var i = 0; i < day.Events.Count; i++)
                         {
-                            <div class="vc-slot vc-slot-@(i < 2 ? "always" : i == 2 ? "lg" : "hidden")">
+                            <div class="vc-slot" @(i >= 3 ? "hidden" : "")>
                                 <partial name="_EventChip" model="(day.Events[i], day.Date)" />
                             </div>
                         }
                         @if (day.Events.Count > 2)
                         {
-                            <button type="button" class="vc-more @(day.Events.Count > 3 ? "" : "vc-more-md-only")" data-vc-more
-                                    aria-label="Zobraziť všetky udalosti dňa @day.Date.ToString("d. MMMM", culture)">
-                                <span class="vc-more-lg">+@(Math.Max(more, 0)) ďalšie</span><span class="vc-more-md">+@(day.Events.Count - 2) ďalšie</span>
-                            </button>
+                            <button type="button" class="vc-more" data-vc-more hidden
+                                    aria-label="Zobraziť všetky udalosti dňa @day.Date.ToString("d. MMMM", culture)"></button>
                             <div class="vc-day-all d-none" data-vc-title="@day.Date.ToString("dddd d. MMMM", culture)">
                                 @foreach (var occurrence in day.Events)
                                 {

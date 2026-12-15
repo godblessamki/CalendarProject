@@ -1,38 +1,12 @@
-@using System.Globalization
 @model EventListViewModel
 @{
     ViewData["Title"] = "Udalosti";
-    var culture = new CultureInfo("sk-SK");
-    var monthName = Model.MonthStart.ToString("MMMM yyyy", culture);
-    var isCurrentMonth = Model.Today.Year == Model.Year && Model.Today.Month == Model.Month;
 }
 
-<div class="vc-cal-header">
-    <div class="vc-cal-nav">
-        <a class="btn btn-outline-secondary btn-icon" asp-action="Index" asp-route-year="@Model.PreviousMonth.Year" asp-route-month="@Model.PreviousMonth.Month" asp-route-calendarId="@Model.CalendarId" aria-label="Predchádzajúci mesiac"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
-        <h1 class="vc-cal-title" aria-live="polite">@monthName</h1>
-        <a class="btn btn-outline-secondary btn-icon" asp-action="Index" asp-route-year="@Model.NextMonth.Year" asp-route-month="@Model.NextMonth.Month" asp-route-calendarId="@Model.CalendarId" aria-label="Nasledujúci mesiac"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-    </div>
-    <div class="vc-cal-actions">
-        @if (!isCurrentMonth)
-        {
-            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-year="@Model.Today.Year" asp-route-month="@Model.Today.Month" asp-route-calendarId="@Model.CalendarId">Dnes</a>
-        }
-        <form method="get" asp-action="Index" class="d-flex">
-            <input type="hidden" name="year" value="@Model.Year" />
-            <input type="hidden" name="month" value="@Model.Month" />
-            <label for="calendarId" class="visually-hidden">Kalendár</label>
-            <select id="calendarId" name="calendarId" class="form-select" onchange="this.form.submit()">
-                <option value="">Všetky kalendáre</option>
-                @foreach (var calendar in Model.Calendars)
-                {
-                    <option value="@calendar.Id" selected="@(calendar.Id == Model.CalendarId)">@calendar.Name</option>
-                }
-            </select>
-            <noscript><button type="submit" class="btn btn-outline-primary ms-2">Filtrovať</button></noscript>
-        </form>
-        <a class="btn btn-primary" asp-action="Create" asp-route-calendarId="@Model.CalendarId">Nová udalosť</a>
+<partial name="_CalendarHeader" model="Model.Header" />
+<div class="vc-cal-shell">
+    <partial name="_CalendarSidebar" model="Model.Calendars" />
+    <div class="vc-cal-main">
+        <partial name="_MonthGrid" model="Model" />
     </div>
 </div>
-
-<partial name="_MonthGrid" model="Model" />
