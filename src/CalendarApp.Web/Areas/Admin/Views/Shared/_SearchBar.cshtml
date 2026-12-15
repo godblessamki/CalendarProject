@@ -2,10 +2,10 @@
 @model string?
 
 <div class="col-12 col-md-6 col-lg-4">
-    <label for="search" class="visually-hidden">Hľadať</label>
-    <input id="search" name="search" value="@Model" class="form-control" placeholder="Hľadať…" autocomplete="off" />
+    <label for="search" class="visually-hidden">Search</label>
+    <input id="search" name="search" value="@Model" class="form-control" placeholder="Search…" autocomplete="off" />
 </div>
 <div class="col-auto">
-    <button type="submit" class="btn btn-outline-primary">Hľadať</button>
-    <a class="btn btn-outline-secondary" href="@Context.Request.Path">Zrušiť filter</a>
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <a class="btn btn-outline-secondary" href="@Context.Request.Path">Clear filter</a>
 </div>

@@ -18,7 +18,7 @@ public class EventServiceTests : ServiceTestBase
             new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId },
             new Calendar { Id = 2, Name = "Bob", Color = "#222222", OwnerId = BobId });
         db.Categories.Add(new Category { Id = 1, Name = "Lecture", Color = "#00ffff", Icon = "bi-mortarboard" });
-        db.Events.Add(new Event { Id = 10, Title = "Bobova porada", CalendarId = 2, StartDate = Start, EndDate = Start.AddHours(1) });
+        db.Events.Add(new Event { Id = 10, Title = "Bob's meeting", CalendarId = 2, StartDate = Start, EndDate = Start.AddHours(1) });
         if (aliceAccessToBobsCalendar is ShareAccessLevel level)
         {
             db.CalendarShares.Add(new CalendarShare { CalendarId = 2, SharedWithUserId = AliceId, AccessLevel = level, IsAccepted = true });
@@ -27,7 +27,7 @@ public class EventServiceTests : ServiceTestBase
 
     private static EventCreateViewModel NewEvent(int calendarId = 1) => new()
     {
-        Title = "Prednáška",
+        Title = "Lecture",
         StartDate = Start,
         EndDate = Start.AddHours(2),
         CalendarId = calendarId,
@@ -48,7 +48,7 @@ public class EventServiceTests : ServiceTestBase
         }
 
         var ev = await QueryAsync(db => db.Events.Include(e => e.Category).SingleAsync(e => e.Id == id));
-        Assert.Equal("Prednáška", ev.Title);
+        Assert.Equal("Lecture", ev.Title);
         Assert.Equal(1, ev.CalendarId);
         Assert.Equal("Lecture", ev.Category?.Name);
         Assert.Equal(Now, ev.CreatedAt);
@@ -126,13 +126,13 @@ public class EventServiceTests : ServiceTestBase
             Assert.True(edit.Succeeded);
 
             var model = edit.Value!;
-            model.Title = "Presunutá porada";
+            model.Title = "Moved meeting";
             model.StartDate = Start.AddDays(1);
             model.EndDate = Start.AddDays(1).AddHours(1);
             Assert.True((await services.Events.UpdateAsync(model, AliceId)).Succeeded);
         }
 
-        Assert.Equal("Presunutá porada", await QueryAsync(db => db.Events.Where(e => e.Id == 10).Select(e => e.Title).SingleAsync()));
+        Assert.Equal("Moved meeting", await QueryAsync(db => db.Events.Where(e => e.Id == 10).Select(e => e.Title).SingleAsync()));
 
         using (var services = CreateServices())
         {
@@ -150,7 +150,7 @@ public class EventServiceTests : ServiceTestBase
             db.Calendars.Add(new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId });
             db.Events.Add(new Event
             {
-                Title = "Tréning",
+                Title = "Training",
                 CalendarId = 1,
                 StartDate = Start,
                 EndDate = Start.AddHours(1),
@@ -174,12 +174,12 @@ public class EventServiceTests : ServiceTestBase
     public async Task GetOccurrencesAsync_SkipsCalendarsWithoutAccess()
     {
         await ArrangeCalendarsAsync();
-        await ArrangeAsync(db => db.Events.Add(new Event { Title = "Môj", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(1) }));
+        await ArrangeAsync(db => db.Events.Add(new Event { Title = "Mine", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(1) }));
 
         using var services = CreateServices();
         var occurrences = await services.Events.GetOccurrencesAsync(AliceId, Start.AddDays(-1), Start.AddDays(1));
 
-        Assert.Equal("Môj", Assert.Single(occurrences).Title);
+        Assert.Equal("Mine", Assert.Single(occurrences).Title);
     }
 
     // --- Reminders (the clock stands at 2026-12-08 12:00, local time = UTC) ---
@@ -188,7 +188,7 @@ public class EventServiceTests : ServiceTestBase
 
     private static EventCreateViewModel NewFutureEvent(int? reminderMinutes, DateTime? start = null) => new()
     {
-        Title = "Večera",
+        Title = "Dinner",
         StartDate = start ?? FutureStart,
         EndDate = (start ?? FutureStart).AddHours(2),
         CalendarId = 1,
@@ -215,7 +215,7 @@ public class EventServiceTests : ServiceTestBase
         var reminder = Assert.Single(await RemindersAsync());
         Assert.Equal((AliceId, eventId), (reminder.UserId, reminder.EventId));
         Assert.Equal(new DateTime(2026, 12, 20, 17, 0, 0), reminder.RemindAt);
-        Assert.Contains("Večera", reminder.Message);
+        Assert.Contains("Dinner", reminder.Message);
 
         using var services = CreateServices();
         Assert.Empty(await services.Notifications.GetForUserAsync(AliceId));
@@ -251,7 +251,7 @@ public class EventServiceTests : ServiceTestBase
 
         EventEditViewModel Edit(int? minutes) => new()
         {
-            Id = eventId, Title = "Večera", StartDate = FutureStart, EndDate = FutureStart.AddHours(2), CalendarId = 1, ReminderMinutes = minutes
+            Id = eventId, Title = "Dinner", StartDate = FutureStart, EndDate = FutureStart.AddHours(2), CalendarId = 1, ReminderMinutes = minutes
         };
 
         using (var services = CreateServices())
@@ -279,7 +279,7 @@ public class EventServiceTests : ServiceTestBase
         {
             var model = new EventEditViewModel
             {
-                Id = eventId, Title = "Večera", Description = "Nový popis", StartDate = FutureStart, EndDate = FutureStart.AddHours(2), CalendarId = 1, ReminderMinutes = 60
+                Id = eventId, Title = "Dinner", Description = "New description", StartDate = FutureStart, EndDate = FutureStart.AddHours(2), CalendarId = 1, ReminderMinutes = 60
             };
             Assert.True((await services.Events.UpdateAsync(model, AliceId)).Succeeded);
         }
@@ -298,7 +298,7 @@ public class EventServiceTests : ServiceTestBase
             var newStart = FutureStart.AddDays(1);
             var model = new EventEditViewModel
             {
-                Id = eventId, Title = "Večera", StartDate = newStart, EndDate = newStart.AddHours(2), CalendarId = 1, ReminderMinutes = 60
+                Id = eventId, Title = "Dinner", StartDate = newStart, EndDate = newStart.AddHours(2), CalendarId = 1, ReminderMinutes = 60
             };
             Assert.True((await services.Events.UpdateAsync(model, AliceId)).Succeeded);
         }

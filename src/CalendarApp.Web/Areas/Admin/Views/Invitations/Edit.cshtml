@@ -1,23 +1,23 @@
 @model AdminInvitationFormViewModel
 @{
-    ViewData["Title"] = "Upraviť pozvánku";
+    ViewData["Title"] = "Edit invitation";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Pozvánky</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Upraviť pozvánku</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Invitations</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit invitation</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Upraviť pozvánku</h1>
+        <h1 class="mb-3">Edit invitation</h1>
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
             <partial name="_InvitationForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Uložiť</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
         </form>
     </div>
 </div>

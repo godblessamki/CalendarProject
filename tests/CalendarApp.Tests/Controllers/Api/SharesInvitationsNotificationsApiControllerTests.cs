@@ -20,7 +20,7 @@ public class SharesInvitationsNotificationsApiControllerTests : ServiceTestBase
     {
         var db = Database.CreateContext();
         context = db;
-        return factory(new ApplicationUnitOfWork(db), new FakeUserService(db)).WithUser(userId, $"{userId}@test.sk");
+        return factory(new ApplicationUnitOfWork(db), new FakeUserService(db)).WithUser(userId, $"{userId}@test.com");
     }
 
     private SharesApiController Shares(string userId, out IDisposable context)
@@ -35,7 +35,7 @@ public class SharesInvitationsNotificationsApiControllerTests : ServiceTestBase
     private Task ArrangeDataAsync() => ArrangeAsync(db =>
     {
         db.Calendars.Add(new Calendar { Id = 1, Name = "Bob", Color = "#222222", OwnerId = BobId });
-        db.Events.Add(new Event { Id = 1, CalendarId = 1, Title = "Párty", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(1), CreatedAt = Now, UpdatedAt = Now });
+        db.Events.Add(new Event { Id = 1, CalendarId = 1, Title = "Party", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(1), CreatedAt = Now, UpdatedAt = Now });
     });
 
     private static int Status(IActionResult result) => Assert.IsType<ObjectResult>(result).StatusCode!.Value;
@@ -49,10 +49,10 @@ public class SharesInvitationsNotificationsApiControllerTests : ServiceTestBase
         var owner = Shares(BobId, out var ownerContext);
         using (ownerContext)
         {
-            var created = Assert.IsType<CreatedAtActionResult>(await owner.Share(1, new ShareCalendarRequestDto { Email = "alice@test.sk", AccessLevel = ShareAccessLevel.ReadWrite }, CancellationToken.None));
+            var created = Assert.IsType<CreatedAtActionResult>(await owner.Share(1, new ShareCalendarRequestDto { Email = "alice@test.com", AccessLevel = ShareAccessLevel.ReadWrite }, CancellationToken.None));
             shareId = (int)created.Value!.GetType().GetProperty("id")!.GetValue(created.Value)!;
 
-            var duplicate = await owner.Share(1, new ShareCalendarRequestDto { Email = "alice@test.sk" }, CancellationToken.None);
+            var duplicate = await owner.Share(1, new ShareCalendarRequestDto { Email = "alice@test.com" }, CancellationToken.None);
             Assert.IsType<ValidationProblemDetails>(Assert.IsType<ObjectResult>(duplicate).Value);
             var listed = Assert.IsAssignableFrom<IReadOnlyList<CalendarShareViewModel>>(Assert.IsType<OkObjectResult>(await owner.GetForCalendar(1, CancellationToken.None)).Value);
             Assert.False(Assert.Single(listed).IsAccepted);
@@ -114,8 +114,8 @@ public class SharesInvitationsNotificationsApiControllerTests : ServiceTestBase
         var organizer = Invitations(BobId, out var organizerContext);
         using (organizerContext)
         {
-            Assert.IsType<CreatedAtActionResult>(await organizer.Invite(1, new InviteUserRequestDto { Email = "carol@test.sk", Message = "Príď" }, CancellationToken.None));
-            Assert.IsType<ValidationProblemDetails>(Assert.IsType<ObjectResult>(await organizer.Invite(1, new InviteUserRequestDto { Email = "nobody@test.sk" }, CancellationToken.None)).Value);
+            Assert.IsType<CreatedAtActionResult>(await organizer.Invite(1, new InviteUserRequestDto { Email = "carol@test.com", Message = "Come" }, CancellationToken.None));
+            Assert.IsType<ValidationProblemDetails>(Assert.IsType<ObjectResult>(await organizer.Invite(1, new InviteUserRequestDto { Email = "nobody@test.com" }, CancellationToken.None)).Value);
             Assert.Single(Assert.IsAssignableFrom<IReadOnlyList<InvitationViewModel>>(Assert.IsType<OkObjectResult>(await organizer.GetForEvent(1, CancellationToken.None)).Value));
         }
 
@@ -147,8 +147,8 @@ public class SharesInvitationsNotificationsApiControllerTests : ServiceTestBase
     public async Task Notifications_ListReadAndDelete_OnlyForTheCurrentUser()
     {
         await ArrangeAsync(db => db.Notifications.AddRange(
-            new Notification { Id = 1, UserId = AliceId, Message = "Alica 1", CreatedAt = Now },
-            new Notification { Id = 2, UserId = AliceId, Message = "Alica 2", CreatedAt = Now.AddMinutes(1) },
+            new Notification { Id = 1, UserId = AliceId, Message = "Alice 1", CreatedAt = Now },
+            new Notification { Id = 2, UserId = AliceId, Message = "Alice 2", CreatedAt = Now.AddMinutes(1) },
             new Notification { Id = 3, UserId = BobId, Message = "Bob", CreatedAt = Now }));
         var controller = Notifications(AliceId, out var context);
         using var _ = context;
@@ -172,14 +172,14 @@ public class SharesInvitationsNotificationsApiControllerTests : ServiceTestBase
     [Fact]
     public async Task Categories_AreReadOnlyAndReturnedForEveryUser()
     {
-        await ArrangeAsync(db => db.Categories.Add(new Category { Id = 1, Name = "Šport", Color = "#00ff00" }));
+        await ArrangeAsync(db => db.Categories.Add(new Category { Id = 1, Name = "Sport", Color = "#00ff00" }));
         var context = Database.CreateContext();
         using var _ = context;
-        var controller = new CategoriesApiController(new CategoryService(new ApplicationUnitOfWork(context))).WithUser(AliceId, "alice@test.sk");
+        var controller = new CategoriesApiController(new CategoryService(new ApplicationUnitOfWork(context))).WithUser(AliceId, "alice@test.com");
 
         var all = Assert.IsAssignableFrom<IReadOnlyList<CategoryViewModel>>(Assert.IsType<OkObjectResult>((await controller.GetAll(CancellationToken.None)).Result).Value);
-        Assert.Equal("Šport", Assert.Single(all).Name);
-        Assert.Equal("Šport", Assert.IsType<CategoryViewModel>(Assert.IsType<OkObjectResult>(await controller.GetById(1, CancellationToken.None)).Value).Name);
+        Assert.Equal("Sport", Assert.Single(all).Name);
+        Assert.Equal("Sport", Assert.IsType<CategoryViewModel>(Assert.IsType<OkObjectResult>(await controller.GetById(1, CancellationToken.None)).Value).Name);
         Assert.Equal(404, Status(await controller.GetById(99, CancellationToken.None)));
     }
 }

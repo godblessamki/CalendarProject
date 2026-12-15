@@ -3,7 +3,7 @@
 @using CalendarApp.Web.Extensions
 @model (ShareAccessLevel Selected, bool CanGrantManage, string IdPrefix)
 
-<div class="vc-segmented vc-segmented-radio" role="radiogroup" aria-label="Úroveň prístupu">
+<div class="vc-segmented vc-segmented-radio" role="radiogroup" aria-label="Access level">
     @foreach (var level in Enum.GetValues<ShareAccessLevel>().Where(l => l != ShareAccessLevel.Manage || Model.CanGrantManage))
     {
         var id = $"{Model.IdPrefix}-{level}";

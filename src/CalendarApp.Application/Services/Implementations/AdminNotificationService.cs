@@ -51,7 +51,7 @@ public class AdminNotificationService : IAdminNotificationService
         var notification = page.Items.FirstOrDefault();
         if (notification is null)
         {
-            return ServiceResult<AdminNotificationViewModel>.NotFound("Notifikácia sa nenašla.");
+            return ServiceResult<AdminNotificationViewModel>.NotFound("The notification was not found.");
         }
 
         var users = await _userService.GetUserSummariesAsync([notification.UserId], cancellationToken);
@@ -63,7 +63,7 @@ public class AdminNotificationService : IAdminNotificationService
         var notification = await _unitOfWork.Notifications.GetByIdAsync(id, cancellationToken);
         if (notification is null)
         {
-            return ServiceResult<AdminNotificationFormViewModel>.NotFound("Notifikácia sa nenašla.");
+            return ServiceResult<AdminNotificationFormViewModel>.NotFound("The notification was not found.");
         }
 
         var users = await _userService.GetUserSummariesAsync([notification.UserId], cancellationToken);
@@ -75,7 +75,7 @@ public class AdminNotificationService : IAdminNotificationService
         var userId = await _userService.FindUserIdByEmailAsync(model.UserEmail.Trim(), cancellationToken);
         if (userId is null)
         {
-            return ServiceResult<int>.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(AdminNotificationFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("No user with this e-mail exists.", nameof(AdminNotificationFormViewModel.UserEmail));
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -94,7 +94,7 @@ public class AdminNotificationService : IAdminNotificationService
         var notification = await _unitOfWork.Notifications.GetByIdAsync(model.Id, cancellationToken);
         if (notification is null)
         {
-            return ServiceResult.NotFound("Notifikácia sa nenašla.");
+            return ServiceResult.NotFound("The notification was not found.");
         }
 
         notification.Message = model.Message.Trim();
@@ -116,7 +116,7 @@ public class AdminNotificationService : IAdminNotificationService
         var notification = await _unitOfWork.Notifications.GetByIdAsync(id, cancellationToken);
         if (notification is null)
         {
-            return ServiceResult.NotFound("Notifikácia sa nenašla.");
+            return ServiceResult.NotFound("The notification was not found.");
         }
 
         _unitOfWork.Notifications.Delete(notification);

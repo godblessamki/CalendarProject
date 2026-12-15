@@ -78,7 +78,7 @@ public class NotificationsController : AppControllerBase
         await _notificationService.MarkAllAsReadAsync(User.GetUserId(), cancellationToken);
 
         _logger.LogInformation("User {UserName} marked all notifications as read", User.Identity?.Name);
-        SetSuccessMessage("Všetky notifikácie boli označené ako prečítané.");
+        SetSuccessMessage("All notifications were marked as read.");
         return RedirectToAction(nameof(Index));
     }
 

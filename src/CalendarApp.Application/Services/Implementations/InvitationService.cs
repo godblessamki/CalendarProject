@@ -11,7 +11,7 @@ using CalendarApp.Domain.Interfaces;
 
 public class InvitationService : IInvitationService
 {
-    private static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
@@ -43,17 +43,17 @@ public class InvitationService : IInvitationService
         var inviteeId = await _userService.FindUserIdByEmailAsync(model.Email.Trim(), cancellationToken);
         if (inviteeId is null)
         {
-            return ServiceResult<int>.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(InviteUserViewModel.Email));
+            return ServiceResult<int>.Invalid("No user with this e-mail exists.", nameof(InviteUserViewModel.Email));
         }
 
         if (inviteeId == userId)
         {
-            return ServiceResult<int>.Invalid("Nemôžete pozvať sám seba.", nameof(InviteUserViewModel.Email));
+            return ServiceResult<int>.Invalid("You cannot invite yourself.", nameof(InviteUserViewModel.Email));
         }
 
         if (ev.Invitations.Any(i => i.InvitedUserId == inviteeId))
         {
-            return ServiceResult<int>.Invalid("Tento používateľ už bol na udalosť pozvaný.", nameof(InviteUserViewModel.Email));
+            return ServiceResult<int>.Invalid("This user has already been invited to the event.", nameof(InviteUserViewModel.Email));
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -71,7 +71,7 @@ public class InvitationService : IInvitationService
         var notification = NotificationFactory.Create(
             inviteeId,
             NotificationType.EventInvitation,
-            $"{inviter?.FullName ?? "Používateľ"} vás pozval na udalosť „{ev.Title}“ ({ev.StartDate.ToString("d. M. yyyy H:mm", Slovak)}).",
+            $"{inviter?.FullName ?? "A user"} invited you to the event “{ev.Title}” ({ev.StartDate.ToString("MMM d, yyyy HH:mm", English)}).",
             now,
             ev.Id);
 
@@ -86,13 +86,13 @@ public class InvitationService : IInvitationService
     {
         if (response == InvitationStatus.Pending || !Enum.IsDefined(response))
         {
-            return ServiceResult.Invalid("Neplatná odpoveď na pozvánku.");
+            return ServiceResult.Invalid("Invalid invitation response.");
         }
 
         var invitation = await _unitOfWork.Invitations.GetInvitationWithDetailsAsync(invitationId, cancellationToken);
         if (invitation is null)
         {
-            return ServiceResult.NotFound("Pozvánka sa nenašla.");
+            return ServiceResult.NotFound("The invitation was not found.");
         }
 
         if (invitation.InvitedUserId != userId)
@@ -108,14 +108,14 @@ public class InvitationService : IInvitationService
         var invitee = (await _userService.GetUserSummariesAsync([userId], cancellationToken)).GetValueOrDefault(userId);
         var answer = response switch
         {
-            InvitationStatus.Accepted => "prijal(a) pozvánku",
-            InvitationStatus.Declined => "odmietol(a) pozvánku",
-            _ => "odpovedal(a) „možno“ na pozvánku"
+            InvitationStatus.Accepted => "accepted the invitation",
+            InvitationStatus.Declined => "declined the invitation",
+            _ => "replied “maybe” to the invitation"
         };
         var notification = NotificationFactory.Create(
             invitation.InvitedByUserId,
             NotificationType.InvitationResponse,
-            $"{invitee?.FullName ?? "Používateľ"} {answer} na udalosť „{invitation.Event.Title}“.",
+            $"{invitee?.FullName ?? "A user"} {answer} for the event “{invitation.Event.Title}”.",
             now,
             invitation.EventId);
         await _unitOfWork.Notifications.AddAsync(notification, cancellationToken);
@@ -160,7 +160,7 @@ public class InvitationService : IInvitationService
         var invitation = await _unitOfWork.Invitations.GetInvitationWithDetailsAsync(invitationId, cancellationToken);
         if (invitation is null)
         {
-            return ServiceResult.NotFound("Pozvánka sa nenašla.");
+            return ServiceResult.NotFound("The invitation was not found.");
         }
 
         if (invitation.InvitedByUserId != userId)
@@ -183,7 +183,7 @@ public class InvitationService : IInvitationService
         var ev = await _unitOfWork.Events.GetEventWithDetailsAsync(eventId, cancellationToken);
         if (ev is null)
         {
-            return (null, ServiceResult.NotFound("Udalosť sa nenašla."));
+            return (null, ServiceResult.NotFound("The event was not found."));
         }
 
         var access = await CalendarAccessResolver.GetAccessAsync(_unitOfWork, ev.Calendar, userId, cancellationToken);

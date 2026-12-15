@@ -25,7 +25,7 @@ public class CalendarsControllerTests : ServiceTestBase
             new CalendarShareService(unitOfWork, users, Clock),
             NullLogger<CalendarsController>.Instance);
 
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         return (controller, context);
     }
 
@@ -64,7 +64,7 @@ public class CalendarsControllerTests : ServiceTestBase
         int id;
         using (context)
         {
-            var result = await controller.Create(new CalendarFormViewModel { Name = "Škola", Color = "#abcdef" }, CancellationToken.None);
+            var result = await controller.Create(new CalendarFormViewModel { Name = "School", Color = "#abcdef" }, CancellationToken.None);
 
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal(nameof(CalendarsController.Details), redirect.ActionName);
@@ -79,7 +79,7 @@ public class CalendarsControllerTests : ServiceTestBase
     {
         var (controller, context) = CreateController();
         using var _ = context;
-        controller.ModelState.AddModelError(nameof(CalendarFormViewModel.Name), "Názov je povinný.");
+        controller.ModelState.AddModelError(nameof(CalendarFormViewModel.Name), "The name is required.");
 
         Assert.IsType<ViewResult>(await controller.Create(new CalendarFormViewModel { Color = "#abcdef" }, CancellationToken.None));
         Assert.False(await QueryAsync(db => db.Calendars.AnyAsync()));
@@ -117,10 +117,10 @@ public class CalendarsControllerTests : ServiceTestBase
         using (context)
         {
             Assert.IsType<BadRequestResult>(await controller.Edit(1, new CalendarFormViewModel { Id = 3, Name = "X", Color = "#000000" }, CancellationToken.None));
-            Assert.IsType<RedirectToActionResult>(await controller.Edit(1, new CalendarFormViewModel { Id = 1, Name = "Osobný", Color = "#00ff00" }, CancellationToken.None));
+            Assert.IsType<RedirectToActionResult>(await controller.Edit(1, new CalendarFormViewModel { Id = 1, Name = "Hideout", Color = "#00ff00" }, CancellationToken.None));
         }
 
-        Assert.Equal(("Osobný", "#00ff00"), await QueryAsync(async db =>
+        Assert.Equal(("Hideout", "#00ff00"), await QueryAsync(async db =>
         {
             var c = await db.Calendars.SingleAsync(c => c.Id == 1);
             return (c.Name, c.Color);

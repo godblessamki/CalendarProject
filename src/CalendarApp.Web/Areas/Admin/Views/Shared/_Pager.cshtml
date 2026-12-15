@@ -17,13 +17,13 @@
     }
 }
 
-<nav aria-label="Stránkovanie" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <span class="text-muted small">Spolu: @Model.TotalCount</span>
+<nav aria-label="Pagination" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="text-muted small">Total: @Model.TotalCount</span>
     @if (Model.TotalPages > 1)
     {
         <ul class="pagination mb-0">
             <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
-                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Predchádzajúca strana">&laquo;</a>
+                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="Previous page">&laquo;</a>
             </li>
             @foreach (var number in Enumerable.Range(1, Model.TotalPages).Where(n => n == 1 || n == Model.TotalPages || Math.Abs(n - Model.Page) <= 2))
             {
@@ -32,7 +32,7 @@
                 </li>
             }
             <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
-                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Nasledujúca strana">&raquo;</a>
+                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="Next page">&raquo;</a>
             </li>
         </ul>
     }

@@ -3,43 +3,43 @@ namespace CalendarApp.Web.Extensions;
 using CalendarApp.Domain.Enums;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-/// <summary>Slovak labels of the domain enums for the views.</summary>
+/// <summary>English labels of the domain enums for the views.</summary>
 public static class EnumLabelExtensions
 {
     public static string ToLabel(this RecurrenceType type) => type switch
     {
         RecurrenceType.None => "Neopakuje sa",
-        RecurrenceType.Daily => "Každý deň",
-        RecurrenceType.Weekly => "Každý týždeň",
-        RecurrenceType.Monthly => "Každý mesiac",
-        RecurrenceType.Yearly => "Každý rok",
+        RecurrenceType.Daily => "Every day",
+        RecurrenceType.Weekly => "Every week",
+        RecurrenceType.Monthly => "Every month",
+        RecurrenceType.Yearly => "Every year",
         _ => type.ToString()
     };
 
     public static string ToLabel(this ShareAccessLevel level) => level switch
     {
-        ShareAccessLevel.ReadOnly => "Len na čítanie",
-        ShareAccessLevel.ReadWrite => "Čítanie a zápis",
-        ShareAccessLevel.Manage => "Správa",
+        ShareAccessLevel.ReadOnly => "Read only",
+        ShareAccessLevel.ReadWrite => "Read and write",
+        ShareAccessLevel.Manage => "Manage",
         _ => level.ToString()
     };
 
     public static string ToLabel(this InvitationStatus status) => status switch
     {
-        InvitationStatus.Pending => "Čaká na odpoveď",
-        InvitationStatus.Accepted => "Prijaté",
-        InvitationStatus.Declined => "Odmietnuté",
-        InvitationStatus.Tentative => "Možno",
+        InvitationStatus.Pending => "Awaiting reply",
+        InvitationStatus.Accepted => "Accepted",
+        InvitationStatus.Declined => "Declined",
+        InvitationStatus.Tentative => "Maybe",
         _ => status.ToString()
     };
 
     public static string ToLabel(this NotificationType type) => type switch
     {
         NotificationType.EventReminder => "Pripomienka",
-        NotificationType.EventInvitation => "Pozvánka",
-        NotificationType.InvitationResponse => "Odpoveď na pozvánku",
-        NotificationType.CalendarShared => "Zdieľanie kalendára",
-        NotificationType.System => "Systém",
+        NotificationType.EventInvitation => "Invitation",
+        NotificationType.InvitationResponse => "Invitation reply",
+        NotificationType.CalendarShared => "Calendar share",
+        NotificationType.System => "System",
         _ => type.ToString()
     };
 

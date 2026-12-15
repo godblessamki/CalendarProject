@@ -1,17 +1,17 @@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = "Chyba";
+    ViewData["Title"] = "Error";
 }
 
 <div class="text-center py-4">
-    <p class="vc-error-code vc-glow-pink" aria-hidden="true">Chyba</p>
-    <h1 class="h2 vc-display text-center">Niečo sa pokazilo</h1>
-    <p class="text-muted">Požiadavku sa nepodarilo spracovať. Skús to znova alebo sa vráť na domovskú stránku.</p>
+    <p class="vc-error-code vc-glow-pink" aria-hidden="true">Error</p>
+    <h1 class="h2 vc-display text-center">Something went wrong</h1>
+    <p class="text-muted">The request could not be processed. Try again or go back to the home page.</p>
 
     @if (Model.ShowRequestId)
     {
-        <p class="small">ID požiadavky: <code>@Model.RequestId</code></p>
+        <p class="small">Request ID: <code>@Model.RequestId</code></p>
     }
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Späť na domov</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to home</a>
 </div>

@@ -41,7 +41,7 @@ public sealed class FakeUserService : IUserService
     {
         var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         return user is null
-            ? ServiceResult<UserProfileViewModel>.NotFound("Používateľ sa nenašiel.")
+            ? ServiceResult<UserProfileViewModel>.NotFound("The user was not found.")
             : ServiceResult<UserProfileViewModel>.Success(new UserProfileViewModel
             {
                 Id = user.Id,
@@ -58,7 +58,7 @@ public sealed class FakeUserService : IUserService
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user is null)
         {
-            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult.NotFound("The user was not found.");
         }
 
         user.FirstName = model.FirstName.Trim();
@@ -72,7 +72,7 @@ public sealed class FakeUserService : IUserService
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user is null)
         {
-            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult.NotFound("The user was not found.");
         }
 
         user.ProfileImagePath = path;

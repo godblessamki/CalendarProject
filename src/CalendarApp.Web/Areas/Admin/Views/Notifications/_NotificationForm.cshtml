@@ -8,7 +8,7 @@
     <input asp-for="UserEmail" type="email" class="form-control" autocomplete="off" readonly="@(Model.Id != 0)" />
     @if (Model.Id != 0)
     {
-        <div class="form-text">Príjemcu už nie je možné zmeniť.</div>
+        <div class="form-text">The recipient can no longer be changed.</div>
     }
     <span asp-validation-for="UserEmail" class="invalid-feedback d-block"></span>
 </div>

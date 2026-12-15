@@ -1,23 +1,23 @@
 @model EventEditViewModel
 @{
-    ViewData["Title"] = "Upraviť udalosť";
+    ViewData["Title"] = "Edit event";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Udalosti</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Upraviť udalosť</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit event</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-lg-8">
-        <h1 class="mb-3">Upraviť udalosť</h1>
+        <h1 class="mb-3">Edit event</h1>
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
             <partial name="~/Views/Events/_EventForm.cshtml" model="Model" view-data="@(new ViewDataDictionary(ViewData) { ["ShowReminder"] = false })" />
-            <button type="submit" class="btn btn-primary">Uložiť</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
         </form>
     </div>
 </div>

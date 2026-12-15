@@ -47,7 +47,7 @@ public class UsersController : AdminControllerBase
     {
         if (string.IsNullOrWhiteSpace(model.Password))
         {
-            ModelState.AddModelError(nameof(AdminUserFormViewModel.Password), "Počiatočné heslo je povinné.");
+            ModelState.AddModelError(nameof(AdminUserFormViewModel.Password), "The initial password is required.");
         }
 
         if (!ModelState.IsValid)
@@ -63,7 +63,7 @@ public class UsersController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} created user {NewUserId} ({Email})", User.Identity?.Name, result.Value, model.Email);
-        SetSuccessMessage("Používateľ bol vytvorený.");
+        SetSuccessMessage("The user was created.");
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -103,7 +103,7 @@ public class UsersController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated user {EditedUserId}", User.Identity?.Name, id);
-        SetSuccessMessage("Používateľ bol upravený.");
+        SetSuccessMessage("The user was updated.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -136,7 +136,7 @@ public class UsersController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted user {DeletedUserId}", User.Identity?.Name, id);
-        SetSuccessMessage("Používateľ bol zmazaný.");
+        SetSuccessMessage("The user was deleted.");
         return RedirectToAction(nameof(Index));
     }
 }

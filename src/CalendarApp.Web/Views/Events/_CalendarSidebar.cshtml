@@ -2,13 +2,13 @@
 @model IReadOnlyList<CalendarListItemViewModel>
 
 <button class="btn btn-outline-secondary d-lg-none w-100 mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#calendarFilter" aria-expanded="false" aria-controls="calendarFilter">
-    <i class="bi bi-funnel" aria-hidden="true"></i> Kalendáre
+    <i class="bi bi-funnel" aria-hidden="true"></i> Calendars
 </button>
-<aside id="calendarFilter" class="vc-sidebar collapse" aria-label="Kalendáre">
-    <h2 class="vc-sidebar-title">Kalendáre</h2>
+<aside id="calendarFilter" class="vc-sidebar collapse" aria-label="Calendars">
+    <h2 class="vc-sidebar-title">Calendars</h2>
     @if (Model.Count == 0)
     {
-        <p class="text-muted small mb-0">Zatiaľ nemáš žiadny kalendár. <a asp-controller="Calendars" asp-action="Create">Vytvoriť kalendár</a></p>
+        <p class="text-muted small mb-0">You have no calendars yet. <a asp-controller="Calendars" asp-action="Create">Create calendar</a></p>
     }
     else
     {
@@ -22,8 +22,8 @@
                         <span class="vc-cal-name">@calendar.Name</span>
                         @if (!calendar.IsOwner)
                         {
-                            <i class="bi bi-people-fill vc-cal-shared" title="Zdieľaný kalendár od @calendar.OwnerName" aria-hidden="true"></i>
-                            <span class="visually-hidden">(zdieľaný od @calendar.OwnerName)</span>
+                            <i class="bi bi-people-fill vc-cal-shared" title="Shared calendar from @calendar.OwnerName" aria-hidden="true"></i>
+                            <span class="visually-hidden">(shared by @calendar.OwnerName)</span>
                         }
                     </label>
                 </li>

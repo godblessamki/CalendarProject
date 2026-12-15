@@ -56,7 +56,7 @@ public class NotificationsController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} created notification {NotificationId} for {UserEmail}", User.Identity?.Name, result.Value, model.UserEmail);
-        SetSuccessMessage("Notifikácia bola vytvorená.");
+        SetSuccessMessage("The notification was created.");
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -96,7 +96,7 @@ public class NotificationsController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated notification {NotificationId}", User.Identity?.Name, id);
-        SetSuccessMessage("Notifikácia bola upravená.");
+        SetSuccessMessage("The notification was updated.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -121,7 +121,7 @@ public class NotificationsController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted notification {NotificationId}", User.Identity?.Name, id);
-        SetSuccessMessage("Notifikácia bola zmazaná.");
+        SetSuccessMessage("The notification was deleted.");
         return RedirectToAction(nameof(Index));
     }
 }

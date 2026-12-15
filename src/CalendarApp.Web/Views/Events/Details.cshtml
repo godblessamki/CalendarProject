@@ -7,13 +7,13 @@
     var myInvitation = Model.Invitations.FirstOrDefault(i => i.InvitedUserId == currentUserId);
     var returnUrl = Url.Action("Details", "Events", new { id = Model.Id })!;
     ViewData["Title"] = Model.Title;
-    var dateFormat = Model.IsAllDay ? "d.M.yyyy" : "d.M.yyyy HH:mm";
+    var dateFormat = Model.IsAllDay ? "MMM d, yyyy" : "MMM d, yyyy HH:mm";
     var endShown = Model.IsAllDay ? Model.EndDate.AddDays(-1) : Model.EndDate;
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Udalosti</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
         <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
     </ol>
 </nav>
@@ -23,9 +23,9 @@
     @if (Model.CanEdit)
     {
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-primary" asp-controller="Invitations" asp-action="Create" asp-route-eventId="@Model.Id">Pozvať</a>
-            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
-            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Zmazať</a>
+            <a class="btn btn-outline-primary" asp-controller="Invitations" asp-action="Create" asp-route-eventId="@Model.Id">Invite</a>
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
         </div>
     }
 </div>
@@ -43,23 +43,23 @@
     <p>
         <i class="bi bi-clock" aria-hidden="true"></i>
         <span class="visually-hidden">Kedy:</span>
-        @Model.StartDate.ToString(dateFormat) – @endShown.ToString(dateFormat)@(Model.IsAllDay ? " (celodenná)" : "")
+        @Model.StartDate.ToString(dateFormat) – @endShown.ToString(dateFormat)@(Model.IsAllDay ? " (all day)" : "")
     </p>
     @if (Model.IsRecurring)
     {
         <p>
             <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-            <span class="visually-hidden">Opakovanie:</span>
-            @Model.Recurrence.ToLabel()@if (Model.RecurrenceEndDate is DateTime recurrenceEnd) { <span class="text-muted"> do @recurrenceEnd.ToString("d.M.yyyy")</span> }
+            <span class="visually-hidden">Repeat:</span>
+            @Model.Recurrence.ToLabel()@if (Model.RecurrenceEndDate is DateTime recurrenceEnd) { <span class="text-muted"> do @recurrenceEnd.ToString("MMM d, yyyy")</span> }
         </p>
     }
     @if (!string.IsNullOrWhiteSpace(Model.Location))
     {
-        <p><i class="bi bi-geo-alt" aria-hidden="true"></i> <span class="visually-hidden">Miesto:</span> @Model.Location</p>
+        <p><i class="bi bi-geo-alt" aria-hidden="true"></i> <span class="visually-hidden">Location:</span> @Model.Location</p>
     }
     <p>
         <i class="bi bi-calendar3" aria-hidden="true"></i>
-        <span class="visually-hidden">Kalendár:</span>
+        <span class="visually-hidden">Calendar:</span>
         <partial name="~/Views/Calendars/_CalendarColorDot.cshtml" model="Model.CalendarColor" />
         <a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a>
     </p>
@@ -71,9 +71,9 @@
 
 @if (myInvitation is not null)
 {
-    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" role="region" aria-label="Vaša pozvánka">
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" role="region" aria-label="Your invitation">
         <span>
-            Boli ste pozvaní (@myInvitation.InvitedByName). Vaša odpoveď: <strong>@myInvitation.Status.ToLabel()</strong>
+            You were invited (@myInvitation.InvitedByName). Your reply: <strong>@myInvitation.Status.ToLabel()</strong>
         </span>
         <partial name="~/Views/Invitations/_RespondButtons.cshtml" model="(myInvitation.Id, myInvitation.Status, returnUrl)" />
     </div>
@@ -81,7 +81,7 @@
 
 @if (Model.Invitations.Count > 0)
 {
-    <h2 class="h4 mt-4">Pozvaní</h2>
+    <h2 class="h4 mt-4">Invited</h2>
     <ul class="list-group">
         @foreach (var invitation in Model.Invitations)
         {
@@ -91,14 +91,14 @@
                     <span class="ms-1"><partial name="_StatusPill" model="invitation.Status" /></span>
                     @if (!string.IsNullOrWhiteSpace(invitation.Message))
                     {
-                        <div class="small text-muted fst-italic">„@invitation.Message“</div>
+                        <div class="small text-muted fst-italic">“@invitation.Message”</div>
                     }
                 </div>
                 @if (Model.CanEdit)
                 {
                     <form asp-controller="Invitations" asp-action="Cancel" asp-route-id="@invitation.Id" asp-route-eventId="@Model.Id" method="post"
-                          onsubmit="return confirm('Zrušiť pozvánku?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Zrušiť</button>
+                          onsubmit="return confirm('Cancel the invitation?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                     </form>
                 }
             </li>

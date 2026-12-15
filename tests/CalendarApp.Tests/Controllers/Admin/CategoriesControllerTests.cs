@@ -19,13 +19,13 @@ public class CategoriesControllerTests : ServiceTestBase
         var context = Database.CreateContext();
         var controller = new CategoriesController(new CategoryService(new ApplicationUnitOfWork(context)), NullLogger<CategoriesController>.Instance);
 
-        controller.WithUser(TestDatabase.BobId, "bob@test.sk", Roles.Manager);
+        controller.WithUser(TestDatabase.BobId, "bob@test.com", Roles.Manager);
         return (controller, context);
     }
 
     private Task ArrangeCategoriesAsync() => ArrangeAsync(db => db.Categories.AddRange(
-        new Category { Id = 1, Name = "Šport", Color = "#ff8c42", Icon = "bi-bicycle" },
-        new Category { Id = 2, Name = "Iné", Color = "#8d99ae" }));
+        new Category { Id = 1, Name = "Sport", Color = "#ff8c42", Icon = "bi-bicycle" },
+        new Category { Id = 2, Name = "Other", Color = "#8d99ae" }));
 
     [Fact]
     public async Task Index_ReturnsCategoriesSortedByName()
@@ -37,7 +37,7 @@ public class CategoriesControllerTests : ServiceTestBase
         var result = await controller.Index(new AdminListQuery(), CancellationToken.None);
 
         var model = Assert.IsType<PagedViewModel<CategoryViewModel>>(Assert.IsType<ViewResult>(result).Model);
-        Assert.Equal(["Iné", "Šport"], model.Items.Select(c => c.Name));
+        Assert.Equal(["Other", "Sport"], model.Items.Select(c => c.Name));
         Assert.Equal(2, model.TotalCount);
     }
 
@@ -48,11 +48,11 @@ public class CategoriesControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using var _ = context;
 
-        var result = await controller.Index(new AdminListQuery { Search = "IN" }, CancellationToken.None);
+        var result = await controller.Index(new AdminListQuery { Search = "OT" }, CancellationToken.None);
 
         var model = Assert.IsType<PagedViewModel<CategoryViewModel>>(Assert.IsType<ViewResult>(result).Model);
-        Assert.Equal("Iné", Assert.Single(model.Items).Name);
-        Assert.Equal("IN", model.Search);
+        Assert.Equal("Other", Assert.Single(model.Items).Name);
+        Assert.Equal("OT", model.Search);
     }
 
     [Fact]
@@ -61,13 +61,13 @@ public class CategoriesControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var result = await controller.Create(new CategoryViewModel { Name = "Prednáška", Color = "#9d4edd", Icon = "bi-mortarboard" }, CancellationToken.None);
+            var result = await controller.Create(new CategoryViewModel { Name = "Lecture", Color = "#9d4edd", Icon = "bi-mortarboard" }, CancellationToken.None);
 
             Assert.Equal(nameof(CategoriesController.Index), Assert.IsType<RedirectToActionResult>(result).ActionName);
-            Assert.Equal("Kategória „Prednáška“ bola vytvorená.", controller.TempData[AdminControllerBase.SuccessMessageKey]);
+            Assert.Equal("Category “Lecture” was created.", controller.TempData[AdminControllerBase.SuccessMessageKey]);
         }
 
-        Assert.Equal("bi-mortarboard", await QueryAsync(db => db.Categories.Where(c => c.Name == "Prednáška").Select(c => c.Icon).SingleAsync()));
+        Assert.Equal("bi-mortarboard", await QueryAsync(db => db.Categories.Where(c => c.Name == "Lecture").Select(c => c.Icon).SingleAsync()));
     }
 
     [Fact]
@@ -77,11 +77,11 @@ public class CategoriesControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using var _ = context;
 
-        var result = await controller.Create(new CategoryViewModel { Name = "Šport", Color = "#000000" }, CancellationToken.None);
+        var result = await controller.Create(new CategoryViewModel { Name = "Sport", Color = "#000000" }, CancellationToken.None);
 
         Assert.IsType<ViewResult>(result);
         Assert.False(controller.ModelState.IsValid);
-        Assert.Equal("Kategória s týmto názvom už existuje.", Assert.Single(controller.ModelState[nameof(CategoryViewModel.Name)]!.Errors).ErrorMessage);
+        Assert.Equal("A category with this name already exists.", Assert.Single(controller.ModelState[nameof(CategoryViewModel.Name)]!.Errors).ErrorMessage);
         Assert.Equal(2, await QueryAsync(db => db.Categories.CountAsync()));
     }
 
@@ -90,7 +90,7 @@ public class CategoriesControllerTests : ServiceTestBase
     {
         var (controller, context) = CreateController();
         using var _ = context;
-        controller.ModelState.AddModelError(nameof(CategoryViewModel.Name), "Názov je povinný.");
+        controller.ModelState.AddModelError(nameof(CategoryViewModel.Name), "The name is required.");
 
         var result = await controller.Create(new CategoryViewModel { Name = "", Color = "#000000" }, CancellationToken.None);
 
@@ -124,12 +124,12 @@ public class CategoriesControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var result = await controller.Edit(1, new CategoryViewModel { Id = 1, Name = "Šport a pohyb", Color = "#00ff00", Icon = "bi-trophy" }, CancellationToken.None);
+            var result = await controller.Edit(1, new CategoryViewModel { Id = 1, Name = "Sport and movement", Color = "#00ff00", Icon = "bi-trophy" }, CancellationToken.None);
             Assert.IsType<RedirectToActionResult>(result);
         }
 
         var category = await QueryAsync(db => db.Categories.SingleAsync(c => c.Id == 1));
-        Assert.Equal(("Šport a pohyb", "#00ff00", "bi-trophy"), (category.Name, category.Color, category.Icon));
+        Assert.Equal(("Sport and movement", "#00ff00", "bi-trophy"), (category.Name, category.Color, category.Icon));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class CategoriesControllerTests : ServiceTestBase
         await ArrangeAsync(db =>
         {
             db.Calendars.Add(new Calendar { Id = 1, Name = "Bob", Color = "#000000", OwnerId = TestDatabase.BobId });
-            db.Events.Add(new Event { Id = 1, Title = "Futbal", CalendarId = 1, CategoryId = 1, StartDate = Now, EndDate = Now.AddHours(1) });
+            db.Events.Add(new Event { Id = 1, Title = "Football", CalendarId = 1, CategoryId = 1, StartDate = Now, EndDate = Now.AddHours(1) });
         });
 
         var (controller, context) = CreateController();

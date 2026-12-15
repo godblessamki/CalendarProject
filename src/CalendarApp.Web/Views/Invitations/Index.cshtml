@@ -2,15 +2,15 @@
 @using CalendarApp.Web.Extensions
 @model IReadOnlyList<InvitationViewModel>
 @{
-    ViewData["Title"] = "Pozvánky";
+    ViewData["Title"] = "Invitations";
     var returnUrl = Url.Action("Index", "Invitations")!;
 }
 
-<h1 class="mb-3">Pozvánky</h1>
+<h1 class="mb-3">Invitations</h1>
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Zatiaľ ste nedostali žiadnu pozvánku.</p>
+    <p class="text-muted">You have not received any invitations yet.</p>
 }
 else
 {
@@ -23,7 +23,7 @@ else
                         <a asp-controller="Events" asp-action="Details" asp-route-id="@invitation.EventId" class="fw-semibold">@invitation.EventTitle</a>
                         <partial name="_StatusPill" model="invitation.Status" />
                         <div class="small text-muted">
-                            @invitation.EventStart.ToString("d.M.yyyy HH:mm")
+                            @invitation.EventStart.ToString("MMM d, yyyy HH:mm")
                             @if (!string.IsNullOrWhiteSpace(invitation.EventLocation))
                             {
                                 <span>· @invitation.EventLocation</span>
@@ -32,7 +32,7 @@ else
                         </div>
                         @if (!string.IsNullOrWhiteSpace(invitation.Message))
                         {
-                            <div class="mt-1 fst-italic">„@invitation.Message“</div>
+                            <div class="mt-1 fst-italic">“@invitation.Message”</div>
                         }
                     </div>
                     <partial name="_RespondButtons" model="(invitation.Id, invitation.Status, returnUrl)" />

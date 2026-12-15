@@ -1,23 +1,23 @@
 @model AdminNotificationViewModel
 @{
-    ViewData["Title"] = "Zmazať notifikáciu";
+    ViewData["Title"] = "Delete notification";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Notifikácie</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Zmazať</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Notifications</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Delete</li>
     </ol>
 </nav>
 
-<h1 class="mb-3">Zmazať notifikáciu</h1>
+<h1 class="mb-3">Delete notification</h1>
 
 <div class="alert alert-warning" role="alert">
-    Naozaj chcete zmazať notifikáciu pre @Model.UserName: „@Model.Message“?
+    Do you really want to delete the notification for @Model.UserName: “@Model.Message”?
 </div>
 
 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Zmazať</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
 </form>

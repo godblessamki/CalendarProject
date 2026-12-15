@@ -46,7 +46,7 @@ public class AdminCalendarService : IAdminCalendarService
         var calendar = await _unitOfWork.Calendars.GetCalendarWithDetailsAsync(id, cancellationToken);
         if (calendar is null)
         {
-            return ServiceResult<CalendarDetailViewModel>.NotFound("Kalendár sa nenašiel.");
+            return ServiceResult<CalendarDetailViewModel>.NotFound("The calendar was not found.");
         }
 
         var categories = (await _unitOfWork.Categories.GetAllAsync(cancellationToken)).ToDictionary(c => c.Id);
@@ -77,7 +77,7 @@ public class AdminCalendarService : IAdminCalendarService
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(id, cancellationToken);
         if (calendar is null)
         {
-            return ServiceResult<AdminCalendarFormViewModel>.NotFound("Kalendár sa nenašiel.");
+            return ServiceResult<AdminCalendarFormViewModel>.NotFound("The calendar was not found.");
         }
 
         var users = await _userService.GetUserSummariesAsync([calendar.OwnerId], cancellationToken);
@@ -89,7 +89,7 @@ public class AdminCalendarService : IAdminCalendarService
         var ownerId = await _userService.FindUserIdByEmailAsync(model.OwnerEmail.Trim(), cancellationToken);
         if (ownerId is null)
         {
-            return ServiceResult<int>.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(AdminCalendarFormViewModel.OwnerEmail));
+            return ServiceResult<int>.Invalid("No user with this e-mail exists.", nameof(AdminCalendarFormViewModel.OwnerEmail));
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -107,13 +107,13 @@ public class AdminCalendarService : IAdminCalendarService
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(model.Id, cancellationToken);
         if (calendar is null)
         {
-            return ServiceResult.NotFound("Kalendár sa nenašiel.");
+            return ServiceResult.NotFound("The calendar was not found.");
         }
 
         var ownerId = await _userService.FindUserIdByEmailAsync(model.OwnerEmail.Trim(), cancellationToken);
         if (ownerId is null)
         {
-            return ServiceResult.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(AdminCalendarFormViewModel.OwnerEmail));
+            return ServiceResult.Invalid("No user with this e-mail exists.", nameof(AdminCalendarFormViewModel.OwnerEmail));
         }
 
         model.ApplyTo(calendar);
@@ -138,7 +138,7 @@ public class AdminCalendarService : IAdminCalendarService
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(id, cancellationToken);
         if (calendar is null)
         {
-            return ServiceResult.NotFound("Kalendár sa nenašiel.");
+            return ServiceResult.NotFound("The calendar was not found.");
         }
 
         _unitOfWork.Calendars.Delete(calendar);

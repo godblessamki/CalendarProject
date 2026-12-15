@@ -22,7 +22,7 @@ public class CalendarsControllerTests : ServiceTestBase
             new AdminCalendarService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<CalendarsController>.Instance);
 
-        controller.WithUser(BobId, "bob@test.sk", Roles.Manager);
+        controller.WithUser(BobId, "bob@test.com", Roles.Manager);
         return (controller, context);
     }
 
@@ -50,7 +50,7 @@ public class CalendarsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var result = await controller.Create(new AdminCalendarFormViewModel { Name = "Školský", Color = "#abcdef", OwnerEmail = "carol@test.sk" }, CancellationToken.None);
+            var result = await controller.Create(new AdminCalendarFormViewModel { Name = "School", Color = "#abcdef", OwnerEmail = "carol@test.com" }, CancellationToken.None);
 
             Assert.Equal(nameof(CalendarsController.Details), Assert.IsType<RedirectToActionResult>(result).ActionName);
         }
@@ -64,7 +64,7 @@ public class CalendarsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using var _ = context;
 
-        var result = await controller.Create(new AdminCalendarFormViewModel { Name = "X", Color = "#abcdef", OwnerEmail = "nobody@test.sk" }, CancellationToken.None);
+        var result = await controller.Create(new AdminCalendarFormViewModel { Name = "X", Color = "#abcdef", OwnerEmail = "nobody@test.com" }, CancellationToken.None);
 
         Assert.IsType<ViewResult>(result);
         Assert.NotEmpty(controller.ModelState[nameof(AdminCalendarFormViewModel.OwnerEmail)]!.Errors);
@@ -78,7 +78,7 @@ public class CalendarsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            AdminCalendarFormViewModel Form(int id) => new() { Id = id, Name = "Prenesený", Color = "#00ff00", OwnerEmail = "bob@test.sk" };
+            AdminCalendarFormViewModel Form(int id) => new() { Id = id, Name = "Transferred", Color = "#00ff00", OwnerEmail = "bob@test.com" };
 
             Assert.IsType<BadRequestResult>(await controller.Edit(1, Form(2), CancellationToken.None));
             Assert.IsType<NotFoundResult>(await controller.Edit(99, Form(99), CancellationToken.None));
@@ -86,7 +86,7 @@ public class CalendarsControllerTests : ServiceTestBase
         }
 
         var calendar = await QueryAsync(db => db.Calendars.SingleAsync(c => c.Id == 1));
-        Assert.Equal(("Prenesený", BobId), (calendar.Name, calendar.OwnerId));
+        Assert.Equal(("Transferred", BobId), (calendar.Name, calendar.OwnerId));
     }
 
     [Fact]

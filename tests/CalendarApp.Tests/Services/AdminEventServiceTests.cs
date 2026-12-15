@@ -17,9 +17,9 @@ public class AdminEventServiceTests : ServiceTestBase
         db.Calendars.AddRange(
             new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId },
             new Calendar { Id = 2, Name = "Bob", Color = "#222222", OwnerId = BobId });
-        db.Categories.Add(new Category { Id = 1, Name = "Šport", Color = "#ff8800" });
+        db.Categories.Add(new Category { Id = 1, Name = "Sport", Color = "#ff8800" });
         db.Events.AddRange(
-            new Event { Id = 1, Title = "Futbal", Location = "Ihrisko", CalendarId = 1, CategoryId = 1, StartDate = Start, EndDate = Start.AddHours(2) },
+            new Event { Id = 1, Title = "Football", Location = "Ihrisko", CalendarId = 1, CategoryId = 1, StartDate = Start, EndDate = Start.AddHours(2) },
             new Event { Id = 2, Title = "Porada", CalendarId = 2, StartDate = Start.AddDays(1), EndDate = Start.AddDays(1).AddHours(1) },
             new Event { Id = 3, Title = "Obed", CalendarId = 2, StartDate = Start.AddDays(2), EndDate = Start.AddDays(2).AddHours(1) });
         db.Invitations.Add(new Invitation { Id = 1, EventId = 2, InvitedUserId = AliceId, InvitedByUserId = BobId, SentAt = Now });
@@ -27,7 +27,7 @@ public class AdminEventServiceTests : ServiceTestBase
 
     private static EventCreateViewModel NewEvent(int calendarId) => new()
     {
-        Title = "Nová", StartDate = Start, EndDate = Start.AddHours(1), CalendarId = calendarId
+        Title = "New", StartDate = Start, EndDate = Start.AddHours(1), CalendarId = calendarId
     };
 
     [Fact]
@@ -38,8 +38,8 @@ public class AdminEventServiceTests : ServiceTestBase
 
         var page = await services.AdminEvents.GetPagedAsync(new AdminListQuery());
 
-        Assert.Equal(["Obed", "Porada", "Futbal"], page.Items.Select(e => e.Title));
-        Assert.Equal("Šport", page.Items.Single(e => e.Title == "Futbal").CategoryName);
+        Assert.Equal(["Obed", "Porada", "Football"], page.Items.Select(e => e.Title));
+        Assert.Equal("Sport", page.Items.Single(e => e.Title == "Football").CategoryName);
         Assert.All(page.Items, e => Assert.True(e.CanEdit));
     }
 
@@ -54,9 +54,9 @@ public class AdminEventServiceTests : ServiceTestBase
         var byCategory = await services.AdminEvents.GetPagedAsync(new AdminListQuery { CategoryId = 1 });
         var combined = await services.AdminEvents.GetPagedAsync(new AdminListQuery { CalendarId = 2, Search = "obed" });
 
-        Assert.Equal("Futbal", Assert.Single(byLocation.Items).Title);
+        Assert.Equal("Football", Assert.Single(byLocation.Items).Title);
         Assert.Equal(2, byCalendar.TotalCount);
-        Assert.Equal("Futbal", Assert.Single(byCategory.Items).Title);
+        Assert.Equal("Football", Assert.Single(byCategory.Items).Title);
         Assert.Equal("Obed", Assert.Single(combined.Items).Title);
     }
 
@@ -69,7 +69,7 @@ public class AdminEventServiceTests : ServiceTestBase
         var result = await services.AdminEvents.GetDetailAsync(2);
 
         var invitation = Assert.Single(result.Value!.Invitations);
-        Assert.Equal(("Alice Nováková", "Bob Kováč"), (invitation.InvitedUserName, invitation.InvitedByName));
+        Assert.Equal(("Alice Novak", "Bob Kovac"), (invitation.InvitedUserName, invitation.InvitedByName));
         Assert.Equal(ServiceResultStatus.NotFound, (await services.AdminEvents.GetDetailAsync(99)).Status);
     }
 
@@ -99,7 +99,7 @@ public class AdminEventServiceTests : ServiceTestBase
         }
 
         var ev = await QueryAsync(db => db.Events.SingleAsync(e => e.Id == id));
-        Assert.Equal(("Nová", 2, Now), (ev.Title, ev.CalendarId, ev.CreatedAt));
+        Assert.Equal(("New", 2, Now), (ev.Title, ev.CalendarId, ev.CreatedAt));
     }
 
     [Fact]

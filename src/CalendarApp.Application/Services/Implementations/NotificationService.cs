@@ -44,7 +44,7 @@ public class NotificationService : INotificationService
 
         return Visible([notification]).Any()
             ? ServiceResult<NotificationViewModel>.Success(notification.ToViewModel())
-            : ServiceResult<NotificationViewModel>.NotFound("Notifikácia sa nenašla.");
+            : ServiceResult<NotificationViewModel>.NotFound("The notification was not found.");
     }
 
     public async Task<int> GetUnreadCountAsync(string userId, CancellationToken cancellationToken = default)
@@ -103,7 +103,7 @@ public class NotificationService : INotificationService
         var notification = await _unitOfWork.Notifications.GetByIdAsync(id, cancellationToken);
         if (notification is null)
         {
-            return (null, ServiceResult.NotFound("Notifikácia sa nenašla."));
+            return (null, ServiceResult.NotFound("The notification was not found."));
         }
 
         return notification.UserId == userId ? (notification, null) : (null, ServiceResult.Forbidden());

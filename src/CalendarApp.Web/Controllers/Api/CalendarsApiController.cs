@@ -58,7 +58,7 @@ public class CalendarsApiController : ApiControllerBase
     {
         if (dto.Id != 0 && dto.Id != id)
         {
-            return Problem(detail: "Id v adrese a v tele sa nezhodujú.", statusCode: StatusCodes.Status400BadRequest);
+            return Problem(detail: "The id in the URL and in the body do not match.", statusCode: StatusCodes.Status400BadRequest);
         }
 
         var userId = User.GetUserId();

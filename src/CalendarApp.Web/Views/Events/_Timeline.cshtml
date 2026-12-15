@@ -2,7 +2,7 @@
 @using System.Globalization
 @model EventTimelinePageViewModel
 @{
-    var culture = new CultureInfo("sk-SK");
+    var culture = new CultureInfo("en-US");
     var timeline = Model.Timeline;
     var isWeek = Model.Header.Mode == CalendarViewMode.Week;
     var anchor = Model.Header.Anchor.Date;
@@ -23,7 +23,7 @@
     </div>
 
     <div class="vc-tl-row vc-tl-allday">
-        <div class="vc-tl-gutter">Celý deň</div>
+        <div class="vc-tl-gutter">All day</div>
         @foreach (var day in timeline.Days)
         {
             <div class="vc-tl-cell @(day.IsWeekend ? "is-weekend" : "") @(day.Date == anchor ? "is-anchor" : "")">

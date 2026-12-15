@@ -60,7 +60,7 @@ public class InvitationsController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} created invitation {InvitationId} of event {EventId} for {UserEmail}", User.Identity?.Name, result.Value, model.EventId, model.UserEmail);
-        SetSuccessMessage("Pozvánka bola vytvorená.");
+        SetSuccessMessage("The invitation was created.");
         return RedirectToAction(nameof(Details), new { id = result.Value });
     }
 
@@ -100,7 +100,7 @@ public class InvitationsController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} updated invitation {InvitationId}", User.Identity?.Name, id);
-        SetSuccessMessage("Pozvánka bola upravená.");
+        SetSuccessMessage("The invitation was updated.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -125,7 +125,7 @@ public class InvitationsController : AdminControllerBase
         }
 
         _logger.LogInformation("User {UserName} deleted invitation {InvitationId}", User.Identity?.Name, id);
-        SetSuccessMessage("Pozvánka bola zmazaná.");
+        SetSuccessMessage("The invitation was deleted.");
         return RedirectToAction(nameof(Index));
     }
 

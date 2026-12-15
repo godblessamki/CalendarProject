@@ -5,8 +5,8 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Používatelia</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Users</a></li>
         <li class="breadcrumb-item active" aria-current="page">Detail</li>
     </ol>
 </nav>
@@ -16,9 +16,9 @@
 <dl class="row">
     <dt class="col-sm-3">E-mail</dt>
     <dd class="col-sm-9">@Model.Email</dd>
-    <dt class="col-sm-3">Meno</dt>
+    <dt class="col-sm-3">First name</dt>
     <dd class="col-sm-9">@Model.FirstName</dd>
-    <dt class="col-sm-3">Priezvisko</dt>
+    <dt class="col-sm-3">Last name</dt>
     <dd class="col-sm-9">@Model.LastName</dd>
     <dt class="col-sm-3">Role</dt>
     <dd class="col-sm-9">
@@ -27,16 +27,16 @@
             <span class="badge text-bg-secondary">@role</span>
         }
     </dd>
-    <dt class="col-sm-3">Registrovaný</dt>
-    <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Registered</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("MMM d, yyyy HH:mm")</dd>
 </dl>
 
 <p>
-    <a asp-controller="Calendars" asp-action="Index" asp-route-userId="@Model.Id">Kalendáre používateľa</a> ·
-    <a asp-controller="Notifications" asp-action="Index" asp-route-userId="@Model.Id">Notifikácie</a> ·
-    <a asp-controller="Shares" asp-action="Index" asp-route-userId="@Model.Id">Zdieľania s ním</a> ·
-    <a asp-controller="Invitations" asp-action="Index" asp-route-userId="@Model.Id">Pozvánky</a>
+    <a asp-controller="Calendars" asp-action="Index" asp-route-userId="@Model.Id">User's calendars</a> ·
+    <a asp-controller="Notifications" asp-action="Index" asp-route-userId="@Model.Id">Notifications</a> ·
+    <a asp-controller="Shares" asp-action="Index" asp-route-userId="@Model.Id">His shares</a> ·
+    <a asp-controller="Invitations" asp-action="Index" asp-route-userId="@Model.Id">Invitations</a>
 </p>
 
-<a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
-<a class="btn btn-outline-secondary" asp-action="Index">Späť na zoznam</a>
+<a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+<a class="btn btn-outline-secondary" asp-action="Index">Back to list</a>

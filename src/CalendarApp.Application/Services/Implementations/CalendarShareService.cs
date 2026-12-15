@@ -10,7 +10,7 @@ using CalendarApp.Domain.Interfaces;
 
 public class CalendarShareService : ICalendarShareService
 {
-    private const string ManageOnlyByOwnerMessage = "Úroveň prístupu Spravovať môže udeliť alebo zmeniť iba vlastník kalendára.";
+    private const string ManageOnlyByOwnerMessage = "Only the calendar owner can grant or change the Manage access level.";
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
@@ -85,17 +85,17 @@ public class CalendarShareService : ICalendarShareService
         var recipientId = await _userService.FindUserIdByEmailAsync(model.Email.Trim(), cancellationToken);
         if (recipientId is null)
         {
-            return ServiceResult<int>.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(ShareCalendarViewModel.Email));
+            return ServiceResult<int>.Invalid("No user with this e-mail exists.", nameof(ShareCalendarViewModel.Email));
         }
 
         if (recipientId == calendar.OwnerId)
         {
-            return ServiceResult<int>.Invalid("Kalendár nemožno zdieľať s jeho vlastníkom.", nameof(ShareCalendarViewModel.Email));
+            return ServiceResult<int>.Invalid("A calendar cannot be shared with its owner.", nameof(ShareCalendarViewModel.Email));
         }
 
         if (await _unitOfWork.CalendarShares.GetShareAsync(calendar.Id, recipientId, cancellationToken) is not null)
         {
-            return ServiceResult<int>.Invalid("S týmto používateľom je kalendár už zdieľaný.", nameof(ShareCalendarViewModel.Email));
+            return ServiceResult<int>.Invalid("The calendar is already shared with this user.", nameof(ShareCalendarViewModel.Email));
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -112,7 +112,7 @@ public class CalendarShareService : ICalendarShareService
         var notification = NotificationFactory.Create(
             recipientId,
             NotificationType.CalendarShared,
-            $"{sharer?.FullName ?? "Používateľ"} s vami zdieľal kalendár „{calendar.Name}“.",
+            $"{sharer?.FullName ?? "A user"} shared the calendar “{calendar.Name}”.",
             now);
 
         // Share and notification are committed together by one SaveChangesAsync (Unit of Work).
@@ -159,13 +159,13 @@ public class CalendarShareService : ICalendarShareService
     {
         if (!Enum.IsDefined(accessLevel))
         {
-            return ServiceResult.Invalid("Neplatná úroveň prístupu.");
+            return ServiceResult.Invalid("Invalid access level.");
         }
 
         var share = await _unitOfWork.CalendarShares.GetByIdAsync(shareId, cancellationToken);
         if (share is null)
         {
-            return ServiceResult.NotFound("Zdieľanie sa nenašlo.");
+            return ServiceResult.NotFound("The share was not found.");
         }
 
         var (calendar, access, failure) = await GetCalendarWithAccessAsync(share.CalendarId, userId, CalendarAccess.Manage, cancellationToken);
@@ -191,7 +191,7 @@ public class CalendarShareService : ICalendarShareService
         var share = await _unitOfWork.CalendarShares.GetByIdAsync(shareId, cancellationToken);
         if (share is null)
         {
-            return ServiceResult.NotFound("Zdieľanie sa nenašlo.");
+            return ServiceResult.NotFound("The share was not found.");
         }
 
         // The recipient may always leave a calendar shared with them.
@@ -220,7 +220,7 @@ public class CalendarShareService : ICalendarShareService
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(calendarId, cancellationToken);
         if (calendar is null)
         {
-            return (null, CalendarAccess.None, ServiceResult.NotFound("Kalendár sa nenašiel."));
+            return (null, CalendarAccess.None, ServiceResult.NotFound("The calendar was not found."));
         }
 
         var access = await CalendarAccessResolver.GetAccessAsync(_unitOfWork, calendar, userId, cancellationToken);
@@ -234,7 +234,7 @@ public class CalendarShareService : ICalendarShareService
         var share = await _unitOfWork.CalendarShares.GetByIdAsync(shareId, cancellationToken);
         if (share is null)
         {
-            return (null, ServiceResult.NotFound("Zdieľanie sa nenašlo."));
+            return (null, ServiceResult.NotFound("The share was not found."));
         }
 
         return share.SharedWithUserId == userId ? (share, null) : (null, ServiceResult.Forbidden());

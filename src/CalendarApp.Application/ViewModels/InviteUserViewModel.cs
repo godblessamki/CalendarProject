@@ -11,12 +11,12 @@ public class InviteUserViewModel
     /// <summary>For display only.</summary>
     public string EventTitle { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "E-mail je povinný.")]
-    [EmailAddress(ErrorMessage = "Zadajte platnú e-mailovú adresu.")]
-    [Display(Name = "E-mail používateľa")]
+    [Required(ErrorMessage = "The e-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter a valid e-mail address.")]
+    [Display(Name = "User's e-mail")]
     public string Email { get; set; } = string.Empty;
 
-    [StringLength(500, ErrorMessage = "Správa môže mať maximálne {1} znakov.")]
-    [Display(Name = "Správa")]
+    [StringLength(500, ErrorMessage = "The message can have at most {1} characters.")]
+    [Display(Name = "Message")]
     public string? Message { get; set; }
 }

@@ -22,7 +22,7 @@ public class SharesControllerTests : ServiceTestBase
             new CalendarShareService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<SharesController>.Instance);
 
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         return (controller, context);
     }
 
@@ -60,7 +60,7 @@ public class SharesControllerTests : ServiceTestBase
         var (controller, context) = CreateController(AliceId);
         using (context)
         {
-            var result = await controller.Create(new ShareCalendarViewModel { CalendarId = 1, Email = "bob@test.sk", AccessLevel = ShareAccessLevel.ReadWrite }, CancellationToken.None);
+            var result = await controller.Create(new ShareCalendarViewModel { CalendarId = 1, Email = "bob@test.com", AccessLevel = ShareAccessLevel.ReadWrite }, CancellationToken.None);
 
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal(("Details", "Calendars"), (redirect.ActionName, redirect.ControllerName));
@@ -77,7 +77,7 @@ public class SharesControllerTests : ServiceTestBase
         await ArrangeDataAsync();
         var (controller, context) = CreateController(AliceId);
         using var _ = context;
-        var model = new ShareCalendarViewModel { CalendarId = 1, Email = "nobody@test.sk" };
+        var model = new ShareCalendarViewModel { CalendarId = 1, Email = "nobody@test.com" };
 
         var result = await controller.Create(model, CancellationToken.None);
 
@@ -95,7 +95,7 @@ public class SharesControllerTests : ServiceTestBase
         var (controller, context) = CreateController(BobId);
         using var _ = context;
 
-        var result = await controller.Create(new ShareCalendarViewModel { CalendarId = 1, Email = "carol@test.sk", AccessLevel = ShareAccessLevel.Manage }, CancellationToken.None);
+        var result = await controller.Create(new ShareCalendarViewModel { CalendarId = 1, Email = "carol@test.com", AccessLevel = ShareAccessLevel.Manage }, CancellationToken.None);
 
         Assert.IsType<ForbidResult>(result);
         Assert.Equal(1, await QueryAsync(db => db.CalendarShares.CountAsync()));

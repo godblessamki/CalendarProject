@@ -39,11 +39,11 @@
     <div class="mb-3">
         <label asp-for="Password" class="form-label"></label>
         <input asp-for="Password" class="form-control" autocomplete="new-password" />
-        <div class="form-text">Heslo sa nastavuje iba pri vytvorení účtu; administrátor ho neskôr nemôže zmeniť ani zobraziť.</div>
+        <div class="form-text">The password is only set when the account is created; an administrator cannot change or view it later.</div>
         <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
     </div>
 }
 else
 {
-    <p class="text-muted small">Heslo (ani jeho hash) nie je možné v administrácii zobraziť ani zmeniť.</p>
+    <p class="text-muted small">The password (or its hash) cannot be viewed or changed in the admin area.</p>
 }

@@ -60,7 +60,7 @@ public class MonthGridViewModelTests
     [Fact]
     public void Build_TimedEventEndingAtMidnightDoesNotTouchNextDay()
     {
-        var late = Occurrence("Večer", new DateTime(2026, 12, 10, 20, 0, 0), new DateTime(2026, 12, 11));
+        var late = Occurrence("Evening", new DateTime(2026, 12, 10, 20, 0, 0), new DateTime(2026, 12, 11));
         var grid = MonthGridViewModel.Build(2026, 12, new DateTime(2026, 12, 1), [late]);
 
         Assert.Equal([10], grid.Days.Where(d => d.Events.Count > 0).Select(d => d.Date.Day));
@@ -69,14 +69,14 @@ public class MonthGridViewModelTests
     [Fact]
     public void Build_OrdersAllDayFirstThenByStartTime_AndShowsNeighbouringMonthEvents()
     {
-        var evening = Occurrence("Večer", new DateTime(2026, 12, 1, 19, 0, 0), new DateTime(2026, 12, 1, 20, 0, 0));
-        var morning = Occurrence("Ráno", new DateTime(2026, 12, 1, 8, 0, 0), new DateTime(2026, 12, 1, 9, 0, 0));
-        var allDay = Occurrence("Celý deň", new DateTime(2026, 12, 1), new DateTime(2026, 12, 2), allDay: true);
+        var evening = Occurrence("Evening", new DateTime(2026, 12, 1, 19, 0, 0), new DateTime(2026, 12, 1, 20, 0, 0));
+        var morning = Occurrence("Morning", new DateTime(2026, 12, 1, 8, 0, 0), new DateTime(2026, 12, 1, 9, 0, 0));
+        var allDay = Occurrence("All day", new DateTime(2026, 12, 1), new DateTime(2026, 12, 2), allDay: true);
         var november = Occurrence("November", new DateTime(2026, 11, 30, 9, 0, 0), new DateTime(2026, 11, 30, 10, 0, 0));
 
         var grid = MonthGridViewModel.Build(2026, 12, new DateTime(2026, 12, 1), [evening, morning, allDay, november]);
 
-        Assert.Equal(["Celý deň", "Ráno", "Večer"], grid.Days.Single(d => d.Date == new DateTime(2026, 12, 1)).Events.Select(e => e.Title));
+        Assert.Equal(["All day", "Morning", "Evening"], grid.Days.Single(d => d.Date == new DateTime(2026, 12, 1)).Events.Select(e => e.Title));
         Assert.Single(grid.Weeks[0][0].Events);
     }
 

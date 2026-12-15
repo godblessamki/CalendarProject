@@ -11,7 +11,7 @@ public class DateAfterAttributeTests
 
     private static EventCreateViewModel ValidModel() => new()
     {
-        Title = "Prednáška",
+        Title = "Lecture",
         StartDate = Start,
         EndDate = Start.AddHours(2),
         CalendarId = 1
@@ -33,14 +33,14 @@ public class DateAfterAttributeTests
     [Theory]
     [InlineData(0)]
     [InlineData(-30)]
-    public void EndNotAfterStart_IsInvalid_WithSlovakMessageAndMemberName(int minutesAfterStart)
+    public void EndNotAfterStart_IsInvalid_WithEnglishMessageAndMemberName(int minutesAfterStart)
     {
         var model = ValidModel();
         model.EndDate = Start.AddMinutes(minutesAfterStart);
 
         var error = Assert.Single(Validate(model));
 
-        Assert.Equal("Koniec musí byť neskôr ako Začiatok.", error.ErrorMessage);
+        Assert.Equal("End must be later than Start.", error.ErrorMessage);
         Assert.Equal([nameof(EventCreateViewModel.EndDate)], error.MemberNames);
     }
 
@@ -63,7 +63,7 @@ public class DateAfterAttributeTests
 
         var error = Assert.Single(Validate(model));
 
-        Assert.Equal("Koniec opakovania musí byť neskôr ako začiatok udalosti.", error.ErrorMessage);
+        Assert.Equal("The recurrence end must be after the start of the event.", error.ErrorMessage);
         Assert.Equal([nameof(EventCreateViewModel.RecurrenceEndDate)], error.MemberNames);
     }
 

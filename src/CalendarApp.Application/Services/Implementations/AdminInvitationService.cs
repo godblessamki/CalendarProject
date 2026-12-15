@@ -13,7 +13,7 @@ using CalendarApp.Domain.Interfaces;
 
 public class AdminInvitationService : IAdminInvitationService
 {
-    private static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
     private static readonly IReadOnlyList<Expression<Func<Invitation, object>>> Includes = [i => i.Event];
 
     private readonly IUnitOfWork _unitOfWork;
@@ -56,7 +56,7 @@ public class AdminInvitationService : IAdminInvitationService
         var page = await _unitOfWork.Events.GetPagedAsync(
             null, q => q.OrderByDescending(e => e.StartDate).ThenBy(e => e.Id), 1, 500, [e => e.Calendar], cancellationToken);
         return page.Items
-            .Select(e => new LookupItemDto(e.Id, $"{e.Title} ({e.Calendar.Name}, {e.StartDate.ToString("d. M. yyyy", Slovak)})"))
+            .Select(e => new LookupItemDto(e.Id, $"{e.Title} ({e.Calendar.Name}, {e.StartDate.ToString("MMM d, yyyy", English)})"))
             .ToList();
     }
 
@@ -65,7 +65,7 @@ public class AdminInvitationService : IAdminInvitationService
         var invitation = await FindAsync(id, cancellationToken);
         if (invitation is null)
         {
-            return ServiceResult<AdminInvitationViewModel>.NotFound("Pozvánka sa nenašla.");
+            return ServiceResult<AdminInvitationViewModel>.NotFound("The invitation was not found.");
         }
 
         var users = await GetUsersAsync([invitation], cancellationToken);
@@ -77,7 +77,7 @@ public class AdminInvitationService : IAdminInvitationService
         var invitation = await FindAsync(id, cancellationToken);
         if (invitation is null)
         {
-            return ServiceResult<AdminInvitationFormViewModel>.NotFound("Pozvánka sa nenašla.");
+            return ServiceResult<AdminInvitationFormViewModel>.NotFound("The invitation was not found.");
         }
 
         var users = await GetUsersAsync([invitation], cancellationToken);
@@ -89,24 +89,24 @@ public class AdminInvitationService : IAdminInvitationService
         var ev = await _unitOfWork.Events.GetEventWithDetailsAsync(model.EventId, cancellationToken);
         if (ev is null)
         {
-            return ServiceResult<int>.Invalid("Udalosť neexistuje.", nameof(AdminInvitationFormViewModel.EventId));
+            return ServiceResult<int>.Invalid("The event does not exist.", nameof(AdminInvitationFormViewModel.EventId));
         }
 
         var inviteeId = await _userService.FindUserIdByEmailAsync(model.UserEmail.Trim(), cancellationToken);
         if (inviteeId is null)
         {
-            return ServiceResult<int>.Invalid("Používateľ s týmto e-mailom neexistuje.", nameof(AdminInvitationFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("No user with this e-mail exists.", nameof(AdminInvitationFormViewModel.UserEmail));
         }
 
         var inviterId = ev.Calendar.OwnerId;
         if (inviteeId == inviterId)
         {
-            return ServiceResult<int>.Invalid("Vlastníka kalendára nemožno pozvať na jeho udalosť.", nameof(AdminInvitationFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("The calendar owner cannot be invited to their own event.", nameof(AdminInvitationFormViewModel.UserEmail));
         }
 
         if (ev.Invitations.Any(i => i.InvitedUserId == inviteeId))
         {
-            return ServiceResult<int>.Invalid("Tento používateľ už bol na udalosť pozvaný.", nameof(AdminInvitationFormViewModel.UserEmail));
+            return ServiceResult<int>.Invalid("This user has already been invited to the event.", nameof(AdminInvitationFormViewModel.UserEmail));
         }
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
@@ -128,7 +128,7 @@ public class AdminInvitationService : IAdminInvitationService
                 NotificationFactory.Create(
                     inviteeId,
                     NotificationType.EventInvitation,
-                    $"Boli ste pozvaný na udalosť „{ev.Title}“ ({ev.StartDate.ToString("d. M. yyyy H:mm", Slovak)}).",
+                    $"You were invited to the event “{ev.Title}” ({ev.StartDate.ToString("MMM d, yyyy HH:mm", English)}).",
                     now,
                     ev.Id),
                 cancellationToken);
@@ -143,7 +143,7 @@ public class AdminInvitationService : IAdminInvitationService
         var invitation = await _unitOfWork.Invitations.GetByIdAsync(model.Id, cancellationToken);
         if (invitation is null)
         {
-            return ServiceResult.NotFound("Pozvánka sa nenašla.");
+            return ServiceResult.NotFound("The invitation was not found.");
         }
 
         if (model.Status != invitation.Status)
@@ -164,7 +164,7 @@ public class AdminInvitationService : IAdminInvitationService
         var invitation = await _unitOfWork.Invitations.GetByIdAsync(id, cancellationToken);
         if (invitation is null)
         {
-            return ServiceResult.NotFound("Pozvánka sa nenašla.");
+            return ServiceResult.NotFound("The invitation was not found.");
         }
 
         _unitOfWork.Invitations.Delete(invitation);

@@ -11,7 +11,7 @@ using CalendarApp.Domain.Interfaces;
 
 public class EventService : IEventService
 {
-    private static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
+    private static readonly CultureInfo English = CultureInfo.GetCultureInfo("en-US");
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IUserService _userService;
@@ -29,7 +29,7 @@ public class EventService : IEventService
         var ev = await _unitOfWork.Events.GetEventWithDetailsAsync(id, cancellationToken);
         if (ev is null)
         {
-            return ServiceResult<EventViewModel>.NotFound("Udalosť sa nenašla.");
+            return ServiceResult<EventViewModel>.NotFound("The event was not found.");
         }
 
         var access = await CalendarAccessResolver.GetAccessAsync(_unitOfWork, ev.Calendar, userId, cancellationToken);
@@ -246,7 +246,7 @@ public class EventService : IEventService
         var reminder = NotificationFactory.Create(
             userId,
             NotificationType.EventReminder,
-            $"Pripomienka: {ev.Title} začína {ev.StartDate.ToString("d. M. yyyy H:mm", Slovak)}.",
+            $"Reminder: {ev.Title} starts {ev.StartDate.ToString("MMM d, yyyy HH:mm", English)}.",
             nowUtc);
         reminder.RemindAt = Max(startUtc - TimeSpan.FromMinutes(minutes.Value), nowUtc);
         reminder.Event = ev;
@@ -274,7 +274,7 @@ public class EventService : IEventService
         var access = await CalendarAccessResolver.GetAccessAsync(_unitOfWork, calendar!, userId, cancellationToken);
         return access >= CalendarAccess.Write
             ? null
-            : ServiceResult.Forbidden("Do vybraného kalendára nemôžete pridávať udalosti.");
+            : ServiceResult.Forbidden("You cannot add events to the selected calendar.");
     }
 
     private async Task<(Event? Event, ServiceResult? Failure)> GetWritableEventAsync(int id, string userId, CancellationToken cancellationToken)
@@ -282,7 +282,7 @@ public class EventService : IEventService
         var ev = await _unitOfWork.Events.GetByIdAsync(id, cancellationToken);
         if (ev is null)
         {
-            return (null, ServiceResult.NotFound("Udalosť sa nenašla."));
+            return (null, ServiceResult.NotFound("The event was not found."));
         }
 
         var calendar = await _unitOfWork.Calendars.GetByIdAsync(ev.CalendarId, cancellationToken);

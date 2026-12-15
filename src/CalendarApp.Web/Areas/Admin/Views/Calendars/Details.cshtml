@@ -5,8 +5,8 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Calendars</a></li>
         <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
     </ol>
 </nav>
@@ -17,38 +17,38 @@
             <span class="d-inline-block rounded-circle align-middle border" style="width: 1.25rem; height: 1.25rem; background-color: @Model.Color" aria-hidden="true"></span>
             @Model.Name
         </h1>
-        <p class="text-muted mb-0">Vlastník: @Model.OwnerName · vytvorený @Model.CreatedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</p>
+        <p class="text-muted mb-0">Owner: @Model.OwnerName · created @Model.CreatedAt.ToLocalTime().ToString("MMM d, yyyy HH:mm")</p>
         @if (!string.IsNullOrWhiteSpace(Model.Description))
         {
             <p class="mb-0">@Model.Description</p>
         }
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" asp-controller="Events" asp-action="Create" asp-route-calendarId="@Model.Id">Nová udalosť</a>
-        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
-        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Zmazať</a>
+        <a class="btn btn-primary" asp-controller="Events" asp-action="Create" asp-route-calendarId="@Model.Id">New event</a>
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
     </div>
 </div>
 
-<h2 class="h4">Udalosti (@Model.Events.Count)</h2>
+<h2 class="h4">Events (@Model.Events.Count)</h2>
 @if (Model.Events.Count == 0)
 {
-    <p class="text-muted">Kalendár neobsahuje žiadne udalosti.</p>
+    <p class="text-muted">The calendar has no events.</p>
 }
 else
 {
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            <thead><tr><th scope="col">Udalosť</th><th scope="col">Začiatok</th><th scope="col">Koniec</th><th scope="col" class="text-end">Akcie</th></tr></thead>
+            <thead><tr><th scope="col">Event</th><th scope="col">Start</th><th scope="col">End</th><th scope="col" class="text-end">Actions</th></tr></thead>
             <tbody>
                 @foreach (var ev in Model.Events)
                 {
                     <tr>
                         <td><a asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">@ev.Title</a></td>
-                        <td>@ev.StartDate.ToString("d.M.yyyy HH:mm")</td>
-                        <td>@ev.EndDate.ToString("d.M.yyyy HH:mm")</td>
+                        <td>@ev.StartDate.ToString("MMM d, yyyy HH:mm")</td>
+                        <td>@ev.EndDate.ToString("MMM d, yyyy HH:mm")</td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@ev.Id">Upraviť</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@ev.Id">Edit</a>
                         </td>
                     </tr>
                 }
@@ -57,10 +57,10 @@ else
     </div>
 }
 
-<h2 class="h4 mt-4">Zdieľanie (@Model.Shares.Count)</h2>
+<h2 class="h4 mt-4">Sharing (@Model.Shares.Count)</h2>
 @if (Model.Shares.Count == 0)
 {
-    <p class="text-muted">Kalendár nie je s nikým zdieľaný.</p>
+    <p class="text-muted">The calendar is not shared with anyone.</p>
 }
 else
 {
@@ -71,7 +71,7 @@ else
                 <span>@share.SharedWithName <span class="text-muted small">@share.SharedWithEmail</span></span>
                 <span>
                     <span class="badge text-bg-secondary">@share.AccessLevel.ToLabel()</span>
-                    <span class="badge @(share.IsAccepted ? "text-bg-success" : "text-bg-warning")">@(share.IsAccepted ? "Prijaté" : "Čaká")</span>
+                    <span class="badge @(share.IsAccepted ? "text-bg-success" : "text-bg-warning")">@(share.IsAccepted ? "Accepted" : "Pending")</span>
                 </span>
             </li>
         }

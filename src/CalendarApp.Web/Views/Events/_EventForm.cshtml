@@ -26,7 +26,7 @@
         <label asp-for="CategoryId" class="form-label"></label>
         <select asp-for="CategoryId" class="form-select"
                 asp-items="@(new SelectList(Model.AvailableCategories, "Id", "Name", Model.CategoryId))">
-            <option value="">– bez kategórie –</option>
+            <option value="">– no category –</option>
         </select>
         <span asp-validation-for="CategoryId" class="invalid-feedback d-block"></span>
     </div>
@@ -49,7 +49,7 @@
     <input asp-for="IsAllDay" class="form-check-input" />
     <label asp-for="IsAllDay" class="form-check-label"></label>
 </div>
-<div class="form-text mb-3">Celodenná udalosť začína o polnoci prvého dňa a končí o polnoci po poslednom dni.</div>
+<div class="form-text mb-3">An all-day event starts at midnight on the first day and ends at midnight after the last day.</div>
 
 <div class="row">
     <div class="col-12 col-md-6 mb-3">
@@ -61,7 +61,7 @@
     <div class="col-12 col-md-6 mb-3" id="recurrence-end-group">
         <label asp-for="RecurrenceEndDate" class="form-label"></label>
         <input asp-for="RecurrenceEndDate" type="date" class="form-control" />
-        <div class="form-text">Prázdne = opakuje sa bez konca.</div>
+        <div class="form-text">Empty = repeats forever.</div>
         <span asp-validation-for="RecurrenceEndDate" class="invalid-feedback d-block"></span>
     </div>
 </div>
@@ -70,11 +70,11 @@
 {
     var reminderOptions = new List<(int? Value, string Label)>
     {
-        (null, "Nepripomínať"), (0, "V čase začiatku"), (15, "15 minút vopred"), (60, "1 hodinu vopred"), (1440, "1 deň vopred")
+        (null, "No reminder"), (0, "At start time"), (15, "15 minutes before"), (60, "1 hour before"), (1440, "1 day before")
     };
     if (Model.ReminderMinutes is int custom && reminderOptions.All(o => o.Value != custom))
     {
-        reminderOptions.Add((custom, $"{custom} minút vopred"));
+        reminderOptions.Add((custom, $"{custom} minutes before"));
     }
 
     <div class="mb-3">
@@ -82,7 +82,7 @@
         <select asp-for="ReminderMinutes" class="form-select"
                 asp-items="@(new SelectList(reminderOptions.Select(o => new SelectListItem(o.Label, o.Value?.ToString() ?? ""))
                     .ToList(), "Value", "Text", Model.ReminderMinutes?.ToString() ?? ""))"></select>
-        <div class="form-text">Pripomienka sa zobrazí medzi notifikáciami. Pri opakovanej udalosti iba pred prvým výskytom.</div>
+        <div class="form-text">The reminder appears among your notifications. For a recurring event, only before the first occurrence.</div>
         <span asp-validation-for="ReminderMinutes" class="invalid-feedback d-block"></span>
     </div>
 }

@@ -17,20 +17,20 @@
                 <p class="text-muted mb-3">@Model.Email</p>
 
                 <form asp-action="UploadImage" method="post" enctype="multipart/form-data" class="text-start">
-                    <label for="image" class="form-label">Profilový obrázok</label>
+                    <label for="image" class="form-label">Profile picture</label>
                     <input id="image" name="image" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif" required aria-describedby="image-help" />
-                    <div id="image-help" class="form-text">Formáty .jpg, .jpeg, .png, .gif, maximálne 2 MB.</div>
+                    <div id="image-help" class="form-text">Formats .jpg, .jpeg, .png, .gif, at most 2 MB.</div>
                     @if (ViewData.ModelState["Image"]?.Errors is { Count: > 0 } imageErrors)
                     {
                         <div class="text-danger small mt-1" role="alert">@imageErrors[0].ErrorMessage</div>
                     }
-                    <button type="submit" class="btn btn-primary mt-2">Nahrať</button>
+                    <button type="submit" class="btn btn-primary mt-2">Upload</button>
                 </form>
 
                 @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
                 {
                     <form asp-action="RemoveImage" method="post" class="mt-2 text-start">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Odstrániť obrázok</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove picture</button>
                     </form>
                 }
             </div>
@@ -40,7 +40,7 @@
     <div class="col-12 col-md-7 col-lg-8">
         <div class="card h-100">
             <div class="card-body">
-                <h2 class="h5 mb-3">Osobné údaje</h2>
+                <h2 class="h5 mb-3">Personal details</h2>
                 <form asp-action="Edit" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
@@ -62,11 +62,11 @@
                     </div>
 
                     <p class="text-muted small">
-                        Registrovaný @Model.CreatedAt.ToLocalTime().ToString("d.M.yyyy") ·
+                        Registered @Model.CreatedAt.ToLocalTime().ToString("MMM d, yyyy") ·
                         Role: @string.Join(", ", Model.Roles)
                     </p>
 
-                    <button type="submit" class="btn btn-primary">Uložiť</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
                 </form>
             </div>
         </div>

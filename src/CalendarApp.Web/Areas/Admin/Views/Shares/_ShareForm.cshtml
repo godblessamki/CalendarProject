@@ -8,7 +8,7 @@
     <div class="mb-3">
         <label asp-for="CalendarId" class="form-label"></label>
         <select asp-for="CalendarId" class="form-select">
-            <option value="0">— vyberte kalendár —</option>
+            <option value="0">— select a calendar —</option>
             @foreach (var calendar in Model.AvailableCalendars)
             {
                 <option value="@calendar.Id" selected="@(calendar.Id == Model.CalendarId)">@calendar.Name</option>
@@ -23,7 +23,7 @@ else
     <div class="mb-3">
         <label asp-for="CalendarId" class="form-label"></label>
         <input class="form-control" value="@Model.CalendarName" readonly />
-        <div class="form-text">Kalendár už nie je možné zmeniť.</div>
+        <div class="form-text">The calendar can no longer be changed.</div>
     </div>
 }
 
@@ -32,7 +32,7 @@ else
     <input asp-for="UserEmail" type="email" class="form-control" autocomplete="off" readonly="@(Model.Id != 0)" />
     @if (Model.Id != 0)
     {
-        <div class="form-text">Príjemcu už nie je možné zmeniť.</div>
+        <div class="form-text">The recipient can no longer be changed.</div>
     }
     <span asp-validation-for="UserEmail" class="invalid-feedback d-block"></span>
 </div>

@@ -16,10 +16,10 @@ public class CalendarServiceTests : ServiceTestBase
         await ArrangeAsync(db =>
         {
             db.Calendars.AddRange(
-                new Calendar { Id = 1, Name = "Alice osobný", Color = "#111111", OwnerId = AliceId },
-                new Calendar { Id = 2, Name = "Bob práca", Color = "#222222", OwnerId = BobId },
-                new Calendar { Id = 3, Name = "Bob čakajúci", Color = "#333333", OwnerId = BobId },
-                new Calendar { Id = 4, Name = "Carol súkromný", Color = "#444444", OwnerId = CarolId });
+                new Calendar { Id = 1, Name = "Alice personal", Color = "#111111", OwnerId = AliceId },
+                new Calendar { Id = 2, Name = "Bob work", Color = "#222222", OwnerId = BobId },
+                new Calendar { Id = 3, Name = "Bob pending", Color = "#333333", OwnerId = BobId },
+                new Calendar { Id = 4, Name = "Carol private", Color = "#444444", OwnerId = CarolId });
             db.CalendarShares.AddRange(
                 new CalendarShare { CalendarId = 2, SharedWithUserId = AliceId, AccessLevel = ShareAccessLevel.ReadOnly, IsAccepted = true },
                 new CalendarShare { CalendarId = 3, SharedWithUserId = AliceId, AccessLevel = ShareAccessLevel.ReadWrite, IsAccepted = false });
@@ -31,14 +31,14 @@ public class CalendarServiceTests : ServiceTestBase
         Assert.Collection(calendars,
             own =>
             {
-                Assert.Equal("Alice osobný", own.Name);
+                Assert.Equal("Alice personal", own.Name);
                 Assert.Equal(CalendarAccess.Owner, own.Access);
             },
             shared =>
             {
-                Assert.Equal("Bob práca", shared.Name);
+                Assert.Equal("Bob work", shared.Name);
                 Assert.Equal(CalendarAccess.Read, shared.Access);
-                Assert.Equal("Bob Kováč", shared.OwnerName);
+                Assert.Equal("Bob Kovac", shared.OwnerName);
                 Assert.False(shared.CanEditEvents);
             });
     }
@@ -50,14 +50,14 @@ public class CalendarServiceTests : ServiceTestBase
         using (var services = CreateServices())
         {
             var result = await services.Calendars.CreateAsync(
-                new CalendarFormViewModel { Name = "  Škola  ", Description = " ", Color = "#ff2e88" }, AliceId);
+                new CalendarFormViewModel { Name = "  School  ", Description = " ", Color = "#ff2e88" }, AliceId);
 
             Assert.True(result.Succeeded);
             id = result.Value;
         }
 
         var calendar = await QueryAsync(db => db.Calendars.SingleAsync(c => c.Id == id));
-        Assert.Equal("Škola", calendar.Name);
+        Assert.Equal("School", calendar.Name);
         Assert.Null(calendar.Description);
         Assert.Equal(AliceId, calendar.OwnerId);
         Assert.Equal(Now, calendar.CreatedAt);

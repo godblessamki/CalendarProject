@@ -15,12 +15,12 @@ public class ShareCalendarViewModel
     /// <summary>For display only: whether the user may grant the Manage level (calendar owner).</summary>
     public bool CanGrantManage { get; set; }
 
-    [Required(ErrorMessage = "E-mail je povinný.")]
-    [EmailAddress(ErrorMessage = "Zadajte platnú e-mailovú adresu.")]
-    [Display(Name = "E-mail používateľa")]
+    [Required(ErrorMessage = "The e-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter a valid e-mail address.")]
+    [Display(Name = "User's e-mail")]
     public string Email { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(ShareAccessLevel), ErrorMessage = "Neplatná úroveň prístupu.")]
-    [Display(Name = "Úroveň prístupu")]
+    [EnumDataType(typeof(ShareAccessLevel), ErrorMessage = "Invalid access level.")]
+    [Display(Name = "Access level")]
     public ShareAccessLevel AccessLevel { get; set; } = ShareAccessLevel.ReadOnly;
 }

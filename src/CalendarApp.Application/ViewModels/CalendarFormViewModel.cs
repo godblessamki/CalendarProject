@@ -7,17 +7,17 @@ public class CalendarFormViewModel
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Názov je povinný.")]
-    [StringLength(100, ErrorMessage = "Názov môže mať maximálne {1} znakov.")]
-    [Display(Name = "Názov")]
+    [Required(ErrorMessage = "The name is required.")]
+    [StringLength(100, ErrorMessage = "The name can have at most {1} characters.")]
+    [Display(Name = "Name")]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(500, ErrorMessage = "Popis môže mať maximálne {1} znakov.")]
-    [Display(Name = "Popis")]
+    [StringLength(500, ErrorMessage = "The description can have at most {1} characters.")]
+    [Display(Name = "Description")]
     public string? Description { get; set; }
 
-    [Required(ErrorMessage = "Farba je povinná.")]
-    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Farba musí byť v tvare #RRGGBB.")]
-    [Display(Name = "Farba")]
+    [Required(ErrorMessage = "The color is required.")]
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "The color must be in the #RRGGBB format.")]
+    [Display(Name = "Color")]
     public string Color { get; set; } = "#3a86ff";
 }

@@ -7,7 +7,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Kalendáre</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Calendars</a></li>
         <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
     </ol>
 </nav>
@@ -17,7 +17,7 @@
         <h1 class="mb-1"><partial name="_CalendarColorDot" model="Model.Color" /> @Model.Name</h1>
         <p class="mb-1">
             <partial name="_AccessBadge" model="Model.Access" />
-            <span class="text-muted ms-1">Vlastník: @Model.OwnerName</span>
+            <span class="text-muted ms-1">Owner: @Model.OwnerName</span>
         </p>
         @if (!string.IsNullOrWhiteSpace(Model.Description))
         {
@@ -27,23 +27,23 @@
     <div class="d-flex flex-wrap gap-2">
         @if (Model.CanEditEvents)
         {
-            <a class="btn btn-primary" asp-controller="Events" asp-action="Create" asp-route-calendarId="@Model.Id">Nová udalosť</a>
+            <a class="btn btn-primary" asp-controller="Events" asp-action="Create" asp-route-calendarId="@Model.Id">New event</a>
         }
         @if (Model.CanEdit)
         {
-            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
         }
         @if (Model.CanDelete)
         {
-            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Zmazať</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete</a>
         }
     </div>
 </div>
 
-<h2 class="h4">Udalosti</h2>
+<h2 class="h4">Events</h2>
 @if (Model.Events.Count == 0)
 {
-    <p class="text-muted">Kalendár zatiaľ neobsahuje žiadne udalosti.</p>
+    <p class="text-muted">The calendar has no events yet.</p>
 }
 else
 {
@@ -51,11 +51,11 @@ else
         <table class="table table-striped align-middle">
             <thead>
                 <tr>
-                    <th scope="col">Udalosť</th>
-                    <th scope="col">Začiatok</th>
-                    <th scope="col">Koniec</th>
-                    <th scope="col">Kategória</th>
-                    <th scope="col" class="text-end">Akcie</th>
+                    <th scope="col">Event</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">End</th>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -69,14 +69,14 @@ else
                                 <span class="badge text-bg-light border">opakuje sa</span>
                             }
                         </td>
-                        <td>@(ev.IsAllDay ? ev.StartDate.ToString("d.M.yyyy") : ev.StartDate.ToString("d.M.yyyy HH:mm"))</td>
-                        <td>@(ev.IsAllDay ? ev.EndDate.AddDays(-1).ToString("d.M.yyyy") : ev.EndDate.ToString("d.M.yyyy HH:mm"))</td>
+                        <td>@(ev.IsAllDay ? ev.StartDate.ToString("MMM d, yyyy") : ev.StartDate.ToString("MMM d, yyyy HH:mm"))</td>
+                        <td>@(ev.IsAllDay ? ev.EndDate.AddDays(-1).ToString("MMM d, yyyy") : ev.EndDate.ToString("MMM d, yyyy HH:mm"))</td>
                         <td>@(ev.CategoryName ?? "–")</td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-secondary" asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">Detail</a>
                             @if (ev.CanEdit)
                             {
-                                <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@ev.Id">Upraviť</a>
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Events" asp-action="Edit" asp-route-id="@ev.Id">Edit</a>
                             }
                         </td>
                     </tr>
@@ -89,12 +89,12 @@ else
 @if (Model.CanManageShares)
 {
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-2">
-        <h2 class="h4 mb-0">Zdieľanie</h2>
-        <a class="btn btn-sm btn-primary" asp-controller="Shares" asp-action="Create" asp-route-calendarId="@Model.Id" data-bs-toggle="modal" data-bs-target="#shareModal">Zdieľať</a>
+        <h2 class="h4 mb-0">Sharing</h2>
+        <a class="btn btn-sm btn-primary" asp-controller="Shares" asp-action="Create" asp-route-calendarId="@Model.Id" data-bs-toggle="modal" data-bs-target="#shareModal">Share</a>
     </div>
     @if (Model.Shares.Count == 0)
     {
-        <p class="text-muted">Kalendár nie je s nikým zdieľaný.</p>
+        <p class="text-muted">The calendar is not shared with anyone.</p>
     }
     else
     {
@@ -102,10 +102,10 @@ else
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th scope="col">Používateľ</th>
-                        <th scope="col">Prístup</th>
+                        <th scope="col">User</th>
+                        <th scope="col">Access</th>
                         <th scope="col">Stav</th>
-                        <th scope="col" class="text-end">Akcie</th>
+                        <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -119,10 +119,10 @@ else
                                 @if (canChange)
                                 {
                                     <form asp-controller="Shares" asp-action="UpdateAccessLevel" asp-route-id="@share.Id" asp-route-calendarId="@Model.Id" method="post" class="d-flex gap-2">
-                                        <label for="level-@share.Id" class="visually-hidden">Úroveň prístupu</label>
+                                        <label for="level-@share.Id" class="visually-hidden">Access level</label>
                                         <select id="level-@share.Id" name="accessLevel" class="form-select form-select-sm" onchange="this.form.submit()"
                                                 asp-items="@EnumLabelExtensions.ToSelectList(share.AccessLevel, l => l.ToLabel()).Where(i => Model.CanDelete || i.Value != ((int)ShareAccessLevel.Manage).ToString())"></select>
-                                        <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Uložiť</button></noscript>
+                                        <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Save</button></noscript>
                                     </form>
                                 }
                                 else
@@ -133,19 +133,19 @@ else
                             <td>
                                 @if (share.IsAccepted)
                                 {
-                                    <span class="badge text-bg-success">Prijaté</span>
+                                    <span class="badge text-bg-success">Accepted</span>
                                 }
                                 else
                                 {
-                                    <span class="badge text-bg-warning">Čaká na potvrdenie</span>
+                                    <span class="badge text-bg-warning">Awaiting confirmation</span>
                                 }
                             </td>
                             <td class="text-end">
                                 @if (canChange)
                                 {
                                     <form asp-controller="Shares" asp-action="Revoke" asp-route-id="@share.Id" asp-route-calendarId="@Model.Id" method="post"
-                                          onsubmit="return confirm('Zrušiť zdieľanie s týmto používateľom?');">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Zrušiť</button>
+                                          onsubmit="return confirm('Stop sharing with this user?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                                     </form>
                                 }
                             </td>
@@ -164,22 +164,22 @@ else
         <div class="modal-dialog modal-dialog-centered">
             <form class="modal-content" asp-controller="Shares" asp-action="Create" method="post">
                 <div class="modal-header">
-                    <h2 class="modal-title h4" id="shareModalLabel">Zdieľať kalendár „@Model.Name“</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavrieť"></button>
+                    <h2 class="modal-title h4" id="shareModalLabel">Share calendar “@Model.Name”</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="CalendarId" value="@Model.Id" />
                     <div class="mb-3">
-                        <label for="share-email" class="form-label">E-mail používateľa</label>
+                        <label for="share-email" class="form-label">User's e-mail</label>
                         <input id="share-email" name="Email" type="email" class="form-control" autocomplete="off" required />
                     </div>
-                    <span class="form-label d-block">Úroveň prístupu</span>
+                    <span class="form-label d-block">Access level</span>
                     <partial name="~/Views/Shares/_AccessLevelPicker.cshtml" model="(ShareAccessLevel.ReadOnly, Model.CanDelete, modalPrefix)" />
-                    <div class="form-text mt-2">Používateľ musí zdieľanie najprv prijať. Úroveň Správa môže udeliť iba vlastník.</div>
+                    <div class="form-text mt-2">The user must accept the share first. Only the owner can grant the Manage level.</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Zrušiť</button>
-                    <button type="submit" class="btn btn-primary">Zdieľať</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Share</button>
                 </div>
             </form>
         </div>

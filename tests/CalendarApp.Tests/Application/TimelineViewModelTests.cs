@@ -36,7 +36,7 @@ public class TimelineViewModelTests
     public void Build_SeparatesAllDayAndClipsMultiDayTimedEventsToTheDay()
     {
         var allDay = Occurrence("Sviatok", Day, Day.AddDays(1), allDay: true);
-        var overnight = Occurrence("Nočná", Day.AddHours(22), Day.AddDays(1).AddHours(2));
+        var overnight = Occurrence("Overnight", Day.AddHours(22), Day.AddDays(1).AddHours(2));
 
         var model = TimelineViewModel.Build(Day, 2, Day, [allDay, overnight]);
 

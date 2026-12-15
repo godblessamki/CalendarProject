@@ -28,7 +28,7 @@ public class EventsControllerTests : ServiceTestBase
             Clock,
             NullLogger<EventsController>.Instance);
 
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         return (controller, context);
     }
 
@@ -40,11 +40,11 @@ public class EventsControllerTests : ServiceTestBase
             new Calendar { Id = 2, Name = "Bob", Color = "#222222", OwnerId = BobId });
         db.Categories.Add(new Category { Id = 1, Name = "Lecture", Color = "#00ffff" });
         db.Events.AddRange(
-            new Event { Id = 10, Title = "Aliciina porada", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(1) },
-            new Event { Id = 11, Title = "Bobova porada", CalendarId = 2, StartDate = Start.AddDays(1), EndDate = Start.AddDays(1).AddHours(1) },
+            new Event { Id = 10, Title = "Alice's meeting", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(1) },
+            new Event { Id = 11, Title = "Bob's meeting", CalendarId = 2, StartDate = Start.AddDays(1), EndDate = Start.AddDays(1).AddHours(1) },
             new Event
             {
-                Id = 12, Title = "Týždenný tréning", CalendarId = 1, StartDate = Start.AddDays(2), EndDate = Start.AddDays(2).AddHours(1),
+                Id = 12, Title = "Weekly training", CalendarId = 1, StartDate = Start.AddDays(2), EndDate = Start.AddDays(2).AddHours(1),
                 Recurrence = RecurrenceType.Weekly, RecurrenceEndDate = new DateTime(2026, 12, 31)
             });
         if (aliceAccessToBobsCalendar is ShareAccessLevel level)
@@ -55,7 +55,7 @@ public class EventsControllerTests : ServiceTestBase
 
     private static EventCreateViewModel NewEvent(int calendarId = 1) => new()
     {
-        Title = "Prednáška",
+        Title = "Lecture",
         StartDate = Start,
         EndDate = Start.AddHours(2),
         CalendarId = calendarId,
@@ -83,10 +83,10 @@ public class EventsControllerTests : ServiceTestBase
         var result = await controller.Index(2026, 12, null, CancellationToken.None);
 
         var model = Assert.IsType<EventListViewModel>(Assert.IsType<ViewResult>(result).Model);
-        Assert.DoesNotContain(model.Occurrences, o => o.Title == "Bobova porada");
-        Assert.Single(model.Occurrences, o => o.Title == "Aliciina porada");
+        Assert.DoesNotContain(model.Occurrences, o => o.Title == "Bob's meeting");
+        Assert.Single(model.Occurrences, o => o.Title == "Alice's meeting");
         // Weekly from 3 Dec until 31 Dec: 3, 10, 17, 24, 31.
-        Assert.Equal(5, model.Occurrences.Count(o => o.Title == "Týždenný tréning"));
+        Assert.Equal(5, model.Occurrences.Count(o => o.Title == "Weekly training"));
     }
 
     [Fact]
@@ -99,8 +99,8 @@ public class EventsControllerTests : ServiceTestBase
         var all = Assert.IsType<EventListViewModel>(Assert.IsType<ViewResult>(await controller.Index(2026, 12, null, CancellationToken.None)).Model);
         var filtered = Assert.IsType<EventListViewModel>(Assert.IsType<ViewResult>(await controller.Index(2026, 12, 2, CancellationToken.None)).Model);
 
-        Assert.Contains(all.Occurrences, o => o.Title == "Bobova porada");
-        Assert.Equal("Bobova porada", Assert.Single(filtered.Occurrences).Title);
+        Assert.Contains(all.Occurrences, o => o.Title == "Bob's meeting");
+        Assert.Equal("Bob's meeting", Assert.Single(filtered.Occurrences).Title);
         Assert.Equal(2, filtered.CalendarId);
     }
 
@@ -134,7 +134,7 @@ public class EventsControllerTests : ServiceTestBase
         Assert.Equal(7, model.Timeline.Days.Count);
         Assert.Equal(new DateTime(2026, 12, 7), model.Timeline.Days[0].Date);
         var training = Assert.Single(model.Timeline.Days.SelectMany(d => d.Items));
-        Assert.Equal("Týždenný tréning", training.Occurrence.Title);
+        Assert.Equal("Weekly training", training.Occurrence.Title);
         Assert.Equal(new DateTime(2026, 12, 10), model.Timeline.Days.Single(d => d.Items.Count > 0).Date);
         Assert.Single(model.Calendars); // Alice sees only her own calendar
     }
@@ -181,7 +181,7 @@ public class EventsControllerTests : ServiceTestBase
         using var _ = context;
 
         var own = await controller.Details(10, CancellationToken.None);
-        Assert.Equal("Aliciina porada", Assert.IsType<EventViewModel>(Assert.IsType<ViewResult>(own).Model).Title);
+        Assert.Equal("Alice's meeting", Assert.IsType<EventViewModel>(Assert.IsType<ViewResult>(own).Model).Title);
         Assert.IsType<ForbidResult>(await controller.Details(11, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Details(99, CancellationToken.None));
     }
@@ -230,11 +230,11 @@ public class EventsControllerTests : ServiceTestBase
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal(nameof(EventsController.Details), redirect.ActionName);
             newId = Assert.IsType<int>(redirect.RouteValues!["id"]);
-            Assert.Equal("Udalosť „Prednáška“ bola vytvorená.", controller.TempData[AppControllerBase.SuccessMessageKey]);
+            Assert.Equal("Event “Lecture” was created.", controller.TempData[AppControllerBase.SuccessMessageKey]);
         }
 
         var saved = await QueryAsync(db => db.Events.SingleAsync(e => e.Id == newId));
-        Assert.Equal(("Prednáška", 1, 1), (saved.Title, saved.CalendarId, saved.CategoryId));
+        Assert.Equal(("Lecture", 1, 1), (saved.Title, saved.CalendarId, saved.CategoryId));
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public class EventsControllerTests : ServiceTestBase
         await ArrangeDataAsync();
         var (controller, context) = CreateController();
         using var _ = context;
-        controller.ModelState.AddModelError(nameof(EventCreateViewModel.Title), "Názov je povinný.");
+        controller.ModelState.AddModelError(nameof(EventCreateViewModel.Title), "The name is required.");
         var model = NewEvent();
 
         var result = await controller.Create(model, CancellationToken.None);
@@ -294,7 +294,7 @@ public class EventsControllerTests : ServiceTestBase
         var result = await controller.Create(NewEvent(calendarId: 2), CancellationToken.None);
 
         Assert.IsType<RedirectToActionResult>(result);
-        Assert.True(await QueryAsync(db => db.Events.AnyAsync(e => e.CalendarId == 2 && e.Title == "Prednáška")));
+        Assert.True(await QueryAsync(db => db.Events.AnyAsync(e => e.CalendarId == 2 && e.Title == "Lecture")));
     }
 
     // --- Edit ---
@@ -315,11 +315,11 @@ public class EventsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            var result = await controller.Edit(10, EditOf(10, 1, "Nový názov"), CancellationToken.None);
+            var result = await controller.Edit(10, EditOf(10, 1, "New name"), CancellationToken.None);
             Assert.Equal(nameof(EventsController.Details), Assert.IsType<RedirectToActionResult>(result).ActionName);
         }
 
-        Assert.Equal("Nový názov", await QueryAsync(db => db.Events.Where(e => e.Id == 10).Select(e => e.Title).SingleAsync()));
+        Assert.Equal("New name", await QueryAsync(db => db.Events.Where(e => e.Id == 10).Select(e => e.Title).SingleAsync()));
     }
 
     [Fact]
@@ -332,7 +332,7 @@ public class EventsControllerTests : ServiceTestBase
         Assert.IsType<ForbidResult>(await controller.Edit(11, EditOf(11, 2, "Hack"), CancellationToken.None));
         Assert.IsType<ForbidResult>(await controller.Edit(11, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Edit(99, EditOf(99, 1, "X"), CancellationToken.None));
-        Assert.Equal("Bobova porada", await QueryAsync(db => db.Events.Where(e => e.Id == 11).Select(e => e.Title).SingleAsync()));
+        Assert.Equal("Bob's meeting", await QueryAsync(db => db.Events.Where(e => e.Id == 11).Select(e => e.Title).SingleAsync()));
     }
 
     [Fact]
@@ -342,10 +342,10 @@ public class EventsControllerTests : ServiceTestBase
         var (controller, context) = CreateController();
         using (context)
         {
-            Assert.IsType<RedirectToActionResult>(await controller.Edit(11, EditOf(11, 2, "Upravené"), CancellationToken.None));
+            Assert.IsType<RedirectToActionResult>(await controller.Edit(11, EditOf(11, 2, "Edited"), CancellationToken.None));
         }
 
-        Assert.Equal("Upravené", await QueryAsync(db => db.Events.Where(e => e.Id == 11).Select(e => e.Title).SingleAsync()));
+        Assert.Equal("Edited", await QueryAsync(db => db.Events.Where(e => e.Id == 11).Select(e => e.Title).SingleAsync()));
     }
 
     // --- Delete ---

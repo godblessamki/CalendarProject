@@ -25,7 +25,7 @@ public class InvitationsControllerTests : ServiceTestBase
             new InvitationService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<InvitationsController>.Instance);
 
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         controller.Url = new FakeUrlHelper(controller.ControllerContext);
         return (controller, context);
     }
@@ -34,7 +34,7 @@ public class InvitationsControllerTests : ServiceTestBase
     private Task ArrangeDataAsync(ShareAccessLevel? bobLevel = null, bool inviteCarol = false) => ArrangeAsync(db =>
     {
         db.Calendars.Add(new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId });
-        db.Events.Add(new Event { Id = 10, Title = "Večera", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(2) });
+        db.Events.Add(new Event { Id = 10, Title = "Dinner", CalendarId = 1, StartDate = Start, EndDate = Start.AddHours(2) });
         if (bobLevel is ShareAccessLevel level)
         {
             db.CalendarShares.Add(new CalendarShare { CalendarId = 1, SharedWithUserId = BobId, AccessLevel = level, IsAccepted = true });
@@ -60,7 +60,7 @@ public class InvitationsControllerTests : ServiceTestBase
         var mine = Assert.IsAssignableFrom<IReadOnlyList<InvitationViewModel>>(Assert.IsType<ViewResult>(await carol.Index(CancellationToken.None)).Model);
         var others = Assert.IsAssignableFrom<IReadOnlyList<InvitationViewModel>>(Assert.IsType<ViewResult>(await bob.Index(CancellationToken.None)).Model);
 
-        Assert.Equal("Večera", Assert.Single(mine).EventTitle);
+        Assert.Equal("Dinner", Assert.Single(mine).EventTitle);
         Assert.Empty(others);
     }
 
@@ -76,7 +76,7 @@ public class InvitationsControllerTests : ServiceTestBase
         using var __ = aliceContext;
 
         Assert.IsType<ForbidResult>(await bob.Create(10, CancellationToken.None));
-        Assert.Equal("Večera", Assert.IsType<InviteUserViewModel>(Assert.IsType<ViewResult>(await alice.Create(10, CancellationToken.None)).Model).EventTitle);
+        Assert.Equal("Dinner", Assert.IsType<InviteUserViewModel>(Assert.IsType<ViewResult>(await alice.Create(10, CancellationToken.None)).Model).EventTitle);
         Assert.IsType<NotFoundResult>(await alice.Create(99, CancellationToken.None));
     }
 
@@ -87,14 +87,14 @@ public class InvitationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController(AliceId);
         using (context)
         {
-            var result = await controller.Create(new InviteUserViewModel { EventId = 10, Email = "carol@test.sk", Message = "Príď!" }, CancellationToken.None);
+            var result = await controller.Create(new InviteUserViewModel { EventId = 10, Email = "carol@test.com", Message = "Come!" }, CancellationToken.None);
 
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal(("Details", "Events"), (redirect.ActionName, redirect.ControllerName));
         }
 
         var invitation = await QueryAsync(db => db.Invitations.SingleAsync());
-        Assert.Equal((CarolId, InvitationStatus.Pending, "Príď!"), (invitation.InvitedUserId, invitation.Status, invitation.Message));
+        Assert.Equal((CarolId, InvitationStatus.Pending, "Come!"), (invitation.InvitedUserId, invitation.Status, invitation.Message));
         Assert.Equal(NotificationType.EventInvitation, await QueryAsync(db => db.Notifications.Where(n => n.UserId == CarolId).Select(n => n.Type).SingleAsync()));
     }
 
@@ -105,12 +105,12 @@ public class InvitationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController(AliceId);
         using var _ = context;
 
-        var self = new InviteUserViewModel { EventId = 10, Email = "alice@test.sk" };
-        var duplicate = new InviteUserViewModel { EventId = 10, Email = "carol@test.sk" };
+        var self = new InviteUserViewModel { EventId = 10, Email = "alice@test.com" };
+        var duplicate = new InviteUserViewModel { EventId = 10, Email = "carol@test.com" };
 
         Assert.Same(self, Assert.IsType<ViewResult>(await controller.Create(self, CancellationToken.None)).Model);
         Assert.Same(duplicate, Assert.IsType<ViewResult>(await controller.Create(duplicate, CancellationToken.None)).Model);
-        Assert.Equal("Večera", self.EventTitle);
+        Assert.Equal("Dinner", self.EventTitle);
         Assert.NotEmpty(controller.ModelState[nameof(InviteUserViewModel.Email)]!.Errors);
         Assert.Equal(1, await QueryAsync(db => db.Invitations.CountAsync()));
     }
@@ -122,7 +122,7 @@ public class InvitationsControllerTests : ServiceTestBase
         var (controller, context) = CreateController(BobId);
         using var _ = context;
 
-        Assert.IsType<ForbidResult>(await controller.Create(new InviteUserViewModel { EventId = 10, Email = "carol@test.sk" }, CancellationToken.None));
+        Assert.IsType<ForbidResult>(await controller.Create(new InviteUserViewModel { EventId = 10, Email = "carol@test.com" }, CancellationToken.None));
         Assert.False(await QueryAsync(db => db.Invitations.AnyAsync()));
     }
 

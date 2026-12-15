@@ -1,25 +1,25 @@
 @model AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Administrácia";
+    ViewData["Title"] = "Administration";
 }
 
-<h1 class="mb-1">Administrácia</h1>
+<h1 class="mb-1">Administration</h1>
 <p class="text-muted mb-4">
-    Prihlásený ako <strong>@User.Identity?.Name</strong>
-    (@(User.IsInRole(Roles.Admin) ? "Administrátor" : "Manažér")).
+    Signed in as <strong>@User.Identity?.Name</strong>
+    (@(User.IsInRole(Roles.Admin) ? "Administrator" : "Manager")).
 </p>
 
 <div class="row g-3 mb-4">
     @foreach (var (label, value) in new[]
     {
-        ("Používatelia", Model.UserCount),
-        ("Kalendáre", Model.CalendarCount),
-        ("Udalosti", Model.EventCount),
-        ("Udalosti v nasledujúcich 7 dňoch", Model.EventsNext7Days),
-        ("Kategórie", Model.CategoryCount),
-        ("Zdieľania", Model.ShareCount),
-        ("Čakajúce pozvánky", Model.PendingInvitationCount),
-        ("Neprečítané notifikácie", Model.UnreadNotificationCount)
+        ("Users", Model.UserCount),
+        ("Calendars", Model.CalendarCount),
+        ("Events", Model.EventCount),
+        ("Events in the next 7 days", Model.EventsNext7Days),
+        ("Categories", Model.CategoryCount),
+        ("Shares", Model.ShareCount),
+        ("Pending invitations", Model.PendingInvitationCount),
+        ("Unread notifications", Model.UnreadNotificationCount)
     })
     {
         <div class="col-6 col-md-4 col-lg-3">
@@ -31,34 +31,34 @@
     }
 </div>
 
-<h2 class="h4">Správa</h2>
+<h2 class="h4">Message</h2>
 <div class="row g-3 mb-4">
     @foreach (var (title, text, controller) in new[]
     {
-        ("Kalendáre", "Všetky kalendáre používateľov.", "Calendars"),
-        ("Udalosti", "Všetky udalosti vrátane opakovaných.", "Events"),
-        ("Kategórie", "Farby a ikony kategórií udalostí.", "Categories"),
-        ("Zdieľania", "Zdieľanie kalendárov a úrovne prístupu.", "Shares"),
-        ("Pozvánky", "Pozvánky na udalosti a ich stavy.", "Invitations"),
-        ("Notifikácie", "Notifikácie všetkých používateľov.", "Notifications")
-    }.Concat(User.IsInRole(Roles.Admin) ? new[] { ("Používatelia", "Účty a role (iba administrátor).", "Users") } : []))
+        ("Calendars", "All users' calendars.", "Calendars"),
+        ("Events", "All events including recurring ones.", "Events"),
+        ("Categories", "Colors and icons of event categories.", "Categories"),
+        ("Shares", "Calendar sharing and access levels.", "Shares"),
+        ("Invitations", "Event invitations and their statuses.", "Invitations"),
+        ("Notifications", "Notifications of all users.", "Notifications")
+    }.Concat(User.IsInRole(Roles.Admin) ? new[] { ("Users", "Accounts and roles (administrator only).", "Users") } : []))
     {
         <div class="col-12 col-md-6 col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h3 class="h5 card-title">@title</h3>
                     <p class="card-text">@text</p>
-                    <a class="btn btn-primary" asp-controller="@controller" asp-action="Index">Spravovať</a>
+                    <a class="btn btn-primary" asp-controller="@controller" asp-action="Index">Manage</a>
                 </div>
             </div>
         </div>
     }
 </div>
 
-<h2 class="h4">Naposledy pridané udalosti</h2>
+<h2 class="h4">Recently added events</h2>
 @if (Model.LatestEvents.Count == 0)
 {
-    <p class="text-muted">Zatiaľ nie sú žiadne udalosti.</p>
+    <p class="text-muted">There are no events yet.</p>
 }
 else
 {
@@ -67,7 +67,7 @@ else
         {
             <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id">@ev.Title</a>
-                <span class="text-muted small">@ev.CalendarName · @ev.StartDate.ToString("d.M.yyyy HH:mm")</span>
+                <span class="text-muted small">@ev.CalendarName · @ev.StartDate.ToString("MMM d, yyyy HH:mm")</span>
             </li>
         }
     </ul>

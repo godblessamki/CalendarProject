@@ -19,7 +19,7 @@ public class UnitOfWorkTests : IAsyncLifetime, IDisposable
         await using (var context = _database.CreateContext())
         {
             var unitOfWork = new ApplicationUnitOfWork(context);
-            var calendar = new Calendar { Name = "Práca", Color = "#112233", OwnerId = TestDatabase.AliceId };
+            var calendar = new Calendar { Name = "Heists", Color = "#112233", OwnerId = TestDatabase.AliceId };
             await unitOfWork.Calendars.AddAsync(calendar);
             await unitOfWork.Categories.AddAsync(new Category { Name = "Meeting", Color = "#445566" });
             await unitOfWork.Events.AddAsync(new Event
@@ -43,7 +43,7 @@ public class UnitOfWorkTests : IAsyncLifetime, IDisposable
         await using var check = _database.CreateContext();
         Assert.Equal(1, await check.Calendars.CountAsync());
         Assert.Equal(1, await check.Categories.CountAsync());
-        Assert.Equal("Práca", (await check.Events.Include(e => e.Calendar).SingleAsync()).Calendar.Name);
+        Assert.Equal("Heists", (await check.Events.Include(e => e.Calendar).SingleAsync()).Calendar.Name);
     }
 
     [Fact]

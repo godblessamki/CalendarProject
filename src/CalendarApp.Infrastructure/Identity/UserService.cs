@@ -47,7 +47,7 @@ public class UserService : IUserService
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
         {
-            return ServiceResult<UserProfileViewModel>.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult<UserProfileViewModel>.NotFound("The user was not found.");
         }
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -68,7 +68,7 @@ public class UserService : IUserService
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
         {
-            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult.NotFound("The user was not found.");
         }
 
         user.FirstName = model.FirstName.Trim();
@@ -85,7 +85,7 @@ public class UserService : IUserService
         var user = await _userManager.FindByIdAsync(userId);
         if (user is null)
         {
-            return ServiceResult.NotFound("Používateľ sa nenašiel.");
+            return ServiceResult.NotFound("The user was not found.");
         }
 
         user.ProfileImagePath = path;

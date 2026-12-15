@@ -1,4 +1,4 @@
-# CalendarApp: frontend design spec ("Vice City at golden hour")
+# Vice City Calendar: frontend design spec ("Vice City at golden hour")
 
 Mood reference: `design/wallpaperflare.com_wallpaper.jpg`, a pastel sunset sky (blue → lavender → pink → peach) with plum palm silhouettes and seagulls. Nothing in the UI is implemented yet; this is the target. When building any view, follow this file. `CLAUDE.md` holds the short version.
 
@@ -6,7 +6,7 @@ Mood reference: `design/wallpaperflare.com_wallpaper.jpg`, a pastel sunset sky (
 
 The app sits *in* a tropical sunset: a fixed pastel sky with palm silhouettes behind everything. All content lives on **dark glass panels** floating over it, and **neon signage** (pink, cyan) marks the brand, headings, primary actions and *today*. The look is an 80s-Miami / retro-neon feel in the spirit of the GTA Vice City games, inspired by the aesthetic but never copied:
 
-- No Rockstar/GTA logos, characters, screenshots or game assets; no "GTA" or "Vice City" text in the app UI.
+- No Rockstar/GTA logos, characters, screenshots or game assets. The app name "Vice City Calendar" and GTA-flavoured demo content are allowed (owner's decision).
 - The wallpaper is a **mood reference only** (fan wallpaper of unknown origin). It never ships in `wwwroot`; the in-app scenery is our own CSS gradient + SVG.
 
 ## 2. Color tokens

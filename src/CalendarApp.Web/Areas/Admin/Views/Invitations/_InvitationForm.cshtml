@@ -8,13 +8,13 @@
     <div class="mb-3">
         <label asp-for="EventId" class="form-label"></label>
         <select asp-for="EventId" class="form-select">
-            <option value="0">— vyberte udalosť —</option>
+            <option value="0">— select an event —</option>
             @foreach (var ev in Model.AvailableEvents)
             {
                 <option value="@ev.Id" selected="@(ev.Id == Model.EventId)">@ev.Name</option>
             }
         </select>
-        <div class="form-text">Pozývajúcim je vlastník kalendára udalosti.</div>
+        <div class="form-text">The inviter is the owner of the event's calendar.</div>
         <span asp-validation-for="EventId" class="invalid-feedback d-block"></span>
     </div>
 }
@@ -24,7 +24,7 @@ else
     <div class="mb-3">
         <label asp-for="EventId" class="form-label"></label>
         <input class="form-control" value="@Model.EventTitle" readonly />
-        <div class="form-text">Udalosť už nie je možné zmeniť.</div>
+        <div class="form-text">The event can no longer be changed.</div>
     </div>
 }
 
@@ -33,7 +33,7 @@ else
     <input asp-for="UserEmail" type="email" class="form-control" autocomplete="off" readonly="@(Model.Id != 0)" />
     @if (Model.Id != 0)
     {
-        <div class="form-text">Pozvaného už nie je možné zmeniť.</div>
+        <div class="form-text">The invitee can no longer be changed.</div>
     }
     <span asp-validation-for="UserEmail" class="invalid-feedback d-block"></span>
 </div>

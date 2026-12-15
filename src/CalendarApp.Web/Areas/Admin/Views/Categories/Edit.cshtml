@@ -1,23 +1,23 @@
 @model CategoryViewModel
 @{
-    ViewData["Title"] = "Upraviť kategóriu";
+    ViewData["Title"] = "Edit category";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Kategórie</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Upraviť kategóriu</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Categories</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Edit category</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Upraviť kategóriu</h1>
+        <h1 class="mb-3">Edit category</h1>
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
             <partial name="_CategoryForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Uložiť</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
         </form>
     </div>
 </div>

@@ -1,23 +1,23 @@
 @model AdminNotificationFormViewModel
 @{
-    ViewData["Title"] = "Nová notifikácia";
+    ViewData["Title"] = "New notification";
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Notifikácie</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Nová notifikácia</li>
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Notifications</a></li>
+        <li class="breadcrumb-item active" aria-current="page">New notification</li>
     </ol>
 </nav>
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="mb-3">Nová notifikácia</h1>
+        <h1 class="mb-3">New notification</h1>
         <form asp-action="Create" method="post" novalidate>
             <partial name="_NotificationForm" model="Model" />
-            <button type="submit" class="btn btn-primary">Vytvoriť</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
         </form>
     </div>
 </div>

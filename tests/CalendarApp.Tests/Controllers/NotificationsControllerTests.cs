@@ -28,7 +28,7 @@ public class NotificationsControllerTests : ServiceTestBase
             new NotificationService(new ApplicationUnitOfWork(context), Clock),
             NullLogger<NotificationsController>.Instance);
 
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         return (controller, context);
     }
 
@@ -36,7 +36,7 @@ public class NotificationsControllerTests : ServiceTestBase
     private Task ArrangeDataAsync() => ArrangeAsync(db =>
     {
         db.Calendars.Add(new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId });
-        db.Events.Add(new Event { Id = 10, Title = "Večera", CalendarId = 1, StartDate = Now.AddDays(5), EndDate = Now.AddDays(5).AddHours(2) });
+        db.Events.Add(new Event { Id = 10, Title = "Dinner", CalendarId = 1, StartDate = Now.AddDays(5), EndDate = Now.AddDays(5).AddHours(2) });
         db.Notifications.AddRange(
             Notification(1, AliceId, NotificationType.EventInvitation, 5, eventId: 10),
             Notification(2, AliceId, NotificationType.CalendarShared, 4),
@@ -48,7 +48,7 @@ public class NotificationsControllerTests : ServiceTestBase
 
     private static Notification Notification(int id, string userId, NotificationType type, int hoursAgo, int? eventId = null, bool isRead = false, DateTime? remindAt = null) => new()
     {
-        Id = id, UserId = userId, Type = type, Message = $"Správa {id}", CreatedAt = Now.AddHours(-hoursAgo), EventId = eventId, IsRead = isRead, RemindAt = remindAt
+        Id = id, UserId = userId, Type = type, Message = $"Message {id}", CreatedAt = Now.AddHours(-hoursAgo), EventId = eventId, IsRead = isRead, RemindAt = remindAt
     };
 
     [Fact]

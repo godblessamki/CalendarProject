@@ -12,13 +12,13 @@ public class AdminStatisticsServiceTests : ServiceTestBase
     {
         await ArrangeAsync(db =>
         {
-            db.Categories.Add(new Category { Id = 1, Name = "Šport", Color = "#ff8800" });
+            db.Categories.Add(new Category { Id = 1, Name = "Sport", Color = "#ff8800" });
             db.Calendars.AddRange(
                 new Calendar { Id = 1, Name = "A", Color = "#111111", OwnerId = AliceId },
                 new Calendar { Id = 2, Name = "B", Color = "#222222", OwnerId = BobId });
             db.Events.AddRange(Enumerable.Range(1, 7).Select(i => new Event
             {
-                Id = i, Title = $"Udalosť {i}", CalendarId = 1, StartDate = Now.AddDays(i), EndDate = Now.AddDays(i).AddHours(1), CreatedAt = Now.AddMinutes(i)
+                Id = i, Title = $"Event {i}", CalendarId = 1, StartDate = Now.AddDays(i), EndDate = Now.AddDays(i).AddHours(1), CreatedAt = Now.AddMinutes(i)
             }));
             db.CalendarShares.Add(new CalendarShare { CalendarId = 2, SharedWithUserId = AliceId });
             db.Invitations.AddRange(
@@ -36,6 +36,6 @@ public class AdminStatisticsServiceTests : ServiceTestBase
         Assert.Equal((2, 7, 1, 1), (stats.CalendarCount, stats.EventCount, stats.CategoryCount, stats.ShareCount));
         Assert.Equal((1, 1), (stats.PendingInvitationCount, stats.UnreadNotificationCount));
         Assert.Equal(7, stats.EventsNext7Days); // 9..15 December, the clock stands at 8 December noon
-        Assert.Equal(["Udalosť 7", "Udalosť 6", "Udalosť 5", "Udalosť 4", "Udalosť 3"], stats.LatestEvents.Select(e => e.Title));
+        Assert.Equal(["Event 7", "Event 6", "Event 5", "Event 4", "Event 3"], stats.LatestEvents.Select(e => e.Title));
     }
 }

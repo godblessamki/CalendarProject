@@ -22,7 +22,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         var controller = new CalendarsApiController(
             new CalendarService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<CalendarsApiController>.Instance);
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         return (controller, context);
     }
 
@@ -32,7 +32,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         var controller = new EventsApiController(
             new EventService(new ApplicationUnitOfWork(context), new FakeUserService(context), Clock),
             NullLogger<EventsApiController>.Instance);
-        controller.WithUser(userId, $"{userId}@test.sk");
+        controller.WithUser(userId, $"{userId}@test.com");
         return (controller, context);
     }
 
@@ -46,7 +46,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         db.Events.AddRange(
             new Event { Id = 1, CalendarId = 1, Title = "Moja", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(1), CreatedAt = Now, UpdatedAt = Now },
             new Event { Id = 2, CalendarId = 2, Title = "Cudzia", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(1), CreatedAt = Now, UpdatedAt = Now },
-            new Event { Id = 3, CalendarId = 3, Title = "Zdieľaná", StartDate = Now.AddDays(2), EndDate = Now.AddDays(2).AddHours(1), CreatedAt = Now, UpdatedAt = Now });
+            new Event { Id = 3, CalendarId = 3, Title = "Shared", StartDate = Now.AddDays(2), EndDate = Now.AddDays(2).AddHours(1), CreatedAt = Now, UpdatedAt = Now });
     });
 
     private static int Status(IActionResult result) => Assert.IsType<ObjectResult>(result).StatusCode!.Value;
@@ -81,7 +81,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         var (controller, context) = CreateCalendars();
         using (context)
         {
-            var created = await controller.Create(new CalendarApiDto { Name = " Nový ", Color = "#abcdef", OwnerId = BobId }, CancellationToken.None);
+            var created = await controller.Create(new CalendarApiDto { Name = " New ", Color = "#abcdef", OwnerId = BobId }, CancellationToken.None);
 
             var result = Assert.IsType<CreatedAtActionResult>(created);
             var dto = Assert.IsType<CalendarApiDto>(result.Value);
@@ -89,7 +89,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         }
 
         var calendar = await QueryAsync(db => db.Calendars.SingleAsync());
-        Assert.Equal((AliceId, "Nový"), (calendar.OwnerId, calendar.Name));
+        Assert.Equal((AliceId, "New"), (calendar.OwnerId, calendar.Name));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         {
             Assert.Equal(400, Status(await controller.Update(1, new CalendarApiDto { Id = 5, Name = "N", Color = "#000000" }, CancellationToken.None)));
             Assert.Equal(403, Status(await controller.Update(2, new CalendarApiDto { Name = "N", Color = "#000000" }, CancellationToken.None)));
-            Assert.IsType<NoContentResult>(await controller.Update(1, new CalendarApiDto { Name = "Premenovaný", Color = "#000000" }, CancellationToken.None));
+            Assert.IsType<NoContentResult>(await controller.Update(1, new CalendarApiDto { Name = "Renamed", Color = "#000000" }, CancellationToken.None));
 
             Assert.Equal(403, Status(await controller.Delete(2, CancellationToken.None)));
             Assert.Equal(404, Status(await controller.Delete(99, CancellationToken.None)));
@@ -119,7 +119,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
             db.Calendars.Add(new Calendar { Id = 1, Name = "Alice", Color = "#111111", OwnerId = AliceId });
             db.Events.Add(new Event
             {
-                Id = 1, CalendarId = 1, Title = "Týždenná", StartDate = new DateTime(2026, 12, 7, 9, 0, 0), EndDate = new DateTime(2026, 12, 7, 10, 0, 0),
+                Id = 1, CalendarId = 1, Title = "Weekly", StartDate = new DateTime(2026, 12, 7, 9, 0, 0), EndDate = new DateTime(2026, 12, 7, 10, 0, 0),
                 Recurrence = RecurrenceType.Weekly, CreatedAt = Now, UpdatedAt = Now
             });
         });
@@ -145,7 +145,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         using var _ = context;
 
         var shared = Assert.IsType<EventApiDto>(Assert.IsType<OkObjectResult>(await controller.GetById(3, CancellationToken.None)).Value);
-        Assert.Equal(("Zdieľaná", false), (shared.Title, shared.CanEdit));
+        Assert.Equal(("Shared", false), (shared.Title, shared.CanEdit));
         Assert.Equal(403, Status(await controller.GetById(2, CancellationToken.None)));
         Assert.Equal(404, Status(await controller.GetById(99, CancellationToken.None)));
     }
@@ -159,19 +159,19 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         {
             var created = await controller.Create(new EventApiDto
             {
-                Title = "Nová", StartDate = Now.AddDays(3), EndDate = Now.AddDays(3).AddHours(2), CalendarId = 1,
+                Title = "New", StartDate = Now.AddDays(3), EndDate = Now.AddDays(3).AddHours(2), CalendarId = 1,
                 Recurrence = RecurrenceType.Daily, RecurrenceEndDate = Now.AddDays(10), ReminderMinutes = 15
             }, CancellationToken.None);
 
             var dto = Assert.IsType<EventApiDto>(Assert.IsType<CreatedAtActionResult>(created).Value);
-            Assert.Equal(("Nová", RecurrenceType.Daily, true), (dto.Title, dto.Recurrence, dto.CanEdit));
+            Assert.Equal(("New", RecurrenceType.Daily, true), (dto.Title, dto.Recurrence, dto.CanEdit));
 
             var forbidden = await controller.Create(new EventApiDto { Title = "X", StartDate = Now, EndDate = Now.AddHours(1), CalendarId = 3 }, CancellationToken.None);
             Assert.Equal(403, Status(forbidden));
         }
 
         Assert.Equal(1, await QueryAsync(db => db.Notifications.CountAsync(n => n.UserId == AliceId && n.Type == NotificationType.EventReminder)));
-        Assert.Equal(1, await QueryAsync(db => db.Events.CountAsync(e => e.Title == "Nová")));
+        Assert.Equal(1, await QueryAsync(db => db.Events.CountAsync(e => e.Title == "New")));
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public class CalendarsAndEventsApiControllerTests : ServiceTestBase
         var (controller, context) = CreateEvents();
         using (context)
         {
-            var form = new EventApiDto { Title = "Zmenená", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(3), CalendarId = 1 };
+            var form = new EventApiDto { Title = "Changed", StartDate = Now.AddDays(1), EndDate = Now.AddDays(1).AddHours(3), CalendarId = 1 };
 
             Assert.Equal(400, Status(await controller.Update(1, new EventApiDto { Id = 7 }, CancellationToken.None)));
             Assert.IsType<NoContentResult>(await controller.Update(1, form, CancellationToken.None));

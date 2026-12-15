@@ -1,33 +1,33 @@
 @{
-    ViewData["Title"] = "Domov";
+    ViewData["Title"] = "Home";
     var signedIn = User.Identity?.IsAuthenticated == true;
     ViewData["Bare"] = !signedIn;
 }
 
 @if (signedIn)
 {
-    <h1>Ahoj</h1>
-    <p class="lead">Tvoj kalendár na jednom mieste: udalosti, zdieľané kalendáre a pozvánky.</p>
+    <h1>Hey</h1>
+    <p class="lead">Your whole operation in one place: events, shared calendars and invitations.</p>
     <div class="row g-3 mt-1">
         <div class="col-md-4">
             <a class="vc-tile" asp-controller="Events" asp-action="Index">
                 <i class="bi bi-calendar3" aria-hidden="true"></i>
-                <span class="vc-display">Udalosti</span>
-                <small class="text-muted">Mesačný prehľad</small>
+                <span class="vc-display">Events</span>
+                <small class="text-muted">Monthly overview</small>
             </a>
         </div>
         <div class="col-md-4">
             <a class="vc-tile" asp-controller="Calendars" asp-action="Index">
                 <i class="bi bi-collection" aria-hidden="true"></i>
-                <span class="vc-display">Kalendáre</span>
-                <small class="text-muted">Tvoje a zdieľané</small>
+                <span class="vc-display">Calendars</span>
+                <small class="text-muted">Yours and shared</small>
             </a>
         </div>
         <div class="col-md-4">
             <a class="vc-tile" asp-controller="Invitations" asp-action="Index">
                 <i class="bi bi-envelope-heart" aria-hidden="true"></i>
-                <span class="vc-display">Pozvánky</span>
-                <small class="text-muted">Čakajú na odpoveď</small>
+                <span class="vc-display">Invitations</span>
+                <small class="text-muted">Waiting for a reply</small>
             </a>
         </div>
     </div>
@@ -35,13 +35,13 @@
 else
 {
     <section class="text-center vc-landing">
-        <p class="vc-hero-brand" aria-hidden="true">CalendarApp</p>
+        <p class="vc-hero-brand" aria-hidden="true">Vice City Calendar</p>
         <div class="vc-glass vc-landing-card mx-auto">
-            <h1 class="h2 vc-display text-center">Kalendár so západom slnka</h1>
-            <p class="lead mb-4">Viac kalendárov, opakujúce sa udalosti, farebné kategórie, zdieľanie a pozvánky na jednom mieste.</p>
+            <h1 class="h2 vc-display text-center">A calendar for the Vice City sunset</h1>
+            <p class="lead mb-4">Multiple calendars, recurring events, color-coded categories, sharing and invitations in one place.</p>
             <div class="d-flex flex-wrap gap-2 justify-content-center">
-                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Vytvoriť účet</a>
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Prihlásiť sa</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Create account</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
             </div>
         </div>
     </section>

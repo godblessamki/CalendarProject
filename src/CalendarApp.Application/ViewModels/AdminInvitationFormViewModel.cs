@@ -9,21 +9,21 @@ public class AdminInvitationFormViewModel
 {
     public int Id { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Vyberte udalosť.")]
-    [Display(Name = "Udalosť")]
+    [Range(1, int.MaxValue, ErrorMessage = "Select an event.")]
+    [Display(Name = "Event")]
     public int EventId { get; set; }
 
-    [Required(ErrorMessage = "E-mail pozvaného je povinný.")]
-    [EmailAddress(ErrorMessage = "Zadajte platnú e-mailovú adresu.")]
-    [Display(Name = "E-mail pozvaného")]
+    [Required(ErrorMessage = "The invitee's e-mail is required.")]
+    [EmailAddress(ErrorMessage = "Enter a valid e-mail address.")]
+    [Display(Name = "Invitee's e-mail")]
     public string UserEmail { get; set; } = string.Empty;
 
-    [EnumDataType(typeof(InvitationStatus), ErrorMessage = "Neplatný stav pozvánky.")]
+    [EnumDataType(typeof(InvitationStatus), ErrorMessage = "Invalid invitation status.")]
     [Display(Name = "Stav")]
     public InvitationStatus Status { get; set; } = InvitationStatus.Pending;
 
-    [StringLength(500, ErrorMessage = "Správa môže mať maximálne {1} znakov.")]
-    [Display(Name = "Správa")]
+    [StringLength(500, ErrorMessage = "The message can have at most {1} characters.")]
+    [Display(Name = "Message")]
     public string? Message { get; set; }
 
     /// <summary>Title of the event (shown when editing, where it can't be changed).</summary>
