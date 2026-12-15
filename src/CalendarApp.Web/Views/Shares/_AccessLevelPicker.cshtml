@@ -1,0 +1,13 @@
+@* Access level as a segmented control (radio buttons). Model: (selected level, may grant Manage, id prefix). Posts as "AccessLevel". *@
+@using CalendarApp.Domain.Enums
+@using CalendarApp.Web.Extensions
+@model (ShareAccessLevel Selected, bool CanGrantManage, string IdPrefix)
+
+<div class="vc-segmented vc-segmented-radio" role="radiogroup" aria-label="Úroveň prístupu">
+    @foreach (var level in Enum.GetValues<ShareAccessLevel>().Where(l => l != ShareAccessLevel.Manage || Model.CanGrantManage))
+    {
+        var id = $"{Model.IdPrefix}-{level}";
+        <input type="radio" class="vc-segment-input" name="AccessLevel" id="@id" value="@level" checked="@(level == Model.Selected)" />
+        <label class="vc-segment" for="@id">@level.ToLabel()</label>
+    }
+</div>

@@ -90,7 +90,7 @@ else
 {
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-2">
         <h2 class="h4 mb-0">Zdieľanie</h2>
-        <a class="btn btn-sm btn-primary" asp-controller="Shares" asp-action="Create" asp-route-calendarId="@Model.Id">Zdieľať</a>
+        <a class="btn btn-sm btn-primary" asp-controller="Shares" asp-action="Create" asp-route-calendarId="@Model.Id" data-bs-toggle="modal" data-bs-target="#shareModal">Zdieľať</a>
     </div>
     @if (Model.Shares.Count == 0)
     {
@@ -155,4 +155,33 @@ else
             </table>
         </div>
     }
+}
+
+@if (Model.CanManageShares)
+{
+    var modalPrefix = "modal";
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" asp-controller="Shares" asp-action="Create" method="post">
+                <div class="modal-header">
+                    <h2 class="modal-title h4" id="shareModalLabel">Zdieľať kalendár „@Model.Name“</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Zavrieť"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="CalendarId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label for="share-email" class="form-label">E-mail používateľa</label>
+                        <input id="share-email" name="Email" type="email" class="form-control" autocomplete="off" required />
+                    </div>
+                    <span class="form-label d-block">Úroveň prístupu</span>
+                    <partial name="~/Views/Shares/_AccessLevelPicker.cshtml" model="(ShareAccessLevel.ReadOnly, Model.CanDelete, modalPrefix)" />
+                    <div class="form-text mt-2">Používateľ musí zdieľanie najprv prijať. Úroveň Správa môže udeliť iba vlastník.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Zrušiť</button>
+                    <button type="submit" class="btn btn-primary">Zdieľať</button>
+                </div>
+            </form>
+        </div>
+    </div>
 }

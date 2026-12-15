@@ -1427,3 +1427,137 @@ body::before {
     display: none;
   }
 }
+
+/* ---------- 16. Feature pages: status pills, segmented radios, notifications, event detail ---------- */
+.btn-outline-success {
+  --bs-btn-color: var(--vc-neon-cyan);
+  --bs-btn-border-color: var(--vc-neon-cyan);
+  --bs-btn-hover-color: var(--vc-neon-cyan);
+  --bs-btn-hover-bg: rgba(var(--vc-neon-cyan-rgb), .14);
+  --bs-btn-hover-border-color: var(--vc-neon-cyan);
+  --bs-btn-active-color: var(--vc-neon-cyan);
+  --bs-btn-active-bg: rgba(var(--vc-neon-cyan-rgb), .22);
+  --bs-btn-active-border-color: var(--vc-neon-cyan);
+}
+
+.btn-outline-warning {
+  --bs-btn-color: var(--vc-neon-yellow);
+  --bs-btn-border-color: var(--vc-neon-yellow);
+  --bs-btn-hover-color: var(--vc-neon-yellow);
+  --bs-btn-hover-bg: rgba(var(--vc-neon-yellow-rgb), .14);
+  --bs-btn-hover-border-color: var(--vc-neon-yellow);
+  --bs-btn-active-color: var(--vc-neon-yellow);
+  --bs-btn-active-bg: rgba(var(--vc-neon-yellow-rgb), .22);
+  --bs-btn-active-border-color: var(--vc-neon-yellow);
+}
+
+.btn-warning {
+  --bs-btn-color: var(--vc-night);
+  --bs-btn-bg: var(--vc-neon-yellow);
+  --bs-btn-border-color: var(--vc-neon-yellow);
+  --bs-btn-disabled-color: var(--vc-night);
+  --bs-btn-disabled-bg: var(--vc-neon-yellow);
+  --bs-btn-disabled-border-color: var(--vc-neon-yellow);
+}
+
+/* Invitation status: text + icon + color. Pending yellow outline, accepted cyan, declined pink. */
+.vc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .1rem .55rem;
+  border-radius: 50rem;
+  border: 1px solid currentColor;
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vc-pill-pending { color: var(--vc-neon-yellow); }
+.vc-pill-tentative { color: var(--vc-text-muted); border-style: dashed; }
+.vc-pill-accepted { background: var(--vc-neon-cyan); border-color: var(--vc-neon-cyan); color: var(--vc-night); }
+.vc-pill-declined { background: rgba(var(--vc-neon-pink-rgb), .18); color: var(--vc-neon-pink); }
+
+/* Segmented radios (share access level) */
+.vc-segmented-radio {
+  position: relative;
+}
+
+.vc-segmented-radio .vc-segment-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vc-segmented-radio .vc-segment {
+  cursor: pointer;
+  margin: 0;
+}
+
+.vc-segment-input:checked + .vc-segment {
+  background: var(--vc-gradient-primary);
+  color: var(--vc-night);
+}
+
+.vc-segment-input:focus-visible + .vc-segment {
+  outline: 2px solid var(--vc-text);
+  outline-offset: -4px;
+}
+
+/* Notifications (page and bell): unread = pink dot and a slightly brighter row */
+.vc-unread-dot {
+  display: inline-block;
+  width: .6rem;
+  height: .6rem;
+  margin-right: .4rem;
+  border-radius: 50%;
+  background: var(--vc-neon-pink);
+  box-shadow: 0 0 6px var(--vc-neon-pink);
+  vertical-align: baseline;
+}
+
+.vc-notification.is-unread,
+.vc-bell-item.is-unread {
+  background: rgba(255, 255, 255, .07);
+}
+
+.vc-bell-item {
+  --bs-dropdown-link-color: var(--vc-text);
+  white-space: normal;
+}
+
+.vc-bell-item.text-muted {
+  color: var(--vc-text-muted) !important;
+}
+
+/* Event detail */
+.vc-meta p {
+  margin-bottom: .4rem;
+}
+
+.vc-meta .bi {
+  color: var(--vc-neon-cyan);
+  margin-right: .35rem;
+}
+
+.vc-category-badge .bi {
+  color: inherit;
+  margin-right: .2rem;
+}
+
+.vc-description {
+  max-width: 70ch;
+  white-space: pre-line;
+  padding-top: .5rem;
+}
+
+.breadcrumb {
+  --bs-breadcrumb-divider-color: var(--vc-text-muted);
+  --bs-breadcrumb-item-active-color: var(--vc-text-muted);
+}
+
+.table {
+  --bs-table-color: var(--vc-text);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--vc-glass-border);
+}
