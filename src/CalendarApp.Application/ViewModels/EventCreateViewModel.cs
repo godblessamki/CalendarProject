@@ -8,9 +8,9 @@ using CalendarApp.Domain.Enums;
 /// <summary>Form for creating an event; base of <see cref="EventEditViewModel"/>.</summary>
 public class EventCreateViewModel
 {
-    [Required(ErrorMessage = "The name is required.")]
-    [StringLength(200, ErrorMessage = "The name can have at most {1} characters.")]
-    [Display(Name = "Name")]
+    [Required(ErrorMessage = "The title is required.")]
+    [StringLength(200, ErrorMessage = "The title can have at most {1} characters.")]
+    [Display(Name = "Title")]
     public string Title { get; set; } = string.Empty;
 
     [StringLength(2000, ErrorMessage = "The description can have at most {1} characters.")]
@@ -41,7 +41,7 @@ public class EventCreateViewModel
 
     [DataType(DataType.Date)]
     [DateAfter(nameof(StartDate), ErrorMessage = "The recurrence end must be after the start of the event.")]
-    [Display(Name = "End opakovania")]
+    [Display(Name = "Repeat until")]
     public DateTime? RecurrenceEndDate { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Select a calendar.")]

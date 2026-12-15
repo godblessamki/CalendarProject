@@ -8,7 +8,7 @@ public static class EnumLabelExtensions
 {
     public static string ToLabel(this RecurrenceType type) => type switch
     {
-        RecurrenceType.None => "Neopakuje sa",
+        RecurrenceType.None => "Does not repeat",
         RecurrenceType.Daily => "Every day",
         RecurrenceType.Weekly => "Every week",
         RecurrenceType.Monthly => "Every month",
@@ -35,7 +35,7 @@ public static class EnumLabelExtensions
 
     public static string ToLabel(this NotificationType type) => type switch
     {
-        NotificationType.EventReminder => "Pripomienka",
+        NotificationType.EventReminder => "Reminder",
         NotificationType.EventInvitation => "Invitation",
         NotificationType.InvitationResponse => "Invitation reply",
         NotificationType.CalendarShared => "Calendar share",

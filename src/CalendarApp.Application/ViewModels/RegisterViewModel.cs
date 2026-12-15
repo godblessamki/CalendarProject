@@ -22,11 +22,11 @@ public class RegisterViewModel
   [Required(ErrorMessage = "The password is required.")]
   [StringLength(50, MinimumLength = 8, ErrorMessage = "The password must be at least {2} characters long.")]
   [DataType(DataType.Password)]
-  [Display(Name = "Heslo")]
+  [Display(Name = "Password")]
   public string Password { get; set; } = string.Empty;
 
   [DataType(DataType.Password)]
-  [Display(Name = "Potvrdenie hesla")]
+  [Display(Name = "Confirm password")]
   [Compare("Password", ErrorMessage = "The passwords do not match.")]
   public string ConfirmPassword { get; set; } = string.Empty;
 }

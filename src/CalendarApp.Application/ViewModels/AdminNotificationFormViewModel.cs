@@ -19,7 +19,7 @@ public class AdminNotificationFormViewModel
     public string Message { get; set; } = string.Empty;
 
     [EnumDataType(typeof(NotificationType), ErrorMessage = "Invalid notification type.")]
-    [Display(Name = "Typ")]
+    [Display(Name = "Type")]
     public NotificationType Type { get; set; } = NotificationType.System;
 
     [Display(Name = "Read")]

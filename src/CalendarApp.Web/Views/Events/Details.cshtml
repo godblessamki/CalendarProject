@@ -42,7 +42,7 @@
     }
     <p>
         <i class="bi bi-clock" aria-hidden="true"></i>
-        <span class="visually-hidden">Kedy:</span>
+        <span class="visually-hidden">When:</span>
         @Model.StartDate.ToString(dateFormat) – @endShown.ToString(dateFormat)@(Model.IsAllDay ? " (all day)" : "")
     </p>
     @if (Model.IsRecurring)
@@ -50,7 +50,7 @@
         <p>
             <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
             <span class="visually-hidden">Repeat:</span>
-            @Model.Recurrence.ToLabel()@if (Model.RecurrenceEndDate is DateTime recurrenceEnd) { <span class="text-muted"> do @recurrenceEnd.ToString("MMM d, yyyy")</span> }
+            @Model.Recurrence.ToLabel()@if (Model.RecurrenceEndDate is DateTime recurrenceEnd) { <span class="text-muted"> until @recurrenceEnd.ToString("MMM d, yyyy")</span> }
         </p>
     }
     @if (!string.IsNullOrWhiteSpace(Model.Location))
