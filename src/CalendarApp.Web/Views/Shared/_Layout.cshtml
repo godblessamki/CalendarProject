@@ -18,6 +18,7 @@
         string ActiveAria(string name) => string.IsNullOrEmpty(area) && string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : string.Empty;
         var bare = ViewData["Bare"] is true;
     }
+    <a class="vc-skip-link" href="#main">Preskočiť na obsah</a>
     <div class="vc-scenery" aria-hidden="true">
         <img class="vc-palm vc-palm-left" src="~/img/palm-left.svg" alt="" />
         <img class="vc-palm vc-palm-right" src="~/img/palm-right.svg" alt="" />
@@ -68,7 +69,7 @@
             </nav>
         </header>
         <div class="container vc-content">
-            <main role="main" class="@(bare ? "vc-main-bare" : "vc-glass vc-main")@(area == "Admin" ? " vc-admin" : "")">
+            <main id="main" tabindex="-1" role="main" class="@(bare ? "vc-main-bare" : "vc-glass vc-main")@(area == "Admin" ? " vc-admin" : "")">
                 <partial name="_StatusMessage" />
                 @RenderBody()
             </main>

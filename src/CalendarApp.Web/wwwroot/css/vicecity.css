@@ -29,6 +29,7 @@
   --vc-glass-border: rgba(255, 255, 255, .12);
 
   --vc-neon-pink: #FF3EA5;
+  --vc-neon-pink-text: #FF94CC; /* small pink text: the neon pink itself is only 3:1 on glass over the horizon */
   --vc-neon-cyan: #2DE2E6;
   --vc-neon-orange: #FF8A3D;
   --vc-neon-yellow: #FFD166;
@@ -96,7 +97,7 @@
   --bs-success-text-emphasis: var(--vc-neon-cyan);
   --bs-info-text-emphasis: var(--vc-neon-cyan);
   --bs-warning-text-emphasis: var(--vc-neon-orange);
-  --bs-danger-text-emphasis: var(--vc-neon-pink);
+  --bs-danger-text-emphasis: var(--vc-neon-pink-text);
   --bs-primary-bg-subtle: rgba(var(--vc-neon-pink-rgb), .16);
   --bs-success-bg-subtle: rgba(var(--vc-neon-cyan-rgb), .14);
   --bs-info-bg-subtle: rgba(var(--vc-neon-cyan-rgb), .14);
@@ -111,7 +112,7 @@
   --bs-focus-ring-color: rgba(var(--vc-neon-cyan-rgb), .35);
   --bs-form-valid-color: var(--vc-neon-cyan);
   --bs-form-valid-border-color: var(--vc-neon-cyan);
-  --bs-form-invalid-color: var(--vc-neon-pink);
+  --bs-form-invalid-color: var(--vc-neon-pink-text);
   --bs-form-invalid-border-color: var(--vc-neon-pink);
 }
 
@@ -505,6 +506,13 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .btn-primary:hover,
+  .btn-primary:focus-visible,
+  .vc-tile:hover,
+  .vc-tile:focus-visible {
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {
@@ -597,12 +605,12 @@ body::before {
 }
 
 .btn-outline-danger {
-  --bs-btn-color: var(--vc-neon-pink);
+  --bs-btn-color: var(--vc-neon-pink-text);
   --bs-btn-border-color: var(--vc-neon-pink);
-  --bs-btn-hover-color: var(--vc-neon-pink);
+  --bs-btn-hover-color: var(--vc-neon-pink-text);
   --bs-btn-hover-bg: rgba(var(--vc-neon-pink-rgb), .14);
   --bs-btn-hover-border-color: var(--vc-neon-pink);
-  --bs-btn-active-color: var(--vc-neon-pink);
+  --bs-btn-active-color: var(--vc-neon-pink-text);
   --bs-btn-active-bg: rgba(var(--vc-neon-pink-rgb), .22);
   --bs-btn-active-border-color: var(--vc-neon-pink);
 }
@@ -757,7 +765,7 @@ body::before {
 .text-danger,
 .field-validation-error,
 .validation-summary-errors {
-  color: var(--vc-neon-pink) !important;
+  color: var(--vc-neon-pink-text) !important;
 }
 
 .input-validation-error,
@@ -1476,7 +1484,7 @@ body::before {
 .vc-pill-pending { color: var(--vc-neon-yellow); }
 .vc-pill-tentative { color: var(--vc-text-muted); border-style: dashed; }
 .vc-pill-accepted { background: var(--vc-neon-cyan); border-color: var(--vc-neon-cyan); color: var(--vc-night); }
-.vc-pill-declined { background: rgba(var(--vc-neon-pink-rgb), .18); color: var(--vc-neon-pink); }
+.vc-pill-declined { background: rgba(var(--vc-neon-pink-rgb), .18); color: var(--vc-neon-pink-text); }
 
 /* Segmented radios (share access level) */
 .vc-segmented-radio {
@@ -1668,4 +1676,26 @@ body::before {
   background-color: rgba(255, 255, 255, .12) !important;
   color: var(--vc-text) !important;
   border-color: var(--vc-glass-border) !important;
+}
+
+/* ---------- 18. Accessibility ---------- */
+.vc-skip-link {
+  position: absolute;
+  left: .75rem;
+  top: -4rem;
+  z-index: 2000;
+  padding: .5rem 1rem;
+  border-radius: .5rem;
+  background: var(--vc-night);
+  color: var(--vc-text);
+  border: 2px solid var(--vc-neon-cyan);
+  text-decoration: none;
+}
+
+.vc-skip-link:focus {
+  top: .75rem;
+}
+
+main:focus {
+  outline: none;
 }

@@ -22,8 +22,8 @@
                 var more = day.Events.Count - 3;
                 var classes = "vc-day" + (day.IsToday ? " is-today" : "") + (day.IsWeekend ? " is-weekend" : "") + (day.IsCurrentMonth ? "" : " is-outside");
                 <div class="@classes" role="gridcell" @(day.IsToday ? "aria-current=date" : "")>
-                    <a class="vc-day-add" asp-action="Create" asp-route-calendarId="@Model.CalendarId" asp-route-start="@day.Date.AddHours(9).ToString("yyyy-MM-ddTHH:mm")"
-                       aria-label="Pridať udalosť @day.Date.ToString("d. MMMM", culture)"></a>
+                    <a class="vc-day-add" tabindex="-1" aria-hidden="true" asp-action="Create" asp-route-calendarId="@Model.CalendarId" asp-route-start="@day.Date.AddHours(9).ToString("yyyy-MM-ddTHH:mm")"
+                       ></a>
                     <a class="vc-day-number" asp-action="Day" asp-route-date="@day.Date.ToString("yyyy-MM-dd")" aria-label="Zobraziť deň @day.Date.ToString("d. MMMM", culture)">@day.Date.Day</a>
                     <div class="vc-day-events">
                         @for (var i = 0; i < day.Events.Count; i++)

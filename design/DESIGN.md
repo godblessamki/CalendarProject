@@ -25,6 +25,7 @@ Defined as CSS custom properties in `wwwroot/css/vicecity.css` (`:root`). Views 
 | `--vc-glass` | `rgba(26,16,51,.72)` | Panels (with `backdrop-filter: blur(12px)`) |
 | `--vc-glass-border` | `rgba(255,255,255,.12)` | Panel and cell borders |
 | `--vc-neon-pink` | `#FF3EA5` | Brand, primary, danger, unread |
+| `--vc-neon-pink-text` | `#FF94CC` | Small pink text (validation, danger outline): 4.9:1 on glass, `--vc-neon-pink` itself is only 3:1 |
 | `--vc-neon-cyan` | `#2DE2E6` | Today, focus ring, success, secondary |
 | `--vc-neon-orange` | `#FF8A3D` | Gradient end, warning, "now" line |
 | `--vc-neon-yellow` | `#FFD166` | Rare highlights (badges, stars) |
