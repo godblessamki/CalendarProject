@@ -520,3 +520,357 @@ body::before {
   font-family: var(--vc-font-display);
   letter-spacing: .04em;
 }
+
+/* ---------- 10. Buttons ---------- */
+.btn {
+  font-family: var(--vc-font-display);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: 400;
+  border-radius: 50rem;
+  transition: box-shadow .15s ease, transform .15s ease, background-color .15s ease, color .15s ease;
+}
+
+/* Primary: pink-to-orange gradient. Dark text (not white) keeps contrast above 4.5:1 on both ends. */
+.btn-primary {
+  --bs-btn-color: var(--vc-night);
+  --bs-btn-hover-color: var(--vc-night);
+  --bs-btn-active-color: var(--vc-night);
+  --bs-btn-disabled-color: var(--vc-night);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-border-color: transparent;
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-bg: transparent;
+  --bs-btn-active-bg: transparent;
+  --bs-btn-disabled-bg: transparent;
+  background-image: var(--vc-gradient-primary);
+  border: 0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 0 6px var(--vc-neon-pink), 0 0 18px rgba(var(--vc-neon-pink-rgb), .65);
+}
+
+.btn-primary:active {
+  transform: none;
+  filter: brightness(.95);
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+  opacity: .55;
+}
+
+/* Secondary and outline: transparent, cyan outline */
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-info {
+  --bs-btn-color: var(--vc-neon-cyan);
+  --bs-btn-border-color: var(--vc-neon-cyan);
+  --bs-btn-bg: transparent;
+  --bs-btn-hover-color: var(--vc-neon-cyan);
+  --bs-btn-hover-bg: rgba(var(--vc-neon-cyan-rgb), .12);
+  --bs-btn-hover-border-color: var(--vc-neon-cyan);
+  --bs-btn-active-color: var(--vc-neon-cyan);
+  --bs-btn-active-bg: rgba(var(--vc-neon-cyan-rgb), .2);
+  --bs-btn-active-border-color: var(--vc-neon-cyan);
+  --bs-btn-disabled-color: var(--vc-text-muted);
+  --bs-btn-disabled-border-color: var(--vc-glass-border);
+}
+
+/* Danger: solid pink; the outline variant is the "Decline" style */
+.btn-danger {
+  --bs-btn-color: var(--vc-night);
+  --bs-btn-bg: var(--vc-neon-pink);
+  --bs-btn-border-color: var(--vc-neon-pink);
+  --bs-btn-hover-color: var(--vc-night);
+  --bs-btn-hover-bg: #ff62b6;
+  --bs-btn-hover-border-color: #ff62b6;
+  --bs-btn-active-color: var(--vc-night);
+  --bs-btn-active-bg: #ff62b6;
+  --bs-btn-active-border-color: #ff62b6;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--vc-neon-pink);
+  --bs-btn-border-color: var(--vc-neon-pink);
+  --bs-btn-hover-color: var(--vc-neon-pink);
+  --bs-btn-hover-bg: rgba(var(--vc-neon-pink-rgb), .14);
+  --bs-btn-hover-border-color: var(--vc-neon-pink);
+  --bs-btn-active-color: var(--vc-neon-pink);
+  --bs-btn-active-bg: rgba(var(--vc-neon-pink-rgb), .22);
+  --bs-btn-active-border-color: var(--vc-neon-pink);
+}
+
+.btn-success,
+.btn-info {
+  --bs-btn-color: var(--vc-night);
+  --bs-btn-bg: var(--vc-neon-cyan);
+  --bs-btn-border-color: var(--vc-neon-cyan);
+  --bs-btn-hover-color: var(--vc-night);
+  --bs-btn-hover-bg: #6af0f3;
+  --bs-btn-hover-border-color: #6af0f3;
+  --bs-btn-active-color: var(--vc-night);
+  --bs-btn-active-bg: #6af0f3;
+  --bs-btn-active-border-color: #6af0f3;
+}
+
+.btn-link {
+  --bs-btn-color: var(--vc-neon-cyan);
+  --bs-btn-hover-color: var(--vc-text);
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--vc-font-body);
+}
+
+.btn-close {
+  filter: invert(1) grayscale(1) brightness(1.4);
+}
+
+/* ---------- 11. Cards, panels, lists, modals ---------- */
+.card,
+.modal-content,
+.list-group,
+.accordion {
+  --bs-card-bg: var(--vc-glass);
+  --bs-card-border-color: var(--vc-glass-border);
+  --bs-card-cap-bg: rgba(255, 255, 255, .04);
+  --bs-card-border-radius: var(--vc-radius);
+  --bs-card-inner-border-radius: calc(var(--vc-radius) - 1px);
+  --bs-card-color: var(--vc-text);
+}
+
+.card {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--vc-glass-shadow);
+}
+
+/* Inside the glass main panel a card only needs to be a lighter inset, not a second blurred glass */
+.vc-main .card {
+  --bs-card-bg: rgba(255, 255, 255, .04);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.modal-content {
+  background: var(--vc-night);
+  border: 1px solid var(--vc-glass-border);
+  border-radius: var(--vc-radius);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--vc-glass-border);
+}
+
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-color: var(--vc-text);
+  --bs-list-group-border-color: var(--vc-glass-border);
+  --bs-list-group-action-hover-bg: rgba(var(--vc-neon-pink-rgb), .08);
+  --bs-list-group-action-hover-color: var(--vc-text);
+  --bs-list-group-active-bg: rgba(var(--vc-neon-pink-rgb), .3);
+  --bs-list-group-active-border-color: var(--vc-neon-pink);
+}
+
+.alert {
+  --bs-alert-border-radius: .75rem;
+}
+
+.badge {
+  font-weight: 600;
+}
+
+.badge.text-bg-success,
+.badge.text-bg-info {
+  color: var(--vc-night) !important;
+}
+
+.badge.text-bg-danger,
+.badge.text-bg-primary {
+  color: var(--vc-night) !important;
+}
+
+.badge.text-bg-warning {
+  color: var(--vc-night) !important;
+}
+
+.badge.text-bg-secondary {
+  background-color: var(--vc-neon-cyan) !important;
+  color: var(--vc-night) !important;
+}
+
+/* ---------- 12. Forms ---------- */
+.form-control,
+.form-select {
+  --bs-body-bg: var(--vc-night);
+  background-color: var(--vc-night);
+  color: var(--vc-text);
+  border: 1px solid var(--vc-glass-border);
+  border-radius: .5rem;
+}
+
+.form-control::placeholder {
+  color: var(--vc-text-muted);
+  opacity: .7;
+}
+
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] {
+  background-color: rgba(var(--vc-night-rgb), .6);
+  color: var(--vc-text-muted);
+}
+
+.form-label,
+.col-form-label,
+.form-check-label {
+  color: var(--vc-text-muted);
+}
+
+.form-check-input {
+  background-color: var(--vc-night);
+  border-color: var(--vc-glass-border);
+}
+
+.form-check-input:checked {
+  background-color: var(--vc-neon-cyan);
+  border-color: var(--vc-neon-cyan);
+}
+
+.form-check-input:checked[type="checkbox"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231A1033' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+.form-check-input:checked[type="radio"] {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%231A1033'/%3e%3c/svg%3e");
+}
+
+/* Validation: pink messages and borders (also for jQuery Unobtrusive Validation classes) */
+.text-danger,
+.field-validation-error,
+.validation-summary-errors {
+  color: var(--vc-neon-pink) !important;
+}
+
+.input-validation-error,
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--vc-neon-pink);
+  background-image: none;
+}
+
+.input-validation-error:focus,
+.form-control.is-invalid:focus {
+  box-shadow: 0 0 0 .2rem rgba(var(--vc-neon-pink-rgb), .35);
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+  padding-left: 1.1rem;
+}
+
+/* Color picker: a real swatch, with the hex value next to it (see site.js) */
+.form-control-color {
+  width: 3.5rem;
+  height: 2.5rem;
+  padding: .25rem;
+  cursor: pointer;
+}
+
+.form-control-color::-webkit-color-swatch {
+  border: 1px solid var(--vc-glass-border);
+  border-radius: .35rem;
+}
+
+.form-control-color::-moz-color-swatch {
+  border: 1px solid var(--vc-glass-border);
+  border-radius: .35rem;
+}
+
+.vc-color-hex {
+  font-family: var(--vc-font-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--vc-text-muted);
+  font-size: .875rem;
+}
+
+/* ---------- 13. Pages: auth, landing, empty state, errors, tiles ---------- */
+.vc-hero-brand {
+  font-family: var(--vc-font-brand);
+  font-size: clamp(2.75rem, 9vw, 3.5rem);
+  line-height: 1.1;
+  margin: .5rem 0 1rem;
+  color: var(--vc-neon-pink);
+  text-shadow: 0 0 4px currentColor, 0 0 14px var(--vc-neon-pink), 0 0 30px var(--vc-neon-pink);
+}
+
+.vc-auth-card {
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.vc-auth-card .card-body {
+  padding: 1.75rem;
+}
+
+.vc-landing {
+  padding-top: 1.5rem;
+}
+
+.vc-landing .vc-hero-brand {
+  font-size: clamp(3rem, 12vw, 5.5rem);
+}
+
+.vc-landing-card {
+  max-width: 640px;
+  padding: 2rem 1.5rem;
+}
+
+.vc-empty-text {
+  max-width: 34ch;
+}
+
+.vc-error-code {
+  font-family: var(--vc-font-display);
+  font-size: clamp(4rem, 18vw, 8rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 0 0 .5rem;
+}
+
+.vc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  align-items: flex-start;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--vc-glass-border);
+  border-radius: var(--vc-radius);
+  background: rgba(255, 255, 255, .04);
+  color: var(--vc-text);
+  text-decoration: none;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.vc-tile .bi {
+  font-size: 1.75rem;
+  color: var(--vc-neon-cyan);
+}
+
+.vc-tile:hover,
+.vc-tile:focus-visible {
+  color: var(--vc-text);
+  border-color: var(--vc-neon-pink);
+  box-shadow: 0 0 14px rgba(var(--vc-neon-pink-rgb), .35);
+  transform: translateY(-1px);
+}

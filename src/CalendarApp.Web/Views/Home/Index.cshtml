@@ -1,8 +1,48 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Domov";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    ViewData["Bare"] = !signedIn;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (signedIn)
+{
+    <h1>Ahoj</h1>
+    <p class="lead">Tvoj kalendár na jednom mieste: udalosti, zdieľané kalendáre a pozvánky.</p>
+    <div class="row g-3 mt-1">
+        <div class="col-md-4">
+            <a class="vc-tile" asp-controller="Events" asp-action="Index">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                <span class="vc-display">Udalosti</span>
+                <small class="text-muted">Mesačný prehľad</small>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="vc-tile" asp-controller="Calendars" asp-action="Index">
+                <i class="bi bi-collection" aria-hidden="true"></i>
+                <span class="vc-display">Kalendáre</span>
+                <small class="text-muted">Tvoje a zdieľané</small>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="vc-tile" asp-controller="Invitations" asp-action="Index">
+                <i class="bi bi-envelope-heart" aria-hidden="true"></i>
+                <span class="vc-display">Pozvánky</span>
+                <small class="text-muted">Čakajú na odpoveď</small>
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <section class="text-center vc-landing">
+        <p class="vc-hero-brand" aria-hidden="true">CalendarApp</p>
+        <div class="vc-glass vc-landing-card mx-auto">
+            <h1 class="h2 vc-display text-center">Kalendár so západom slnka</h1>
+            <p class="lead mb-4">Viac kalendárov, opakujúce sa udalosti, farebné kategórie, zdieľanie a pozvánky na jednom mieste.</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Vytvoriť účet</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Prihlásiť sa</a>
+            </div>
+        </div>
+    </section>
+}

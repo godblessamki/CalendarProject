@@ -60,7 +60,7 @@ Scale: brand 2.25rem · h1 2.5rem · h2 1.75rem · h3 1.25rem · body 1rem · sm
 Dark glass bar, sticky top. Brand "CalendarApp" in Yellowtail, pink with the glow. Links in Anton, uppercase, `--vc-text-muted`; the active link turns `--vc-text` with a 2px pink underline glow. Right side: notification bell (Bootstrap Icons `bi-bell`) with a pink pill badge for the unread count, then the avatar (32px circle, cyan 2px ring) with a glass dropdown (Profile, Admin if in role, Logout).
 
 ### Buttons
-- Primary: primary gradient, white Anton text, pill radius; on hover a pink box glow and slight lift (`translateY(-1px)`).
+- Primary: primary gradient, dark `--vc-night` Anton text (white fails 4.5:1 on the pink-orange gradient), pill radius; on hover a pink box glow and slight lift (`translateY(-1px)`).
 - Secondary: transparent, 1px cyan border, cyan text; hover fills with `rgba(45,226,230,.12)`.
 - Danger: solid pink. Link buttons: cyan text.
 

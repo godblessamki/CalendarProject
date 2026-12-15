@@ -2,8 +2,9 @@
   ViewData["Title"] = "Prístup zamietnutý";
 }
 
-<div class="text-center mt-5">
-  <h1 class="display-4 text-danger">Prístup zamietnutý</h1>
-  <p class="lead">Nemáte dostatočné oprávnenia na zobrazenie tejto stránky.</p>
-  <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Späť na domovskú stránku</a>
+<div class="text-center py-4">
+  <p class="vc-error-code vc-glow-pink" aria-hidden="true">403</p>
+  <h1 class="h2 vc-display text-center">Prístup zamietnutý</h1>
+  <p class="text-muted">Na zobrazenie tejto stránky nemáš dostatočné oprávnenia.</p>
+  <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Späť na domov</a>
 </div>
