@@ -1,0 +1,25 @@
+@model AdminUserListItemViewModel
+@{
+    ViewData["Title"] = "Zmazať používateľa";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Používatelia</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Zmazať</li>
+    </ol>
+</nav>
+
+<h1 class="mb-3">Zmazať používateľa</h1>
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+<div class="alert alert-warning" role="alert">
+    Naozaj chcete zmazať používateľa @Model.FullName (@Model.Email)? Zmažú sa aj jeho kalendáre, udalosti, zdieľania, pozvánky a notifikácie.
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Zmazať</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Zrušiť</a>
+</form>

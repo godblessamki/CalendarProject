@@ -1,0 +1,32 @@
+@model AdminShareViewModel
+@{
+    ViewData["Title"] = "Zdieľanie";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administrácia</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Zdieľania</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detail</li>
+    </ol>
+</nav>
+
+<h1 class="mb-3">Zdieľanie kalendára</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Kalendár</dt>
+    <dd class="col-sm-9"><a asp-controller="Calendars" asp-action="Details" asp-route-id="@Model.CalendarId">@Model.CalendarName</a></dd>
+    <dt class="col-sm-3">Vlastník</dt>
+    <dd class="col-sm-9">@Model.OwnerName</dd>
+    <dt class="col-sm-3">Zdieľaný s</dt>
+    <dd class="col-sm-9">@Model.UserName <span class="text-muted small">@Model.UserEmail</span></dd>
+    <dt class="col-sm-3">Úroveň prístupu</dt>
+    <dd class="col-sm-9">@Model.AccessLevel.ToLabel()</dd>
+    <dt class="col-sm-3">Zdieľané</dt>
+    <dd class="col-sm-9">@Model.SharedAt.ToLocalTime().ToString("d.M.yyyy HH:mm")</dd>
+    <dt class="col-sm-3">Stav</dt>
+    <dd class="col-sm-9">@(Model.IsAccepted ? "Prijaté" : "Čaká na prijatie")</dd>
+</dl>
+
+<a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Upraviť</a>
+<a class="btn btn-outline-secondary" asp-action="Index">Späť na zoznam</a>

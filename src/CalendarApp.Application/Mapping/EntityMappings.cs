@@ -231,4 +231,58 @@ internal static class EntityMappings
         Type = notification.Type,
         IsRead = notification.IsRead
     };
+
+    /// <summary>Needs <c>Calendar</c> loaded.</summary>
+    public static AdminShareViewModel ToAdminViewModel(this CalendarShare share, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = share.Id,
+        CalendarId = share.CalendarId,
+        CalendarName = share.Calendar.Name,
+        OwnerName = NameOf(users, share.Calendar.OwnerId),
+        UserId = share.SharedWithUserId,
+        UserName = NameOf(users, share.SharedWithUserId),
+        UserEmail = EmailOf(users, share.SharedWithUserId),
+        AccessLevel = share.AccessLevel,
+        SharedAt = share.SharedAt,
+        IsAccepted = share.IsAccepted
+    };
+
+    /// <summary>Needs <c>Calendar</c> loaded.</summary>
+    public static AdminShareFormViewModel ToAdminFormViewModel(this CalendarShare share, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = share.Id,
+        CalendarId = share.CalendarId,
+        CalendarName = share.Calendar.Name,
+        UserEmail = EmailOf(users, share.SharedWithUserId),
+        AccessLevel = share.AccessLevel,
+        IsAccepted = share.IsAccepted
+    };
+
+    /// <summary>Needs <c>Event</c> loaded.</summary>
+    public static AdminInvitationViewModel ToAdminViewModel(this Invitation invitation, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = invitation.Id,
+        EventId = invitation.EventId,
+        EventTitle = invitation.Event.Title,
+        EventStart = invitation.Event.StartDate,
+        InvitedUserId = invitation.InvitedUserId,
+        InvitedUserName = NameOf(users, invitation.InvitedUserId),
+        InvitedUserEmail = EmailOf(users, invitation.InvitedUserId),
+        InvitedByName = NameOf(users, invitation.InvitedByUserId),
+        Status = invitation.Status,
+        SentAt = invitation.SentAt,
+        RespondedAt = invitation.RespondedAt,
+        Message = invitation.Message
+    };
+
+    /// <summary>Needs <c>Event</c> loaded.</summary>
+    public static AdminInvitationFormViewModel ToAdminFormViewModel(this Invitation invitation, IReadOnlyDictionary<string, UserSummaryDto> users) => new()
+    {
+        Id = invitation.Id,
+        EventId = invitation.EventId,
+        EventTitle = invitation.Event.Title,
+        UserEmail = EmailOf(users, invitation.InvitedUserId),
+        Status = invitation.Status,
+        Message = invitation.Message
+    };
 }

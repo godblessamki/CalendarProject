@@ -27,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<IAdminCalendarService, AdminCalendarService>();
         services.AddScoped<IAdminEventService, AdminEventService>();
         services.AddScoped<IAdminNotificationService, AdminNotificationService>();
+        services.AddScoped<IAdminShareService, AdminShareService>();
+        services.AddScoped<IAdminInvitationService, AdminInvitationService>();
 
         return services;
     }
