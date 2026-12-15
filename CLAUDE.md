@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 CalendarApp is a personal calendar management system and a graded school project (ASP.NET Core MVC, EF Core code-first, ASP.NET Core Identity, Razor views + Bootstrap 5). Users own multiple calendars with (recurring) events, color-coded categories, share calendars with other users, invite users to events, and get in-app notifications. UI texts are in Slovak.
 
-This file is the source of truth for the assignment requirements and their compliance status. `plan.md` is the original design document (ER diagram, full entity definitions, project tree, milestones); it is partly out of date (it still says SQLite, and its milestone checkboxes are not maintained). Where the two disagree, this file and the code win. Every change must keep the **Assignment requirements** below satisfied; check the **Compliance status** table before and after implementing a feature and update it.
+This file is the source of truth for the assignment requirements and their compliance status. `plan.md` is the design document to hand in (functional requirements, architecture, entities, ER diagram, database design); it describes the implemented system, so update it when the model or architecture changes. Where the two disagree, this file and the code win. Every change must keep the **Assignment requirements** below satisfied; check the **Compliance status** table before and after implementing a feature and update it.
 
 ## Commands
 
@@ -57,7 +57,7 @@ Optional bonus points:
 
 | # | Requirement | Status |
 |---|-------------|--------|
-| 1 | Design doc | ⚠️ Design lives in this file; the assignment expects a document (e.g. Word) to hand in. |
+| 1 | Design doc | ✅ `plan.md` (up to date, ER diagram in Mermaid); export it to Word/PDF for the hand-in. |
 | 2 | ASP.NET Core 10.x | ✅ All projects target `net10.0` with 10.0.x packages; `global.json` pins SDK 10.0.x; CI uses `10.0.x`. |
 | 3 | No SQL | ✅ |
 | 4 | 4 layers | ✅ |
