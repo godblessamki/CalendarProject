@@ -3,13 +3,7 @@
     ViewData["Title"] = Model.Name;
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Calendars</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Calendars", (string)Model.Name)' />
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div>

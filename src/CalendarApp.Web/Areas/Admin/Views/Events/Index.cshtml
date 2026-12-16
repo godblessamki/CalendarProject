@@ -4,12 +4,7 @@
     var page = Model.Page;
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Events</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)null, (string)"Events")' />
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="mb-0">Events</h1>

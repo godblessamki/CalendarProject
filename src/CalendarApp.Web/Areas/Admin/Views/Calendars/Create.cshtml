@@ -3,13 +3,7 @@
     ViewData["Title"] = "New calendar";
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Calendars</a></li>
-        <li class="breadcrumb-item active" aria-current="page">New calendar</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Calendars", (string)"New calendar")' />
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">

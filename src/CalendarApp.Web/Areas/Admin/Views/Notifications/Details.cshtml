@@ -3,13 +3,7 @@
     ViewData["Title"] = "Notification";
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Notifications</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Details</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Notifications", (string)"Details")' />
 
 <h1 class="mb-3">Notification</h1>
 

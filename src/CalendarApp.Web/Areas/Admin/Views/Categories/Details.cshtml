@@ -3,13 +3,7 @@
     ViewData["Title"] = $"Category {Model.Name}";
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Categories</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Categories", (string)Model.Name)' />
 
 <h1 class="mb-3"><partial name="_CategoryBadge" model="Model" /></h1>
 

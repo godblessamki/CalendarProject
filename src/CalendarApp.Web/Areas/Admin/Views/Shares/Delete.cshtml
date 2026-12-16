@@ -3,13 +3,7 @@
     ViewData["Title"] = "Delete share";
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Shares</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Delete</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Shares", (string)"Delete")' />
 
 <h1 class="mb-3">Delete share</h1>
 
