@@ -5,13 +5,7 @@
     var endShown = Model.IsAllDay ? Model.EndDate.AddDays(-1) : Model.EndDate;
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Events", (string)Model.Title)' />
 
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <h1 class="mb-0">@Model.Title</h1>

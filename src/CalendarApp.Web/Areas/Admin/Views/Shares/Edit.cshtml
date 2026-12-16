@@ -3,13 +3,7 @@
     ViewData["Title"] = "Edit share";
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Shares</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Edit</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Shares", (string)"Edit")' />
 
 <div class="row">
     <div class="col-12 col-md-8 col-lg-6">

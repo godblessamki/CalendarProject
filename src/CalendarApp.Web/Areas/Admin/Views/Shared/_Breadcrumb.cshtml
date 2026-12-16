@@ -1,0 +1,11 @@
+@model (string? Section, string Current)
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
+        @if (Model.Section is not null)
+        {
+            <li class="breadcrumb-item"><a asp-action="Index">@Model.Section</a></li>
+        }
+        <li class="breadcrumb-item active" aria-current="page">@Model.Current</li>
+    </ol>
+</nav>

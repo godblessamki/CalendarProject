@@ -3,13 +3,7 @@
     ViewData["Title"] = "Delete event";
 }
 
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Administration</a></li>
-        <li class="breadcrumb-item"><a asp-action="Index">Events</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Delete</li>
-    </ol>
-</nav>
+<partial name="_Breadcrumb" model='((string?)"Events", (string)"Delete")' />
 
 <h1 class="mb-3">Delete event</h1>
 
