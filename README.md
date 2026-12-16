@@ -11,7 +11,6 @@ Personal Calendar Management System — a school project built with ASP.NET Core
 - **Event Invitations** — invite users to events, accept / decline / maybe
 - **In-App Notifications** — navbar bell, reminders and activity alerts
 - **Admin Area** — statistics and full management (search, paging, edit) of all data; users and roles for administrators only
-- **Web API** — REST endpoints under `/api` with JWT authentication and refresh tokens
 - **Profile Image Upload** — user avatars (.jpg/.png/.gif, max 2 MB)
 
 ## Tech Stack
@@ -21,7 +20,7 @@ Personal Calendar Management System — a school project built with ASP.NET Core
 | Backend | ASP.NET Core 10.0 MVC |
 | ORM | Entity Framework Core (Code-First) |
 | Database | SQL Server (tests: SQLite in memory) |
-| Auth | ASP.NET Core Identity (cookies) + JWT bearer for the API |
+| Auth | ASP.NET Core Identity (cookies) |
 | Frontend | Razor Views + Bootstrap 5 |
 | Logging | Serilog |
 | Testing | xUnit |
@@ -44,7 +43,7 @@ CalendarApp.Web (Presentation)
 | **Domain** | Entities, enums, repository interfaces |
 | **Application** | Services, DTOs, ViewModels, validation |
 | **Infrastructure** | DbContext, repository implementations, migrations, seeding |
-| **Web** | MVC & API controllers, views, DI configuration |
+| **Web** | MVC controllers, views, DI configuration |
 
 ## User Roles
 
@@ -85,8 +84,6 @@ On the first start the application applies the migrations, creates the roles and
 | `manager@calendar.app` | `Manager123!` | Manager |
 | `user@calendar.app` | `User123!` | User |
 
-The Web API signs in with `POST /api/auth/login`; the JWT key in `appsettings.json` is for development only, set `Jwt__Key` (at least 32 bytes) in any other environment.
-
 ### Run Tests
 
 ```bash
@@ -101,7 +98,7 @@ CalendarApp/
 │   ├── CalendarApp.Domain/           # Entities, Enums, Interfaces
 │   ├── CalendarApp.Application/      # Services, DTOs, ViewModels, Validation
 │   ├── CalendarApp.Infrastructure/   # EF Core, Repositories, Migrations
-│   └── CalendarApp.Web/             # Controllers, Views, API, Admin Area
+│   └── CalendarApp.Web/             # Controllers, Views, Admin Area
 ├── tests/
 │   └── CalendarApp.Tests/           # Unit tests
 ├── design/                          # Frontend design specification

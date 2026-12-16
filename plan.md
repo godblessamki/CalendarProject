@@ -1,7 +1,7 @@
 # Vice City Calendar — Design Document
 
 > **Project**: Personal calendar management system (school project)
-> **Technology**: ASP.NET Core 10 MVC, Entity Framework Core (Code-First, SQL Server), ASP.NET Core Identity, Razor views + Bootstrap 5, JWT-secured Web API
+> **Technology**: ASP.NET Core 10 MVC, Entity Framework Core (Code-First, SQL Server), ASP.NET Core Identity, Razor views + Bootstrap 5
 > **Author**: Samuel Kouřil
 > **Status**: describes the implemented system. The assignment requirements and their compliance status are tracked in [CLAUDE.md](CLAUDE.md); the visual design in [design/DESIGN.md](design/DESIGN.md).
 
@@ -14,13 +14,12 @@
 5. [Application layer](#5-application-layer)
 6. [Roles and authorization](#6-roles-and-authorization)
 7. [Admin Area](#7-admin-area)
-8. [Web API](#8-web-api)
-9. [Validation](#9-validation)
-10. [Notifications](#10-notifications)
-11. [Profile image upload](#11-profile-image-upload)
-12. [Startup, migrations and demo data](#12-startup-migrations-and-demo-data)
-13. [Testing and logging](#13-testing-and-logging)
-14. [Technology stack](#14-technology-stack)
+8. [Validation](#8-validation)
+9. [Notifications](#9-notifications)
+10. [Profile image upload](#10-profile-image-upload)
+11. [Startup, migrations and demo data](#11-startup-migrations-and-demo-data)
+12. [Testing and logging](#12-testing-and-logging)
+13. [Technology stack](#13-technology-stack)
 
 ---
 
@@ -39,7 +38,6 @@ A registered user can:
 | F7 | Receive **in-app notifications** (calendar shared, invitation received or answered, event reminder) in a navbar bell and a notification page; mark them as read or delete them. |
 | F8 | Set a **reminder** (minutes before the first occurrence) on an event. |
 | F9 | See only their own calendars and the calendars shared with them. |
-| F10 | Use the same functions through a **Web API** with JWT authentication. |
 
 Administrators and managers additionally have an **Admin Area** (section 7) with statistics and create, read, update and delete for every kind of data. Only administrators manage users and roles.
 
@@ -60,8 +58,8 @@ CalendarApp.Web  ─────────►  CalendarApp.Application  ──
 |---------|----------|------------|
 | **Domain** | Entities, enums, lookup entities, repository and `IUnitOfWork` interfaces. No Identity or EF types. | – |
 | **Application** | Service interfaces and implementations, ViewModels, DTOs, mapping, validation attributes, `ServiceResult`. | Domain |
-| **Infrastructure** | `ApplicationDbContext`, Fluent API configurations, migrations, repositories, `UnitOfWork`, `ApplicationUser`, Identity-backed services (`AccountService`, `UserService`, `AdminUserService`, `ApiAuthService`), JWT, file storage, seeding. | Domain, Application |
-| **Web** | MVC controllers, Admin Area, API controllers, Razor views, `wwwroot`, `Program.cs`. | Application; Infrastructure **only** in `Program.cs` for DI |
+| **Infrastructure** | `ApplicationDbContext`, Fluent API configurations, migrations, repositories, `UnitOfWork`, `ApplicationUser`, Identity-backed services (`AccountService`, `UserService`, `AdminUserService`, file storage, seeding. | Domain, Application |
+| **Web** | MVC controllers, Admin Area, Razor views, `wwwroot`, `Program.cs`. | Application; Infrastructure **only** in `Program.cs` for DI |
 | **Tests** | xUnit tests per layer. | all |
 
 Infrastructure references Application because it implements Application-defined interfaces that need Identity or the file system. Application never references Infrastructure.
@@ -95,7 +93,7 @@ Conventions: `CreatedAt`, `SentAt` and `ReadAt` are UTC; event dates are wall-cl
 
 ### ViewModels and DTOs
 
-User-facing ViewModels (calendars, events, shares, invitations, notifications, login, registration, profile), Admin ViewModels (`AdminCalendarFormViewModel`, `AdminNotificationViewModel`, `AdminShareViewModel`, `AdminInvitationFormViewModel`, `AdminUserFormViewModel`, `AdminDashboardViewModel`, …), the generic `PagedViewModel<T>` with `AdminListQuery`, and DTOs (`UserSummaryDto`, `LookupItemDto`, `CalendarApiDto`, `EventApiDto`, `AuthTokensDto`, request DTOs of the API). Mapping between entities and ViewModels is hand-written in `Application/Mapping`.
+User-facing ViewModels (calendars, events, shares, invitations, notifications, login, registration, profile), Admin ViewModels (`AdminCalendarFormViewModel`, `AdminNotificationViewModel`, `AdminShareViewModel`, `AdminInvitationFormViewModel`, `AdminUserFormViewModel`, `AdminDashboardViewModel`, …), the generic `PagedViewModel<T>` with `AdminListQuery`, and DTOs (`UserSummaryDto`, `LookupItemDto`). Mapping between entities and ViewModels is hand-written in `Application/Mapping`.
 
 ## 4. Database design
 
@@ -200,7 +198,7 @@ Services (interface + implementation):
 |------|----------|
 | User-facing | `ICalendarService`, `IEventService` (incl. recurrence expansion), `ICategoryService`, `ICalendarShareService`, `IInvitationService`, `INotificationService`, `IDashboardService`, `IProfileImageService` |
 | Admin | `IAdminCalendarService`, `IAdminEventService`, `IAdminNotificationService`, `IAdminShareService`, `IAdminInvitationService`, `IAdminStatisticsService`, `IAdminUserService` |
-| Identity-backed (implemented in Infrastructure) | `IAccountService` (cookie sign-in), `IApiAuthService` (JWT), `IUserService`, `IAdminUserService`, `IFileStorage` |
+| Identity-backed (implemented in Infrastructure) | `IAccountService` (cookie sign-in), `IUserService`, `IAdminUserService`, `IFileStorage` |
 
 Services take the current `userId`, return ViewModels and `ServiceResult` / `ServiceResult<T>` (`Success`, `NotFound`, `Forbidden`, `Invalid` with field-level errors that controllers copy to `ModelState`) and never expose entities. Calendar access is resolved by `CalendarAccessResolver` into `None < Read < Write < Manage < Owner` from ownership and accepted shares; granting the `Manage` level is owner-only. Time comes from an injected `TimeProvider`.
 
@@ -222,37 +220,21 @@ Registration and sign-in use ASP.NET Core Identity (cookies). The three roles an
 * Owners, recipients and invitees are entered by e-mail.
 * The user form can edit e-mail, name and roles. There is **no password hash** in any user ViewModel and no way to change an existing password; an initial password is only accepted when a user is created. An administrator cannot delete themselves, remove their own Admin role, or remove or delete the last administrator.
 
-## 8. Web API
+## 8. Validation
 
-`Controllers/Api`, routes under `/api`, JSON, JWT bearer authentication (the cookie is never accepted by the API).
-
-| Endpoint | Description |
-|----------|-------------|
-| `POST /api/auth/login`, `/register`, `/refresh` | Access token (30 min) and a one-time refresh token (14 days); only the refresh token's hash is stored. |
-| `/api/calendars` | CRUD of the user's calendars. |
-| `/api/events` | `GET ?from&to&calendarIds` returns occurrences; CRUD of events. |
-| `/api/categories` | Read-only. |
-| `/api/notifications` | List, `unread-count`, `POST {id}/read`, `read-all`, delete. |
-| `/api/calendars/{id}/shares`, `/api/shares/{id}` | Share, list, accept, decline, change level, revoke. |
-| `/api/invitations`, `/api/events/{id}/invitations` | List, invite, `PUT {id}/respond`, cancel. |
-
-Errors are RFC 9457 problem details (400 with field errors, 401, 403, 404). The JWT key is configured in the `Jwt` section (development key in `appsettings.json`; override with `Jwt__Key`).
-
-## 9. Validation
-
-* **Server-side**: data annotations on every ViewModel and DTO (`[Required]`, `[StringLength]`, `[Range]`, `[RegularExpression]`, `[EmailAddress]`, `[Compare]`), checked with `ModelState` (MVC) or automatically (`[ApiController]`); services repeat the business rules (access, duplicates, existence).
+* **Server-side**: data annotations on every ViewModel and DTO (`[Required]`, `[StringLength]`, `[Range]`, `[RegularExpression]`, `[EmailAddress]`, `[Compare]`), checked with `ModelState` (MVC); services repeat the business rules (access, duplicates, existence).
 * **Custom attribute**: `DateAfterAttribute` (Application/Validation) requires a date to be later than another property (event end after start, recurrence end after start). It also provides the client-side rule through `wwwroot/js/validation/dateafter.js` and an adapter registered in `Program.cs`.
 * **Client-side**: jQuery Unobtrusive Validation with Bootstrap styles.
 
-## 10. Notifications
+## 9. Notifications
 
 Created by the services that cause them: calendar shared, invitation sent, invitation answered, event reminder. The navbar bell (a view component) shows the unread count and the five newest; every item posts to `Notifications/Open`, which marks it read and redirects to the event or list. A reminder is a notification of type `EventReminder` with `RemindAt`; it exists from the start but is hidden until `RemindAt`, so no background job is needed.
 
-## 11. Profile image upload
+## 10. Profile image upload
 
 `/Profile` lets a user change their name and upload, replace or remove the profile image: `.jpg`, `.jpeg`, `.png`, `.gif`, at most 2 MB, and the content must really be that image type (signature check). The file is stored as `wwwroot/uploads/profiles/{userId}.{ext}` through `IFileStorage` (`LocalFileStorage` refuses paths outside the web root) and the path is saved in `ApplicationUser.ProfileImagePath`. Without an image an avatar with the user's initials is shown.
 
-## 12. Startup, migrations and demo data
+## 11. Startup, migrations and demo data
 
 `DbInitializer` (called from `Program.cs`, configured by the `Database` section) applies migrations, creates the roles and seeds demo data. Every step is idempotent; a failure (for example no database) is logged and the application still starts.
 
@@ -264,20 +246,20 @@ Created by the services that cause them: calendar shared, invitation sent, invit
 
 Demo content: GTA-flavoured calendars of the user (Heists, Hideout) and the manager's calendars (Crew shared with the user, Mansion Parties pending), events with dates relative to the seeding day, a pending invitation and notifications; default categories.
 
-## 13. Testing and logging
+## 12. Testing and logging
 
-* **Unit tests** (`tests/CalendarApp.Tests`, xUnit) are organised by layer. Controller tests run the real controller over the real services, Unit of Work and an in-memory SQLite database (events, calendars, shares, invitations, notifications, profile, API and all Admin controllers). Further tests cover the repositories, services, recurrence, validation, seeding, Identity-backed services, JWT tokens and the authorization setup.
+* **Unit tests** (`tests/CalendarApp.Tests`, xUnit) are organised by layer. Controller tests run the real controller over the real services, Unit of Work and an in-memory SQLite database (events, calendars, shares, invitations, notifications, profile and all Admin controllers). Further tests cover the repositories, services, recurrence, validation, seeding, Identity-backed services, JWT tokens and the authorization setup.
 * **Logging**: Serilog (console and daily rolling file in `logs/`) with request logging; every controller logs creates, updates, deletes and failures with `ILogger<T>`.
 * **CI**: GitHub Actions restores, builds in Release and runs the tests on every push and pull request.
 
-## 14. Technology stack
+## 13. Technology stack
 
 | Component | Technology |
 |-----------|-----------|
 | Framework | ASP.NET Core 10 MVC (.NET 10 SDK) |
 | ORM | Entity Framework Core 10 (Code-First, migrations) |
 | Database | SQL Server (tests: SQLite in memory) |
-| Authentication | ASP.NET Core Identity (cookies), JWT bearer for the API |
+| Authentication | ASP.NET Core Identity (cookies) |
 | UI | Razor views, Bootstrap 5, jQuery Unobtrusive Validation; themed design in `design/DESIGN.md` |
 | Logging | Serilog |
 | Testing | xUnit |
