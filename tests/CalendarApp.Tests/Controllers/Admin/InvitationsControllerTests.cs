@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>Admin Area InvitationsController over the real AdminInvitationService, Unit of Work and SQLite database.</summary>
+/// <summary>Admin Area InvitationsController over the real AdminInvitationService, Unit of Work and SQL Server database.</summary>
 public class InvitationsControllerTests : ServiceTestBase
 {
     private (InvitationsController Controller, IDisposable Context) CreateController()

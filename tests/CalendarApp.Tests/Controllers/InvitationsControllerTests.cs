@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>InvitationsController over the real InvitationService, Unit of Work and SQLite database.</summary>
+/// <summary>InvitationsController over the real InvitationService, Unit of Work and SQL Server database.</summary>
 public class InvitationsControllerTests : ServiceTestBase
 {
     private static readonly DateTime Start = new(2026, 12, 20, 18, 0, 0);

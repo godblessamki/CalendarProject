@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
-/// <summary>CategoriesController over the real CategoryService, Unit of Work and SQLite database.</summary>
+/// <summary>CategoriesController over the real CategoryService, Unit of Work and SQL Server database.</summary>
 public class CategoriesControllerTests : ServiceTestBase
 {
     private (CategoriesController Controller, IDisposable Context) CreateController()

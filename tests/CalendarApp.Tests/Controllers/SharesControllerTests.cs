@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>SharesController over the real CalendarShareService, Unit of Work and SQLite database.</summary>
+/// <summary>SharesController over the real CalendarShareService, Unit of Work and SQL Server database.</summary>
 public class SharesControllerTests : ServiceTestBase
 {
     private (SharesController Controller, IDisposable Context) CreateController(string userId)

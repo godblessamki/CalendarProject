@@ -18,7 +18,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>NotificationsController and the navbar bell over the real NotificationService and SQLite database.</summary>
+/// <summary>NotificationsController and the navbar bell over the real NotificationService and SQL Server database.</summary>
 public class NotificationsControllerTests : ServiceTestBase
 {
     private (NotificationsController Controller, IDisposable Context) CreateController(string userId = AliceId)

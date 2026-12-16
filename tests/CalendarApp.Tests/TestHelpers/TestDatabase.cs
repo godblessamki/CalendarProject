@@ -2,26 +2,20 @@ namespace CalendarApp.Tests.TestHelpers;
 
 using CalendarApp.Infrastructure.Data;
 using CalendarApp.Infrastructure.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-/// <summary>SQLite in-memory database with the full model; lives as long as the instance.</summary>
+/// <summary>SQL Server database with the full model (see <see cref="SqlServerTestDatabase"/>); dropped on dispose.</summary>
 public sealed class TestDatabase : IDisposable
 {
     public const string AliceId = "alice";
     public const string BobId = "bob";
     public const string CarolId = "carol";
 
-    private readonly SqliteConnection _connection;
+    private readonly SqlServerTestDatabase _database = new();
 
     public TestDatabase()
     {
-        _connection = new SqliteConnection("DataSource=:memory:");
-        _connection.Open();
-
-        Options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlite(_connection)
-            .Options;
+        Options = _database.Options;
 
         using var context = CreateContext();
         context.Database.EnsureCreated();
@@ -53,5 +47,5 @@ public sealed class TestDatabase : IDisposable
         LastName = lastName
     };
 
-    public void Dispose() => _connection.Dispose();
+    public void Dispose() => _database.Dispose();
 }

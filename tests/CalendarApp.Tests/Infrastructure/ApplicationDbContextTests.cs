@@ -1,30 +1,25 @@
 namespace CalendarApp.Tests.Infrastructure;
 
+using CalendarApp.Tests.TestHelpers;
 using CalendarApp.Domain.Entities;
 using CalendarApp.Domain.Enums;
 using CalendarApp.Infrastructure.Data;
 using CalendarApp.Infrastructure.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 public class ApplicationDbContextTests : IDisposable
 {
-    private readonly SqliteConnection _connection;
+    private readonly SqlServerTestDatabase _database = new();
     private readonly DbContextOptions<ApplicationDbContext> _options;
 
     public ApplicationDbContextTests()
     {
-        _connection = new SqliteConnection("DataSource=:memory:");
-        _connection.Open();
-
-        _options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlite(_connection)
-            .Options;
+        _options = _database.Options;
     }
 
     public void Dispose()
     {
-        _connection.Dispose();
+        _database.Dispose();
     }
 
     private ApplicationDbContext CreateContext() => new(_options);

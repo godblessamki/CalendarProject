@@ -9,7 +9,6 @@ using CalendarApp.Infrastructure.UnitOfWork;
 using CalendarApp.Application.Services.Implementations;
 using CalendarApp.Tests.TestHelpers;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,17 +17,14 @@ public class DbInitializerTests : IDisposable
     private static readonly DateTime Now = new(2026, 12, 8, 12, 0, 0, DateTimeKind.Utc);
     private static readonly DatabaseInitializationOptions SeedAll = new() { ApplyMigrations = false, SeedDemoData = true };
 
-    private readonly SqliteConnection _connection;
+    private readonly SqlServerTestDatabase _database = new();
     private readonly ServiceProvider _provider;
 
     public DbInitializerTests()
     {
-        _connection = new SqliteConnection("DataSource=:memory:");
-        _connection.Open();
-
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(_connection));
+        services.AddDbContext<ApplicationDbContext>(options => _database.Configure(options));
         services.AddIdentityCore<ApplicationUser>()
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
@@ -42,7 +38,7 @@ public class DbInitializerTests : IDisposable
     public void Dispose()
     {
         _provider.Dispose();
-        _connection.Dispose();
+        _database.Dispose();
     }
 
     private async Task<T> InScopeAsync<T>(Func<IServiceProvider, Task<T>> action)

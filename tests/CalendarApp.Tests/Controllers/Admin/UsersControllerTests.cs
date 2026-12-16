@@ -10,29 +10,25 @@ using CalendarApp.Web.Areas.Admin.Controllers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
-/// <summary>Admin Area UsersController over the real AdminUserService, Identity UserManager and SQLite database.</summary>
+/// <summary>Admin Area UsersController over the real AdminUserService, Identity UserManager and SQL Server database.</summary>
 public class UsersControllerTests : IAsyncLifetime, IDisposable
 {
     private const string AdminId = "admin-id";
     private const string ManagerId = "manager-id";
     private const string UserId = "user-id";
 
-    private readonly SqliteConnection _connection;
+    private readonly SqlServerTestDatabase _database = new();
     private readonly ServiceProvider _provider;
 
     public UsersControllerTests()
     {
-        _connection = new SqliteConnection("DataSource=:memory:");
-        _connection.Open();
-
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(_connection));
+        services.AddDbContext<ApplicationDbContext>(options => _database.Configure(options));
         services.AddIdentityCore<ApplicationUser>(o => o.Password.RequiredLength = 6)
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
@@ -71,7 +67,7 @@ public class UsersControllerTests : IAsyncLifetime, IDisposable
     public void Dispose()
     {
         _provider.Dispose();
-        _connection.Dispose();
+        _database.Dispose();
     }
 
     private async Task<T> WithControllerAsync<T>(Func<UsersController, Task<T>> action, string currentUserId = AdminId)

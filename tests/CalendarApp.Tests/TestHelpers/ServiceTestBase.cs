@@ -5,7 +5,7 @@ using CalendarApp.Infrastructure.Data;
 using CalendarApp.Infrastructure.UnitOfWork;
 
 /// <summary>
-/// Base for service tests: real services over the real Unit of Work and repositories on SQLite in-memory.
+/// Base for service tests: real services over the real Unit of Work and repositories on SQL Server.
 /// Arrange, act and assert each use their own context, so results are read back from the database.
 /// </summary>
 public abstract class ServiceTestBase : IAsyncLifetime, IDisposable

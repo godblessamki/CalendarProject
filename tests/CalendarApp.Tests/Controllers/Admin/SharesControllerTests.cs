@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>Admin Area SharesController over the real AdminShareService, Unit of Work and SQLite database.</summary>
+/// <summary>Admin Area SharesController over the real AdminShareService, Unit of Work and SQL Server database.</summary>
 public class SharesControllerTests : ServiceTestBase
 {
     private (SharesController Controller, IDisposable Context) CreateController()
