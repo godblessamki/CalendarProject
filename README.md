@@ -19,7 +19,7 @@ Personal Calendar Management System — a school project built with ASP.NET Core
 |-----------|-----------|
 | Backend | ASP.NET Core 10.0 MVC |
 | ORM | Entity Framework Core (Code-First) |
-| Database | SQL Server (tests: SQLite in memory) |
+| Database | SQL Server |
 | Auth | ASP.NET Core Identity (cookies) |
 | Frontend | Razor Views + Bootstrap 5 |
 | Logging | Serilog |
@@ -86,7 +86,10 @@ On the first start the application applies the migrations, creates the roles and
 
 ### Run Tests
 
+The tests create a temporary database per test on a SQL Server. Set `CALENDAR_TEST_SQL` to its connection string without a database, then run:
+
 ```bash
+export CALENDAR_TEST_SQL="Server=localhost,14330;User Id=sa;Password=<password>;TrustServerCertificate=True"
 dotnet test
 ```
 

@@ -1,5 +1,6 @@
 namespace CalendarApp.Tests.Infrastructure;
 
+using CalendarApp.Tests.TestHelpers;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,24 +11,18 @@ using CalendarApp.Infrastructure;
 using CalendarApp.Infrastructure.Data;
 using CalendarApp.Infrastructure.Identity;
 using CalendarApp.Infrastructure.Repositories;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 public class RepositoryTests : IDisposable
 {
-    private readonly SqliteConnection _connection;
+    private readonly SqlServerTestDatabase _database = new();
     private readonly DbContextOptions<ApplicationDbContext> _options;
 
     public RepositoryTests()
     {
-        _connection = new SqliteConnection("DataSource=:memory:");
-        _connection.Open();
-
-        _options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlite(_connection)
-            .Options;
+        _options = _database.Options;
 
         using var context = CreateContext();
         context.Database.EnsureCreated();
@@ -35,7 +30,7 @@ public class RepositoryTests : IDisposable
 
     public void Dispose()
     {
-        _connection.Dispose();
+        _database.Dispose();
     }
 
     private ApplicationDbContext CreateContext() => new(_options);
@@ -415,7 +410,7 @@ public class RepositoryTests : IDisposable
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlite(_connection));
+            _database.Configure(options));
         services.AddPersistence();
 
         using var provider = services.BuildServiceProvider();

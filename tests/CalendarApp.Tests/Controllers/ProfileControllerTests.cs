@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>ProfileController over the real ProfileImageService (in-memory file storage) and the SQLite database.</summary>
+/// <summary>ProfileController over the real ProfileImageService (in-memory file storage) and the SQL Server database.</summary>
 public class ProfileControllerTests : ServiceTestBase
 {
     private readonly InMemoryFileStorage _storage = new();

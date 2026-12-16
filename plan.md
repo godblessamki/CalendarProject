@@ -188,7 +188,7 @@ SQL Server allows only one cascade path to a table, and user → calendar → ev
 
 ### 4.3 Provider and migrations
 
-SQL Server (LocalDB on Windows, Docker SQL Server elsewhere; connection string `DefaultConnection`). The schema is created **Code-First** with EF Core migrations (`InitialCreate`), one `IEntityTypeConfiguration<T>` per entity. The tests use SQLite in memory, so the model must stay SQLite-compatible; migrations are verified on a real SQL Server.
+SQL Server (LocalDB on Windows, Docker SQL Server elsewhere; connection string `DefaultConnection`). The schema is created **Code-First** with EF Core migrations (`InitialCreate`), one `IEntityTypeConfiguration<T>` per entity. The tests run on SQL Server too (a temporary database per test).
 
 ## 5. Application layer
 
@@ -248,7 +248,7 @@ Demo content: GTA-flavoured calendars of the user (Heists, Hideout) and the mana
 
 ## 12. Testing and logging
 
-* **Unit tests** (`tests/CalendarApp.Tests`, xUnit) are organised by layer. Controller tests run the real controller over the real services, Unit of Work and an in-memory SQLite database (events, calendars, shares, invitations, notifications, profile and all Admin controllers). Further tests cover the repositories, services, recurrence, validation, seeding, Identity-backed services, JWT tokens and the authorization setup.
+* **Unit tests** (`tests/CalendarApp.Tests`, xUnit) are organised by layer. Controller tests run the real controller over the real services, Unit of Work and a temporary SQL Server database (events, calendars, shares, invitations, notifications, profile and all Admin controllers). Further tests cover the repositories, services, recurrence, validation, seeding, Identity-backed services, JWT tokens and the authorization setup.
 * **Logging**: Serilog (console and daily rolling file in `logs/`) with request logging; every controller logs creates, updates, deletes and failures with `ILogger<T>`.
 * **CI**: GitHub Actions restores, builds in Release and runs the tests on every push and pull request.
 
@@ -258,7 +258,7 @@ Demo content: GTA-flavoured calendars of the user (Heists, Hideout) and the mana
 |-----------|-----------|
 | Framework | ASP.NET Core 10 MVC (.NET 10 SDK) |
 | ORM | Entity Framework Core 10 (Code-First, migrations) |
-| Database | SQL Server (tests: SQLite in memory) |
+| Database | SQL Server |
 | Authentication | ASP.NET Core Identity (cookies) |
 | UI | Razor views, Bootstrap 5, jQuery Unobtrusive Validation; themed design in `design/DESIGN.md` |
 | Logging | Serilog |

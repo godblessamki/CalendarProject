@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>Admin Area CalendarsController over the real AdminCalendarService, Unit of Work and SQLite database.</summary>
+/// <summary>Admin Area CalendarsController over the real AdminCalendarService, Unit of Work and SQL Server database.</summary>
 public class CalendarsControllerTests : ServiceTestBase
 {
     private (CalendarsController Controller, IDisposable Context) CreateController()

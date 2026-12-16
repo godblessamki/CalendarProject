@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using static CalendarApp.Tests.TestHelpers.TestDatabase;
 
-/// <summary>Admin Area EventsController over the real AdminEventService, Unit of Work and SQLite database.</summary>
+/// <summary>Admin Area EventsController over the real AdminEventService, Unit of Work and SQL Server database.</summary>
 public class EventsControllerTests : ServiceTestBase
 {
     private static readonly DateTime Start = new(2026, 12, 20, 18, 0, 0);
