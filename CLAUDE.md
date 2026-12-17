@@ -57,7 +57,7 @@ Optional bonus points:
 
 | # | Requirement | Status |
 |---|-------------|--------|
-| 1 | Design doc | ✅ `plan.md` (up to date, ER diagram in Mermaid); export it to Word/PDF for the hand-in. |
+| 1 | Design doc | ✅ `plan.md` (up to date, ER diagram in Mermaid); the hand-in PDF is `docs/Vice-City-Calendar-Design-Document.pdf`, built by `python3 docs/design-document/build.py` (update its content together with `plan.md`). |
 | 2 | ASP.NET Core 10.x | ✅ All projects target `net10.0` with 10.0.x packages; `global.json` pins SDK 10.0.x; CI uses `10.0.x`. |
 | 3 | No SQL | ✅ |
 | 4 | 4 layers | ✅ |
