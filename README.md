@@ -1,6 +1,20 @@
+<p align="center">
+  <a href="docs/Vice-City-Calendar-Design-Document.pdf"><img src="docs/images/cover.png" width="520" alt="Cover of the Vice City Calendar design document"></a>
+</p>
+
 # Vice City Calendar
 
 Personal Calendar Management System — a school project built with ASP.NET Core 10.0 MVC.
+
+## Design document
+
+**[Open the full design document (PDF, 18 pages)](docs/Vice-City-Calendar-Design-Document.pdf)**
+
+| <a href="docs/Vice-City-Calendar-Design-Document.pdf"><img src="docs/images/requirements.png" alt="Functional requirements"></a> | <a href="docs/Vice-City-Calendar-Design-Document.pdf"><img src="docs/images/class-design.png" alt="Class diagram"></a> |
+|:---:|:---:|
+| Functional requirements | Class design |
+| <a href="docs/Vice-City-Calendar-Design-Document.pdf"><img src="docs/images/database-design.png" alt="Entity relationship diagram"></a> | <a href="docs/Vice-City-Calendar-Design-Document.pdf"><img src="docs/images/interface-design.png" alt="Month view design"></a> |
+| Database design | Interface design |
 
 ## Features
 
@@ -104,11 +118,12 @@ CalendarApp/
 │   └── CalendarApp.Web/             # Controllers, Views, Admin Area
 ├── tests/
 │   └── CalendarApp.Tests/           # Unit tests
+├── docs/                            # Design document (PDF), its source and images
 ├── design/                          # Frontend design specification
-├── plan.md                          # Design document
+├── plan.md                          # Design document (text version)
 └── CLAUDE.md                        # Assignment requirements and compliance status
 ```
 
 ## Documentation
 
-See [plan.md](plan.md) for the design document (functional requirements, architecture, entities, ER diagram, database design), [design/DESIGN.md](design/DESIGN.md) for the visual design, and [CLAUDE.md](CLAUDE.md) for the assignment requirements and their current status.
+See the [design document](docs/Vice-City-Calendar-Design-Document.pdf) or its text version [plan.md](plan.md) (functional requirements, architecture, entities, ER diagram, database design), [design/DESIGN.md](design/DESIGN.md) for the visual design, and [CLAUDE.md](CLAUDE.md) for the assignment requirements and their current status.
